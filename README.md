@@ -78,3 +78,15 @@ Shift Managers and up send a work order from the Work orders tab, the Shift repo
 Run `stars.sql` in the Supabase SQL Editor (after `workorders.sql`).
 
 The Owner and General Managers award a star from People, from a shift report, or from a work order (which links the star to it), with a short reason. The person gets a notification and sees it on Home; everyone has My Gold Stars with a monthly total and history. Awarders also see stars across their stores, filtered by store, employee and month. Nobody else sees someone's stars.
+
+## Homebase schedule
+
+Shifts are copied from Homebase every 30 minutes (and whenever someone opens the app).
+Homebase stays the place the schedule is made; this app only shows it.
+
+1. In Supabase, Edge Functions > Secrets: add `HOMEBASE_API_KEY` with your Homebase API key. Never put it in this repo.
+2. Paste the updated `supabase/functions/notify/index.ts` into the existing function (`clever-handler`) and deploy.
+3. Run `homebase.sql` in the SQL Editor.
+
+People are matched by email: staff must use the same email in Homebase and in this app.
+Crew see their own shifts; Shift Managers and up see their stores' schedule.

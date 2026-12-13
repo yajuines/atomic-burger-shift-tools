@@ -152,6 +152,18 @@ footer#foot{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .ideachip{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:13px;min-height:36px}
 .tally{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}.tally small{color:var(--mute)}
 #starTally{margin-bottom:10px}
+.homeshift{display:flex;align-items:center;gap:12px;width:100%;text-align:start;border:1.5px solid var(--line);border-left:6px solid var(--brand-r);border-radius:14px;padding:14px 16px;margin:0 0 14px;background:var(--card);color:inherit}
+.homeshift svg{width:28px;height:28px;flex:none;color:var(--brand-r)}.homeshift small{display:block;color:var(--mute);font-size:14px;margin-top:2px}.homeshift.now{border-left-color:var(--ok)}
+.shday{margin:18px 0 6px;font-size:15px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+.shrow{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;margin:0 0 8px;background:var(--bg)}
+.shrow b{display:block}.shrow small{color:var(--mute)}.shrow .t{font-weight:700;white-space:nowrap;text-align:end}.shrow.mine{border-color:var(--brand-r)}.shrow.open{border-style:dashed}
+.wel{position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.welcard{background:var(--bg);color:var(--ink);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:24px 20px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.welcard h2{margin:6px 0 8px;font-size:24px}.welcard p{font-size:17px;line-height:1.45;margin:0 0 12px}.welcard .wico{font-size:44px;line-height:1}
+.welcard ul{list-style:none;padding:0;margin:8px 0 0}.welcard li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);font-size:16px}
+.welcard li svg{width:26px;height:26px;flex:none;color:var(--brand-r)}.welcard li b{display:block}
+.weldots{display:flex;gap:8px;justify-content:center;margin:16px 0}.weldots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.weldots i.on{background:var(--brand-r)}
+.welbtns{display:flex;gap:12px;align-items:center}.welbtns .primary{flex:1}.welbtns .link{min-height:48px;padding:0 10px}
 .homestar{display:block;width:100%;text-align:start;border:0;border-radius:14px;padding:14px 16px;margin:0 0 14px;background:linear-gradient(135deg,var(--brand-y),#ffe27a);color:#1a1817;font-weight:600}
 .homestar b{display:block;font-size:18px}
 .givestar{font-size:14px}
@@ -261,6 +273,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
         <p id="hiDate"></p>
         <p class="line" id="hiLine"></p>
       </section>
+      <button type="button" class="homeshift" id="homeShift" data-go="schedule" hidden></button>
       <button type="button" class="homestar" id="homeStar" data-go="stars" hidden></button>
       <section class="card">
         <h3 class="sech" id="homeTaskHead" style="margin-top:0">Today</h3>
@@ -487,6 +500,18 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
       <div id="woList"></div>
     </div>
 
+    <div id="view-schedule" hidden>
+      <h2 class="sech">My upcoming shifts</h2>
+      <div id="shMine"></div>
+      <section id="shStoreWrap" hidden>
+        <h2 class="sech" style="margin-top:24px">Store schedule</h2>
+        <label class="f" for="shStore">Store</label><select id="shStore"></select>
+        <div id="shDays"></div>
+      </section>
+      <p class="hint" id="shStatus" style="margin-top:16px"></p>
+      <button type="button" class="ghost" id="shRefresh" style="width:100%">Refresh from Homebase</button>
+    </div>
+
     <div id="view-stars" hidden>
       <section class="card starhero">
         <div class="big"><span aria-hidden="true">⭐</span> <b id="starTotal">0</b></div>
@@ -534,6 +559,10 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
   <footer id="foot" hidden><p style="margin:0 0 6px"><button type="button" class="link" id="pushToggle" hidden>Turn on notifications</button></p>Only approved Atomic Burger staff can see entries, photos, announcements and messages.</footer>
 </main>
 <nav class="bnav" id="bnav" hidden aria-label="Main"></nav>
+<div class="wel" id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="welT">
+  <div class="welcard"><div id="welBody"></div><div class="weldots" id="welDots" aria-hidden="true"></div>
+    <div class="welbtns"><button type="button" class="link" id="welSkip">Skip</button><button type="button" class="primary" id="welNext">Next</button></div></div>
+</div>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
@@ -639,7 +668,7 @@ $('#npGo').addEventListener('click',async()=>{
   try{const {error}=await sb.auth.updateUser({password:pw});if(error)throw error;recovering=false;banner($('#globalMsg'),'Password saved.','good');route()}
   catch(err){banner(B,friendly(err),'bad')} finally{$('#npGo').disabled=false}
 });
-$('#signOut').addEventListener('click',async()=>{stopComms();await dropPush();['#wofStore','#rpfStore','#sfStore','#sfEmp'].forEach(x=>$(x).innerHTML='');$$('.tabs .badge').forEach(b=>{b.hidden=true;b.textContent=''});stars=[];starTargets=[];star=null;$('#sfMonth').value='';$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='home';route()});
+$('#signOut').addEventListener('click',async()=>{stopComms();await dropPush();['#wofStore','#rpfStore','#sfStore','#sfEmp'].forEach(x=>$(x).innerHTML='');$$('.tabs .badge').forEach(b=>{b.hidden=true;b.textContent=''});stars=[];starTargets=[];star=null;shiftsMine=[];shiftsStore=[];shStatus=null;$('#shStore').innerHTML='';$('#homeShift').hidden=true;$('#welcome').hidden=true;$('#sfMonth').value='';$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='home';route()});
 $('#checkAgain').addEventListener('click',()=>route(true));
 
 sb.auth.onAuthStateChange((ev,session)=>{
@@ -685,7 +714,9 @@ async function route(force){
   if(tab!=='workorders'&&(can('workorders.submit')||can('workorders.manage')))loadWorkOrders();
   $('#rpWoBar').hidden=!can('workorders.submit');
   loadStars();
+  loadShifts(true);
   startComms();
+  welMaybe();
   refreshPush();
 }
 
@@ -1133,7 +1164,7 @@ $('#rpWoBtn').addEventListener('click',()=>woOpen());
 $('#rpDoneWo').addEventListener('click',()=>{if(rpLast)woOpen(rpLast.id,rpLast.label)});
 // ---------- app layout: bottom bar, Home, Tasks, More ----------
 const MAIN_TABS=['home','news','msgs','tasks'];
-const ALWAYS_TABS=['home','tasks','more','stars'];
+const ALWAYS_TABS=['home','tasks','more','stars','schedule'];
 const ICON={
   home:'<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>',
   news:'<path d="M4 7.5h3.5L15 4v16l-7.5-3.5H4z"/><path d="M18 9.5a3.5 3.5 0 0 1 0 5"/>',
@@ -1148,10 +1179,13 @@ const ICON={
   people:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M15.5 14.6c2.6-.3 4.5 1.4 5 4.4"/>',
   audit:'<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20M11 8v3l2 1.5"/>',
   stars:'<path d="M12 3.8l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5 2.7.9-5.6-4-3.9 5.6-.8z"/>',
+  schedule:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 13.5h3M8 16.5h6"/>',
+  help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.5M12 17h.01"/>',
   bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
   out:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h9"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]||''}</svg>`;
 const MORE_ITEMS=[
+  ['schedule','My schedule','Upcoming shifts from Homebase'],
   ['stars','Gold Stars','Your stars and recognition'],
   ['prep','Prep tracker','Record prep for this shift'],['saved','Saved prep entries',''],
   ['reports','Shift reports','Submit and review end-of-shift reports'],['workorders','Work orders','Maintenance, supplies and tech requests'],
@@ -1246,6 +1280,7 @@ function renderMore(){
   const rows=MORE_ITEMS.filter(([k])=>tabOK(k)).map(([k,l,sub])=>{const bd=MORE_BADGE[k]&&shown(MORE_BADGE[k])?$(MORE_BADGE[k]).textContent:'';
     return `<button type="button" class="mrow" data-go="${k}">${svg(k)}<span class="tl"><b>${esc(l)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>${bd?`<span class="badge">${esc(bd)}</span>`:''}<span class="chev" aria-hidden="true">›</span></button>`});
   if(!$('#pushToggle').hidden)rows.push(`<button type="button" class="mrow" data-act="push">${svg('bell')}<span class="tl"><b>Notifications</b><small>${esc($('#pushToggle').textContent)}</small></span><span class="chev" aria-hidden="true">›</span></button>`);
+  rows.push(`<button type="button" class="mrow" data-act="help">${svg('help')}<span class="tl"><b>How to use this app</b><small>A quick tour</small></span><span class="chev" aria-hidden="true">›</span></button>`);
   rows.push(`<button type="button" class="mrow" data-act="out">${svg('out')}<span class="tl"><b>Sign out</b></span></button>`);
   $('#moreList').innerHTML=rows.join('');
 }
@@ -1254,11 +1289,87 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('#moreList [data-act]'); if(!a)return;
   if(a.dataset.act==='push'){$('#pushToggle').click();setTimeout(()=>{if(tab==='more')renderMore()},1500)}
   if(a.dataset.act==='out')$('#signOut').click();
+  if(a.dataset.act==='help')welOpen();
 });
 // Keep the bottom bar, Home and Tasks in step with every badge in the app.
 let syncT=null;
 new MutationObserver(()=>{clearTimeout(syncT);syncT=setTimeout(()=>{if(!profile||$('#v-app').hidden)return;syncNav();if(tab==='tasks')renderTasks();if(tab==='home')renderHome();if(tab==='more')renderMore()},120)})
   .observe($('.tabs'),{subtree:true,attributes:true,childList:true,characterData:true});
+// ---------- Schedule (from Homebase) ----------
+let shiftsMine=[], shiftsStore=[], shStatus=null, shSeq=0, shLater=null;
+const shDay=ts=>new Date(ts).toLocaleDateString('en-US',{timeZone:TZ,weekday:'short',month:'short',day:'numeric'});
+const shSpan=x=>`${prettyTime(x.start_at)} – ${prettyTime(x.end_at)}`;
+const shDayLabel=ts=>{const d=local(new Date(ts)).date, t=local().date;return d===t?'Today':d===addDays(t,1)?'Tomorrow':shDay(ts)};
+async function loadShifts(kick){
+  if(!profile||profile.status!=='active'||!me)return;
+  const seq=++shSeq, nowIso=new Date().toISOString(), safe=j=>j?j.then(r=>r,()=>({error:true})):Promise.resolve(null);
+  if(kick){
+    sb.rpc('request_shift_sync').then(()=>{},()=>{});
+    clearTimeout(shLater); shLater=setTimeout(()=>loadShifts(false),9000);
+  }
+  const [a,b,c]=await Promise.all([
+    safe(sb.from('shifts').select('*').eq('user_id',me.id).gte('end_at',nowIso).order('start_at').limit(40)),
+    safe(can('schedule.view')?sb.from('shifts').select('*').gte('end_at',nowIso).order('start_at').limit(1000):null),
+    safe(sb.rpc('shift_sync_status'))]);
+  if(seq!==shSeq)return;
+  if(a&&!a.error)shiftsMine=a.data||[];
+  shiftsStore=b&&!b.error?b.data||[]:[];
+  shStatus=c&&!c.error?c.data:null;
+  renderHomeShift(); if(tab==='schedule')renderSchedule();
+}
+function renderHomeShift(){
+  const el=$('#homeShift'), x=shiftsMine[0];
+  if(!x){el.hidden=true;return}
+  const on=new Date(x.start_at)<=new Date();
+  el.className='homeshift'+(on?' now':'');
+  el.innerHTML=`${svg('schedule')}<span><b>${on?`You’re on until ${prettyTime(x.end_at)}`:`Your next shift: ${esc(shDayLabel(x.start_at))}`}</b><small>${on?esc(x.store):esc(shSpan(x)+' · '+x.store)}${x.role?' · '+esc(x.role):''}</small></span>`;
+  el.hidden=false;
+}
+function renderSchedule(){
+  $('#shMine').innerHTML=shiftsMine.length?shiftsMine.map(x=>`<div class="shrow mine"><span><b>${esc(shDayLabel(x.start_at))}</b><small>${esc(x.store)}${x.role?' · '+esc(x.role):''}</small></span><span class="t">${esc(shSpan(x))}</span></div>`).join('')
+    :`<p class="empty">No upcoming shifts${shStatus&&shStatus.synced_at?'':' yet'}.${can('schedule.view')?'':' If you’re on the Homebase schedule, make sure Homebase has the same email you use here.'}</p>`;
+  const wrap=$('#shStoreWrap'); wrap.hidden=!can('schedule.view');
+  if(!wrap.hidden){
+    const sel=$('#shStore'), st=myStores();
+    if(sel.options.length!==st.length)sel.innerHTML=opts(st.map(x=>[x,x]),st.includes(store)?store:st[0]);
+    const rows=shiftsStore.filter(x=>x.store===sel.value), days=[...new Set(rows.map(x=>local(new Date(x.start_at)).date))];
+    $('#shDays').innerHTML=days.length?days.map(d=>{const list=rows.filter(x=>local(new Date(x.start_at)).date===d);
+      return `<div class="shday">${esc(shDayLabel(list[0].start_at))} · ${list.filter(x=>!x.is_open).length} on</div>`+list.map(x=>`<div class="shrow${x.is_open?' open':''}${x.user_id===me.id?' mine':''}"><span><b>${esc(x.employee_name||'Someone')}</b><small>${x.role?esc(x.role):''}${x.is_open?' · Not picked up yet':''}</small></span><span class="t">${esc(shSpan(x))}</span></div>`).join('')}).join('')
+      :'<p class="empty">No upcoming shifts for this store.</p>';
+  }
+  const s=shStatus||{};
+  $('#shStatus').textContent=s.error&&can('schedule.view')?`Couldn’t update from Homebase: ${s.error}`:s.synced_at?`Updated from Homebase ${when(s.synced_at)}. Homebase is still where the schedule is made.`:'Not connected to Homebase yet.';
+}
+$('#shStore').addEventListener('change',renderSchedule);
+$('#shRefresh').addEventListener('click',async()=>{
+  const b=$('#shRefresh'); if(b.disabled)return; b.disabled=true; b.textContent='Checking Homebase…';
+  await sb.rpc('request_shift_sync').then(()=>{},()=>{});
+  setTimeout(async()=>{await loadShifts(false);b.disabled=false;b.textContent='Refresh from Homebase'},8000);
+});
+// ---------- First-time welcome ----------
+let welI=0, welPages=[];
+const welKey=()=>`ab.welcome.${me.id}`;
+function welBuild(){
+  const mgr=can('reports.submit')||can('prep.record');
+  const li=(k,t,d)=>`<li>${svg(k)}<span><b>${t}</b>${d}</span></li>`;
+  welPages=[
+    `<div class="wico" aria-hidden="true">🍔</div><h2 id="welT">Welcome to Atomic Burger Team</h2><p>This is our team app for Baton Rouge and Prairieville. Your schedule, announcements, messages and today’s to-dos are all in one place, right on your phone.</p><p>Take 30 seconds to see how it works.</p>`,
+    `<h2 id="welT">Getting around</h2><p>Use the bar at the bottom of the screen:</p><ul>${li('home','Home','Your greeting, your next shift and what’s on for today.')}${li('news','News','Announcements and updates from management.')}${li('msgs','Messages','Message the managers privately. Questions, requests or concerns.')}${li('tasks','Tasks','What needs doing today. Tap one to go straight there.')}${li('more','More','Everything else, like your schedule and Gold Stars.')}</ul>`,
+    mgr?`<h2 id="welT">During your shift</h2><ul>${can('prep.record')?li('prep','Record prep','Fill in the prep tracker each AM and PM.'):''}${can('reports.submit')?li('reports','Shift report','Submit it before you leave, including anything the next manager needs to handle.'):''}${can('workorders.submit')?li('workorders','Work orders','Broken equipment or running low? Send a work order right away.'):''}${li('schedule','Schedule','See who’s working at your store, straight from Homebase.')}</ul>`
+       :`<h2 id="welT">What you can do here</h2><ul>${li('schedule','Check your schedule','Your upcoming shifts, straight from Homebase.')}${li('news','Stay in the loop','Read announcements so you never miss an update.')}${li('msgs','Reach a manager','Send a message any time you need something.')}${li('stars','Earn Gold Stars','Managers recognize great work. Your stars show up here.')}</ul>`,
+    `<div class="wico" aria-hidden="true">📲</div><h2 id="welT">Two quick tips</h2><ul>${li('bell','Turn on notifications','So you hear about new messages and announcements. Find it in More, then Notifications.')}${li('home','Add it to your home screen','iPhone: tap Share, then Add to Home Screen. Android: tap the ⋮ menu, then Add to Home screen.')}</ul><p style="margin-top:12px">You can see this tour again any time in More, then How to use this app.</p>`];
+}
+function welPaint(){
+  $('#welBody').innerHTML=welPages[welI];
+  $('#welDots').innerHTML=welPages.map((_,i)=>`<i class="${i===welI?'on':''}"></i>`).join('');
+  const last=welI===welPages.length-1;
+  $('#welNext').textContent=last?'Let’s go':'Next'; $('#welSkip').hidden=last;
+}
+function welOpen(){welBuild();welI=0;welPaint();$('#welcome').hidden=false;$('#welNext').focus()}
+function welClose(){$('#welcome').hidden=true;if(me)ls.set(welKey(),new Date().toISOString())}
+function welMaybe(){if(me&&profile&&profile.status==='active'&&!ls.get(welKey()))welOpen()}
+$('#welNext').addEventListener('click',()=>{if(welI<welPages.length-1){welI++;welPaint();$('#welcome .welcard').scrollTop=0}else welClose()});
+$('#welSkip').addEventListener('click',welClose);
 // ---------- Gold Stars ----------
 const STAR_EXAMPLES=['Helped train a new hire','Caught low lids and restocked before the rush','Turned an upset guest into a happy one','Jumped in to cover a call-out','Kept the station spotless all shift'];
 let stars=[], starTargets=[], star=null, starSaving=false, starSeq=0;
@@ -1370,9 +1481,10 @@ function setTab(t){
   tab=t; if(!location.hash||/^#[a-z]+$/.test(location.hash))try{history.replaceState(null,'','#'+t)}catch{}
   $$('.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit';
-  $('#view-news').hidden=t!=='news'; $('#view-home').hidden=t!=='home'; $('#view-tasks').hidden=t!=='tasks'; $('#view-more').hidden=t!=='more'; $('#view-stars').hidden=t!=='stars'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs';
+  $('#view-news').hidden=t!=='news'; $('#view-home').hidden=t!=='home'; $('#view-tasks').hidden=t!=='tasks'; $('#view-more').hidden=t!=='more'; $('#view-stars').hidden=t!=='stars'; $('#view-schedule').hidden=t!=='schedule'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs';
   if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='home'){renderHome();loadTasks()} if(t==='tasks'){renderTasks();loadTasks()} if(t==='more')renderMore(); if(t==='stars'){renderStars();ls.set(starSeenKey(),new Date().toISOString());$('#starCount').hidden=true;loadStars()} syncNav(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!can('workorders.submit')||!$('#woForm').hidden;loadWorkOrders()}
   if(t==='news'){markSeen('news');renderNews();loadNews()}
+  if(t==='schedule'){renderSchedule();loadShifts(true)}
   if(t==='msgs'){$('#chatLog').dataset.init='';renderMsgs();loadMsgs()}
 }
 $$('#storeBtns button').forEach(b=>b.addEventListener('click',()=>setStore(b.dataset.store)));
