@@ -110,6 +110,41 @@ textarea{min-height:90px;resize:vertical}
 .checks{display:flex;gap:16px;flex-wrap:wrap}
 details.perms{margin-top:12px}details.perms summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
 .sech{font-size:22px;margin:16px 0 8px}
+.tabs{display:none!important}
+#splash{position:fixed;inset:0;z-index:200;background:var(--brand-r);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;transition:opacity .4s}
+#splash img{border-radius:50%;box-shadow:0 8px 30px rgba(0,0,0,.25);animation:pop .6s ease-out}
+#splash .sbrand{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:30px;letter-spacing:.02em}
+#splash .spin{width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:var(--brand-y);animation:spin .8s linear infinite;margin-top:8px}
+#splash.out{opacity:0;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#splash img,#splash .spin{animation:none}}
+.bnav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(620px,calc(100% - 20px));z-index:50;display:flex;justify-content:space-around;gap:2px;padding:6px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.14)}
+.bnav button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;border:0;background:transparent;border-radius:999px;font-size:12px;font-weight:600;color:var(--ink);padding:6px 2px}
+.bnav button svg{width:26px;height:26px}
+.bnav button[aria-current=page]{background:light-dark(#f1e9e6,#2b2220);color:var(--brand-r)}
+.bnav button[aria-current=page] svg{stroke-width:2.3}
+.bnav .dot{position:absolute;top:6px;left:calc(50% + 6px);width:11px;height:11px;border-radius:50%;background:var(--brand-r);border:2px solid var(--bg)}
+main.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+#moreBack{margin:6px 0 0}
+.hello{padding:18px 2px 10px}
+.hello h2{font-size:34px;color:var(--brand-r)}
+.hello p{margin:4px 0 0;color:var(--mute)}
+.hello .line{color:var(--ink);font-weight:600;font-size:17px;margin-top:10px;border-left:4px solid var(--brand-y);padding-left:10px}
+.hrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.task,.mrow,.hnews{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 8px;min-height:56px;color:inherit}
+.task .tbox{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;color:#fff}
+.task.done .tbox{background:var(--ok);border-color:var(--ok)}
+.task.done b{text-decoration:line-through;color:var(--mute)}
+.tl{flex:1;display:grid;gap:2px;min-width:0}.tl small{color:var(--mute);font-size:13px}
+.chev{font-size:24px;color:var(--mute);line-height:1}
+.hnews{display:grid;gap:4px}.hnews .meta{font-size:13px;color:var(--mute)}.hnews .hb2{font-size:14px;color:var(--mute)}
+.mrow svg{width:26px;height:26px;flex:none}
+.mehead{display:flex;align-items:center;gap:12px;padding:16px 2px}
+.mehead .avatar{width:52px;height:52px;border-radius:50%;background:var(--brand-y);color:#1a1817;display:grid;place-items:center;font-weight:800;font-size:18px}
+.mehead b{display:block;font-size:20px}.mehead small{color:var(--mute)}
+footer#foot{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+#foot p:has(#pushToggle){display:none}
+
 .rpmeta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:8px 0 0}.rpmeta dt{color:var(--mute)}.rpmeta dd{margin:0;font-weight:600}
 .rpbody textarea{margin-top:8px}
 .rpwo{margin:0 0 12px}.rpwo .ghost{width:100%}
@@ -137,6 +172,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
 </style>
 </head>
 <body>
+<div id="splash" role="status" aria-label="Loading"><img src="icon-512.png" alt="" width="132" height="132"><div class="sbrand">Atomic Burger Team</div><div class="spin" aria-hidden="true"></div></div>
 <header id="hdr">
   <div class="wrap">
     <div class="top">
@@ -207,6 +243,31 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
 
   <!-- APP -->
   <div id="v-app" hidden>
+    <div id="moreBack" hidden><button type="button" class="link" id="backMore">‹ More</button></div>
+    <div id="view-home" hidden>
+      <section class="hello">
+        <h2 id="hiText">Hi!</h2>
+        <p id="hiDate"></p>
+        <p class="line" id="hiLine"></p>
+      </section>
+      <section class="card">
+        <h3 class="sech" id="homeTaskHead" style="margin-top:0">Today</h3>
+        <div id="homeTasks"></div>
+      </section>
+      <section class="card" id="homeNewsWrap">
+        <div class="hrow"><h3 class="sech" style="margin:0">Announcements</h3><button type="button" class="link" data-go="news">See all</button></div>
+        <div id="homeNews"></div>
+      </section>
+    </div>
+    <div id="view-tasks" hidden>
+      <h2 class="sech" id="taskHead">Today</h2>
+      <p class="hint">Updated as things get done. Tap one to go there.</p>
+      <div id="taskList"></div>
+    </div>
+    <div id="view-more" hidden>
+      <div class="mehead" id="meHead"></div>
+      <div id="moreList"></div>
+    </div>
     <div id="pushCard" class="push" hidden role="region" aria-label="Notifications">
       <p id="pushText"></p>
       <div class="row"><button type="button" class="primary" id="pushOn">Turn on notifications</button><button type="button" class="link" id="pushLater">Not now</button></div>
@@ -427,6 +488,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
 
   <footer id="foot" hidden><p style="margin:0 0 6px"><button type="button" class="link" id="pushToggle" hidden>Turn on notifications</button></p>Only approved Atomic Burger staff can see entries, photos, announcements and messages.</footer>
 </main>
+<nav class="bnav" id="bnav" hidden aria-label="Main"></nav>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
@@ -459,11 +521,14 @@ function banner(el,msg,kind){el.textContent=msg;el.className='banner '+kind;el.h
 
 // ---------- views ----------
 const VIEWS=['setup','auth','newpw','pending','app'];
+const splashT0=Date.now();
+function hideSplash(){const sp=document.getElementById('splash');if(!sp||sp.dataset.gone)return;sp.dataset.gone='1';setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),450)},Math.max(0,900-(Date.now()-splashT0)))}
+setTimeout(hideSplash,8000);
 function show(v){
   VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);
   const inApp=v==='app';
   $('#storeBtns').hidden=!inApp; $('#hdrPad').hidden=inApp; $('#foot').hidden=!inApp;
-  $('#whoBox').hidden=!(v==='app'||v==='pending');
+  $('#whoBox').hidden=!(v==='app'||v==='pending'); $('#bnav').hidden=!inApp; hideSplash();
   if(!inApp){document.documentElement.style.removeProperty('--store');$('#storeTitle').textContent=v==='pending'?'Almost in':'Sign in'}
 }
 
@@ -473,7 +538,7 @@ else start();
 
 function start(){
 const sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-let me=null, profile=null, store=null, tab=/^#[a-z]+$/.test(location.hash)?location.hash.slice(1):'prep', form=null, photos=[], saving=false, fShift='All', rows=null, recovering=false;
+let me=null, profile=null, store=null, tab=/^#[a-z]+$/.test(location.hash)?location.hash.slice(1):'home', form=null, photos=[], saving=false, fShift='All', rows=null, recovering=false;
 
 // ---------- auth ----------
 let mode='in', signupStore=null;
@@ -529,7 +594,7 @@ $('#npGo').addEventListener('click',async()=>{
   try{const {error}=await sb.auth.updateUser({password:pw});if(error)throw error;recovering=false;banner($('#globalMsg'),'Password saved.','good');route()}
   catch(err){banner(B,friendly(err),'bad')} finally{$('#npGo').disabled=false}
 });
-$('#signOut').addEventListener('click',async()=>{stopComms();await dropPush();['#wofStore','#rpfStore'].forEach(x=>$(x).innerHTML='');$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='prep';route()});
+$('#signOut').addEventListener('click',async()=>{stopComms();await dropPush();['#wofStore','#rpfStore'].forEach(x=>$(x).innerHTML='');$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='home';route()});
 $('#checkAgain').addEventListener('click',()=>route(true));
 
 sb.auth.onAuthStateChange((ev,session)=>{
@@ -1018,6 +1083,128 @@ $('#woList').addEventListener('click',async e=>{
 });
 $('#rpWoBtn').addEventListener('click',()=>woOpen());
 $('#rpDoneWo').addEventListener('click',()=>{if(rpLast)woOpen(rpLast.id,rpLast.label)});
+// ---------- app layout: bottom bar, Home, Tasks, More ----------
+const MAIN_TABS=['home','news','msgs','tasks'];
+const ALWAYS_TABS=['home','tasks','more'];
+const ICON={
+  home:'<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>',
+  news:'<path d="M4 7.5h3.5L15 4v16l-7.5-3.5H4z"/><path d="M18 9.5a3.5 3.5 0 0 1 0 5"/>',
+  msgs:'<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5z"/><path d="M8.5 9h7M8.5 12.5h4.5"/>',
+  tasks:'<rect x="4.5" y="4" width="15" height="17" rx="2.5"/><path d="M8.5 9.5l1.6 1.6 3-3M8.5 15.5h7"/>',
+  more:'<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>',
+  prep:'<path d="M7 4h10M8 4v4l-3 11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1L16 8V4"/><path d="M7 13h10"/>',
+  saved:'<path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h6"/>',
+  reports:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4v3h6V4M8.5 11.5h7M8.5 15.5h5"/>',
+  workorders:'<path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4.5 16.5a1.8 1.8 0 0 0 2.5 2.5l4.7-4.7a4 4 0 0 0 5.3-5.3l-2.4 2.4-2.3-.4-.4-2.3z"/>',
+  writeups:'<path d="M5 19.5h4l10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M13.5 8.5l3 3"/>',
+  people:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M15.5 14.6c2.6-.3 4.5 1.4 5 4.4"/>',
+  audit:'<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20M11 8v3l2 1.5"/>',
+  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  out:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h9"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]||''}</svg>`;
+const MORE_ITEMS=[
+  ['prep','Prep tracker','Record prep for this shift'],['saved','Saved prep entries',''],
+  ['reports','Shift reports','Submit and review end-of-shift reports'],['workorders','Work orders','Maintenance, supplies and tech requests'],
+  ['writeups','Write-ups',''],['people','People','Approve staff, roles and stores'],['audit','Audit log','Every access change, with who and when']];
+const MORE_BADGE={reports:'#rpCount',workorders:'#woCount',writeups:'#wuCount',people:'#pendingCount'};
+const LINES=['Every great shift starts with a great attitude.','Small things done right make a big difference.','Teamwork makes the burgers taste better.',
+  'Clean station, clear mind.','Be the reason a guest smiles today.','Hustle, heart, and hot fries.','Do it right the first time.',
+  'Help someone on the line today.','Speed matters. Quality matters more.','Leave the store better than you found it.',
+  'Great service is a team sport.','Own your station. Own your shift.','Consistency is what guests come back for.','Stay sharp, stay stocked, stay smiling.'];
+
+$('#bnav').innerHTML=[['home','Home'],['news','News'],['msgs','Messages'],['tasks','Tasks'],['more','More']]
+  .map(([k,l])=>`<button type="button" data-nav="${k}">${svg(k)}<span>${l}</span><i class="dot" hidden></i></button>`).join('');
+$('#bnav').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b){setTab(b.dataset.nav);window.scrollTo(0,0)}});
+$('#backMore').addEventListener('click',()=>{setTab('more');window.scrollTo(0,0)});
+const tabOK=t=>ALWAYS_TABS.includes(t)||!!$(`.tabs [data-tab="${t}"]`)&&!$(`.tabs [data-tab="${t}"]`).hidden;
+const shown=sel=>{const e=$(sel);return !!e&&!e.hidden&&!!e.textContent.trim()};
+
+function syncNav(){
+  const cur=MAIN_TABS.includes(tab)?tab:'more';
+  $$('#bnav [data-nav]').forEach(b=>{
+    const k=b.dataset.nav;
+    b.hidden=!tabOK(k);
+    if(k===cur)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  });
+  const dot=(k,on)=>{$(`#bnav [data-nav="${k}"] .dot`).hidden=!on};
+  dot('news',shown('#newsCount')); dot('msgs',shown('#msgCount'));
+  dot('tasks',taskList().some(x=>!x.done&&x.urgent!==false));
+  dot('more',Object.values(MORE_BADGE).some(shown));
+  $('#moreBack').hidden=MAIN_TABS.includes(tab)||tab==='more';
+}
+let tdata={prep:null,report:null}, tSeq=0;
+async function loadTasks(){
+  if(!profile||profile.status!=='active')return;
+  const seq=++tSeq, d=bizNow().date, jobs=[];
+  jobs.push(can('prep.record')&&PREP_STORES.includes(store)?sb.from('prep_entries').select('id,shift').eq('store',store).eq('business_date',d):null);
+  jobs.push(can('reports.submit')&&store?sb.from('shift_reports').select('id,shift').eq('store',store).eq('business_date',d).eq('submitted_by',me.id):null);
+  const [a,b]=await Promise.all(jobs.map(j=>j?j.then(r=>r,()=>({error:true})):Promise.resolve(null)));
+  if(seq!==tSeq)return;
+  tdata={prep:a&&!a.error?a.data||[]:null,report:b&&!b.error?b.data||[]:null};
+  renderTasks(); if(tab==='home')renderHome(); syncNav();
+}
+function taskList(){
+  if(!profile||!me)return [];
+  const out=[], b=bizNow(), sh=b.shift;
+  if(tdata.prep&&store){const done=tdata.prep.some(x=>x.shift===sh);out.push({label:`Record ${sh} prep`,sub:store,done,tab:'prep'})}
+  if(tdata.report&&store){const done=tdata.report.some(x=>x.shift===sh);out.push({label:`Submit the ${sh} shift report`,sub:'Before you leave',done,tab:'reports'})}
+  const ho=(typeof rpOpen!=='undefined'?rpOpen:[]).filter(r=>!store||r.store===store).length;
+  if(ho)out.push({label:`Follow up on ${ho} handoff${ho>1?'s':''}`,sub:'From earlier shift reports',tab:'reports'});
+  if(can('workorders.manage')){const n=(typeof woRows!=='undefined'?woRows:[]).filter(w=>w.status==='Submitted').length;if(n)out.push({label:`Review ${n} new work order${n>1?'s':''}`,sub:(woRows.some(w=>w.status==='Submitted'&&w.priority==='Urgent')?'Includes urgent':'Both stores'),tab:'workorders'})}
+  const myWu=(typeof wuRows!=='undefined'?wuRows:[]);
+  const ack=myWu.filter(w=>w.employee_id===me.id&&w.status==='issued').length;
+  if(ack)out.push({label:`Read and acknowledge ${ack>1?ack+' write-ups':'a write-up'}`,sub:'',tab:'writeups'});
+  const rec=myWu.filter(w=>w.employee_id!==me.id&&w.status==='recommended'&&can('writeups.issue')).length;
+  if(rec)out.push({label:`Review ${rec} write-up recommendation${rec>1?'s':''}`,sub:'',tab:'writeups'});
+  const pend=shown('#pendingCount')?+$('#pendingCount').textContent:0;
+  if(pend)out.push({label:`Approve ${pend} new sign-up${pend>1?'s':''}`,sub:'',tab:'people'});
+  const msg=shown('#msgCount')?+$('#msgCount').textContent:0;
+  if(msg)out.push({label:`Read ${msg} new message${msg>1?'s':''}`,sub:'',tab:'msgs'});
+  const nw=shown('#newsCount')?+$('#newsCount').textContent:0;
+  if(nw)out.push({label:`Catch up on ${nw} announcement${nw>1?'s':''}`,sub:'',tab:'news'});
+  return [...out.filter(x=>!x.done),...out.filter(x=>x.done)];
+}
+const taskRow=x=>`<button type="button" class="task ${x.done?'done':''}" data-go="${x.tab}"><span class="tbox" aria-hidden="true">${x.done?'✓':''}</span><span class="tl"><b>${esc(x.label)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}</span><span class="chev" aria-hidden="true">›</span></button>`;
+function renderTasks(){
+  const list=taskList(), open=list.filter(x=>!x.done).length;
+  $('#taskHead').textContent=open?`${open} thing${open>1?'s':''} to do today`:'You’re all set for today';
+  $('#taskList').innerHTML=list.length?list.map(taskRow).join(''):'<p class="empty">Nothing on your list right now. Nice work!</p>';
+  if(tab==='home')renderHome();
+}
+function renderHome(){
+  if(!profile)return;
+  const l=local(), h=l.hour, first=(profile.full_name||'').split(' ')[0]||'there';
+  $('#hiText').textContent=`${h<12&&h>=CUTOFF?'Good morning':h<17&&h>=12?'Good afternoon':'Good evening'}, ${first}!`;
+  $('#hiDate').textContent=new Date().toLocaleDateString('en-US',{timeZone:TZ,weekday:'long',month:'long',day:'numeric'})+(store?` · ${store}`:'');
+  const doy=Math.floor((Date.UTC(...l.date.split('-').map((v,i)=>i===1?v-1:+v))-Date.UTC(+l.date.slice(0,4),0,0))/864e5);
+  $('#hiLine').textContent=LINES[doy%LINES.length];
+  const list=taskList(), open=list.filter(x=>!x.done);
+  $('#homeTasks').innerHTML=list.length?list.slice(0,4).map(taskRow).join('')+(list.length>4?`<button type="button" class="link" data-go="tasks">See all ${list.length}</button>`:''):'<p class="hint">Nothing on your list right now.</p>';
+  $('#homeTaskHead').textContent=open.length?`Today · ${open.length} to do`:'Today · all done';
+  const n=(typeof news!=='undefined'?news:[]);
+  $('#homeNewsWrap').hidden=!can('announcements.read');
+  $('#homeNews').innerHTML=n.length?n.slice(0,2).map(a=>`<button type="button" class="hnews" data-go="news"><span class="meta">${a.store?esc(a.store):'All stores'} · ${when(a.created_at)}</span><b>${esc(a.title)}</b>${a.body?`<span class="hb2">${esc(a.body.slice(0,140))}${a.body.length>140?'…':''}</span>`:''}</button>`).join(''):'<p class="hint">No announcements yet.</p>';
+}
+function renderMore(){
+  const role=ROLE_NAMES[profile.role]||'', stores=myStores().join(' & ')||'No store yet';
+  const ini=(profile.full_name||me.email||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  $('#meHead').innerHTML=`<span class="avatar">${esc(ini)}</span><span><b>${esc(profile.full_name||me.email)}</b><small>${esc(role)} · ${esc(stores)}</small></span>`;
+  const rows=MORE_ITEMS.filter(([k])=>tabOK(k)).map(([k,l,sub])=>{const bd=MORE_BADGE[k]&&shown(MORE_BADGE[k])?$(MORE_BADGE[k]).textContent:'';
+    return `<button type="button" class="mrow" data-go="${k}">${svg(k)}<span class="tl"><b>${esc(l)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>${bd?`<span class="badge">${esc(bd)}</span>`:''}<span class="chev" aria-hidden="true">›</span></button>`});
+  if(!$('#pushToggle').hidden)rows.push(`<button type="button" class="mrow" data-act="push">${svg('bell')}<span class="tl"><b>Notifications</b><small>${esc($('#pushToggle').textContent)}</small></span><span class="chev" aria-hidden="true">›</span></button>`);
+  rows.push(`<button type="button" class="mrow" data-act="out">${svg('out')}<span class="tl"><b>Sign out</b></span></button>`);
+  $('#moreList').innerHTML=rows.join('');
+}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]'); if(g&&g.closest('#v-app')){setTab(g.dataset.go);window.scrollTo(0,0);return}
+  const a=e.target.closest('#moreList [data-act]'); if(!a)return;
+  if(a.dataset.act==='push'){$('#pushToggle').click();setTimeout(()=>{if(tab==='more')renderMore()},1500)}
+  if(a.dataset.act==='out')$('#signOut').click();
+});
+// Keep the bottom bar, Home and Tasks in step with every badge in the app.
+let syncT=null;
+new MutationObserver(()=>{clearTimeout(syncT);syncT=setTimeout(()=>{if(!profile||$('#v-app').hidden)return;syncNav();if(tab==='tasks')renderTasks();if(tab==='home')renderHome();if(tab==='more')renderMore()},120)})
+  .observe($('.tabs'),{subtree:true,attributes:true,childList:true,characterData:true});
 // ---------- store + tabs ----------
 function setStore(s){
   if(profile&&!myStores().includes(s))s=myStores()[0]||null;
@@ -1031,15 +1218,16 @@ function setStore(s){
   $('#prepForm').hidden=!(has&&ok)||!$('#doneView').hidden||!can('prep.record');
   if(tab==='saved')loadEntries();
   if(tab==='reports'&&profile)rpEnsure();
+  if(profile&&profile.status==='active')loadTasks();
 }
 function setTab(t){
   const first=[...$$('.tabs [data-tab]')].find(b=>!b.hidden);
-  const btn=$(`.tabs [data-tab="${t}"]`); if(!btn||btn.hidden)t=first?first.dataset.tab:'news';
+  if(!tabOK(t))t='home';
   tab=t; if(!location.hash||/^#[a-z]+$/.test(location.hash))try{history.replaceState(null,'','#'+t)}catch{}
   $$('.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit';
-  $('#view-news').hidden=t!=='news'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs';
-  if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!can('workorders.submit')||!$('#woForm').hidden;loadWorkOrders()}
+  $('#view-news').hidden=t!=='news'; $('#view-home').hidden=t!=='home'; $('#view-tasks').hidden=t!=='tasks'; $('#view-more').hidden=t!=='more'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs';
+  if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='home'){renderHome();loadTasks()} if(t==='tasks'){renderTasks();loadTasks()} if(t==='more')renderMore(); syncNav(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!can('workorders.submit')||!$('#woForm').hidden;loadWorkOrders()}
   if(t==='news'){markSeen('news');renderNews();loadNews()}
   if(t==='msgs'){$('#chatLog').dataset.init='';renderMsgs();loadMsgs()}
 }
@@ -1206,7 +1394,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 async function loadNews(){
   const {data,error}=await sb.from('announcements').select('*').order('created_at',{ascending:false}).limit(50);
   if(error){$('#newsList').innerHTML=`<p class="empty">Couldn't load announcements (${esc(friendly(error))}).</p>`;return}
-  news=data||[]; renderNews();
+  news=data||[]; renderNews(); if(tab==='home')renderHome();
 }
 function renderNews(){
   const s=seen('news'); const unread=news.filter(a=>a.created_at>s&&a.author_id!==me.id).length;
