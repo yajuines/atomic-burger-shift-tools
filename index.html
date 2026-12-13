@@ -142,6 +142,12 @@ main.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .mrow svg{width:26px;height:26px;flex:none}
 .mehead{display:flex;align-items:center;gap:12px;padding:16px 2px}
 .mehead .avatar{width:52px;height:52px;border-radius:50%;background:var(--brand-y);color:#1a1817;display:grid;place-items:center;font-weight:800;font-size:18px}
+.mehead .avatar img,.av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.mehead .avbtn{border:0;padding:0;background:none;position:relative;flex:none;border-radius:50%}.mehead .avbtn i{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-style:normal;font-size:13px;display:grid;place-items:center;border:2px solid var(--bg)}
+.av{width:40px;height:40px;border-radius:50%;flex:none;background:var(--brand-y);color:#1a1817;display:inline-grid;place-items:center;font-weight:800;font-size:14px;overflow:hidden}.av.sm{width:28px;height:28px;font-size:11px}
+.pwho{display:flex;gap:12px;align-items:center;min-width:0}.shrow .pwho{gap:10px}
+.bwho{display:flex;gap:8px;align-items:flex-end}.bwho.mine{flex-direction:row-reverse}.bwho .bubble{max-width:calc(85% - 36px)}
+.avedit{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .mehead b{display:block;font-size:20px}.mehead small{color:var(--mute)}
 footer#foot{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 #foot p:has(#pushToggle){display:none}
@@ -356,6 +362,13 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
     </div>
     <div id="view-more" hidden>
       <div class="mehead" id="meHead"></div>
+      <div class="avedit" id="avEdit" hidden>
+        <label class="ghost" style="display:inline-grid;place-items:center" for="avIn">📷 Choose a photo</label>
+        <input type="file" id="avIn" accept="image/*" hidden>
+        <button type="button" class="ghost" id="avRemove">Remove photo</button>
+        <button type="button" class="link" id="avCancel">Cancel</button>
+        <div class="banner" id="avMsg" hidden role="status" style="width:100%;margin:4px 0 0"></div>
+      </div>
       <div id="moreList"></div>
       <section class="card" id="phoneEdit" hidden>
         <label class="f" for="phMore" style="margin-top:0">Your phone number</label>
@@ -702,19 +715,40 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-13.201117';
+const APP_VERSION='2026-12-13.201410';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
   try{
     const r=await fetch('./?check='+Date.now(),{cache:'no-store'}); if(!r.ok)return;
-    const m=(await r.text()).match(/const APP_VERSION='2026-12-13.201117']+)'/);
+    const m=(await r.text()).match(/APP_VERSION=\x27([^\x27]+)\x27/);
     if(m&&m[1]!==APP_VERSION){updReady=true;document.getElementById('updBar').hidden=false}
   }catch{}
 }
 document.getElementById('updBar').addEventListener('click',appReload);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 setInterval(checkUpdate,5*60e3); setTimeout(checkUpdate,4000);
+// ---------- Profile photos ----------
+let avMap={}, avSeq=0, avAt=0;
+const initials=n=>String(n||'?').split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'?';
+const av=(id,name,cls='')=>`<span class="av ${cls}" aria-hidden="true">${avMap[id]?`<img src="${esc(avMap[id])}" alt="" loading="lazy">`:esc(initials(name))}</span>`;
+async function loadAvatars(force){
+  if(typeof sb==='undefined'||!profile||profile.status!=='active')return;
+  if(!force&&Date.now()-avAt<45*60e3)return;
+  const seq=++avSeq; avAt=Date.now();
+  try{
+    const r=await sb.rpc('team_avatars'); if(r.error||seq!==avSeq)return;
+    const rows=(r.data||[]).filter(x=>x.avatar_path); const next={};
+    if(rows.length){const s2=await sb.storage.from('avatars').createSignedUrls(rows.map(x=>x.avatar_path),3600);
+      (s2.data||[]).forEach((u,i)=>{if(u&&u.signedUrl)next[rows[i].id]=u.signedUrl})}
+    if(seq!==avSeq)return; avMap=next; avRepaint();
+  }catch{}
+}
+function avRepaint(){
+  if(!profile||typeof tab==='undefined')return;
+  if(tab==='more')renderMore(); if(tab==='people'&&typeof renderPeople==='function')renderPeople();
+  if(tab==='msgs'&&typeof renderMsgs==='function')renderMsgs(); if(tab==='home'&&typeof renderHomeCrew==='function')renderHomeCrew();
+}
 const stCls=s=>s==='Baton Rouge'?'br':s==='Prairieville'?'pv':s==='Veterans'?'vt':'co';
 const COLORS={'Prairieville':'#f2ce14','Baton Rouge':'#cc4428','Veterans':'#1d3f8f'}, INKS={'Prairieville':'#1a1817','Baton Rouge':'#fff','Veterans':'#fff'};
 const BUCKET='prep-photos';
@@ -810,7 +844,7 @@ $('#npGo').addEventListener('click',async()=>{
   try{const {error}=await sb.auth.updateUser({password:pw});if(error)throw error;recovering=false;banner($('#globalMsg'),'Password saved.','good');route()}
   catch(err){banner(B,friendly(err),'bad')} finally{$('#npGo').disabled=false}
 });
-$('#signOut').addEventListener('click',async()=>{stopComms();await dropPush();['#wofStore','#rpfStore','#sfStore','#sfEmp'].forEach(x=>$(x).innerHTML='');$$('.tabs .badge').forEach(b=>{b.hidden=true;b.textContent=''});stars=[];starTargets=[];star=null;shiftsMine=[];shiftsStore=[];shStatus=null;tkMine=[];tkAll=[];tkPeople=[];tkState={};spData=null;$('#spWrap').hidden=true;$('#spHome').hidden=true;fmMine=[];fmSent=[];fmOpen=null;['#fmSent','#fmTodo','#fmDone','#fmResBody','#fmQs','#tkAll','#tkMine','#shDays','#shMine','#mcLog','#mcList'].forEach(x=>{const e=$(x);if(e)e.innerHTML=''});$('#fmBuild').hidden=true;$('#fmNew').hidden=false;$('#fmOk').hidden=true;$('#tkfStore').innerHTML='';$('#tkStore').innerHTML='';$('#tkfDate').value='';$('#tkForm').hidden=true;$('#tkNew').hidden=false;$('#tkOk').hidden=true;$('#shStore').innerHTML='';$('#homeShift').hidden=true;$('#homeCrew').hidden=true;$('#homeCrewBody').innerHTML='';$('#welcome').hidden=true;$('#phoneEdit').hidden=true;$('#phoneCard').hidden=true;$('#sfMonth').value='';$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='home';route()});
+$('#signOut').addEventListener('click',async()=>{stopComms();await dropPush();['#wofStore','#rpfStore','#sfStore','#sfEmp'].forEach(x=>$(x).innerHTML='');$$('.tabs .badge').forEach(b=>{b.hidden=true;b.textContent=''});stars=[];starTargets=[];star=null;shiftsMine=[];shiftsStore=[];shStatus=null;tkMine=[];tkAll=[];tkPeople=[];tkState={};spData=null;$('#spWrap').hidden=true;$('#spHome').hidden=true;fmMine=[];fmSent=[];fmOpen=null;['#fmSent','#fmTodo','#fmDone','#fmResBody','#fmQs','#tkAll','#tkMine','#shDays','#shMine','#mcLog','#mcList'].forEach(x=>{const e=$(x);if(e)e.innerHTML=''});$('#fmBuild').hidden=true;$('#fmNew').hidden=false;$('#fmOk').hidden=true;$('#tkfStore').innerHTML='';$('#tkStore').innerHTML='';$('#tkfDate').value='';$('#tkForm').hidden=true;$('#tkNew').hidden=false;$('#tkOk').hidden=true;$('#shStore').innerHTML='';$('#homeShift').hidden=true;$('#homeCrew').hidden=true;avMap={};avAt=0;avOpen=false;$('#homeCrewBody').innerHTML='';$('#welcome').hidden=true;$('#phoneEdit').hidden=true;$('#phoneCard').hidden=true;$('#sfMonth').value='';$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='home';route()});
 $('#checkAgain').addEventListener('click',()=>route(true));
 
 sb.auth.onAuthStateChange((ev,session)=>{
@@ -856,7 +890,7 @@ async function route(force){
   if(tab!=='workorders'&&(can('workorders.submit')||can('workorders.manage')))loadWorkOrders();
   $('#rpWoBar').hidden=!can('workorders.submit');
   loadStars();
-  loadShifts(true);
+  loadShifts(true); loadAvatars(true);
   loadForms();
   startComms();
   welMaybe();
@@ -1431,7 +1465,8 @@ function renderHome(){
 function renderMore(){
   const role=ROLE_NAMES[profile.role]||'', stores=myStores().join(' & ')||'No store yet';
   const ini=(profile.full_name||me.email||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
-  $('#meHead').innerHTML=`<span class="avatar">${esc(ini)}</span><span><b>${esc(profile.full_name||me.email)}</b><small>${esc(role)} · ${esc(stores)}</small></span>`;
+  $('#meHead').innerHTML=`<button type="button" class="avbtn" id="avBtn" aria-label="Change your photo"><span class="avatar">${avMap[me.id]?`<img src="${esc(avMap[me.id])}" alt="">`:esc(ini)}</span><i aria-hidden="true">✎</i></button><span><b>${esc(profile.full_name||me.email)}</b><small>${esc(role)} · ${esc(stores)}</small></span>`;
+  $('#avEdit').hidden=!avOpen; $('#avRemove').hidden=!profile.avatar_path&&!avMap[me.id];
   const rows=MORE_ITEMS.filter(([k])=>tabOK(k)).map(([k,l,sub])=>{const bd=MORE_BADGE[k]&&shown(MORE_BADGE[k])?$(MORE_BADGE[k]).textContent:'';
     return `<button type="button" class="mrow" data-go="${k}">${svg(k)}<span class="tl"><b>${esc(l)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>${bd?`<span class="badge">${esc(bd)}</span>`:''}<span class="chev" aria-hidden="true">›</span></button>`});
   if(!$('#pushToggle').hidden)rows.push(`<button type="button" class="mrow" data-act="push">${svg('bell')}<span class="tl"><b>Notifications</b><small>${esc($('#pushToggle').textContent)}</small></span><span class="chev" aria-hidden="true">›</span></button>`);
@@ -1449,6 +1484,38 @@ document.addEventListener('click',e=>{
   if(a.dataset.act==='help')welOpen();
   if(a.dataset.act==='reload')appReload();
   if(a.dataset.act==='phone'){const pe=$('#phoneEdit');pe.hidden=!pe.hidden;if(!pe.hidden){$('#phMore').value=profile.phone||'';$('#phMoreB').hidden=true;$('#phMore').focus()}}
+});
+// Change your own photo: square crop, small JPEG, private bucket.
+let avOpen=false, avBusy=false;
+document.addEventListener('click',e=>{
+  if(e.target.closest('#avBtn')){avOpen=!avOpen;$('#avMsg').hidden=true;renderMore()}
+  if(e.target.closest('#avCancel')){avOpen=false;renderMore()}
+});
+async function avSquare(file){
+  const bmp=await createImageBitmap(file), side=Math.min(bmp.width,bmp.height), n=Math.min(480,side);
+  const c=document.createElement('canvas'); c.width=c.height=n;
+  c.getContext('2d').drawImage(bmp,(bmp.width-side)/2,(bmp.height-side)/2,side,side,0,0,n,n);
+  return await new Promise(r=>c.toBlob(r,'image/jpeg',0.85));
+}
+$('#avIn').addEventListener('change',async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f||avBusy)return;
+  avBusy=true; banner($('#avMsg'),'Uploading your photo…','info');
+  try{
+    let blob; try{blob=await avSquare(f)}catch{throw new Error('That photo couldn’t be read. Try a JPEG or PNG.')}
+    const old=profile.avatar_path, path=`${me.id}/${uuid()}.jpg`;
+    const up=await withTimeout(sb.storage.from('avatars').upload(path,blob,{contentType:'image/jpeg',upsert:false}),30000); if(up.error)throw up.error;
+    const r=await withTimeout(sb.rpc('set_my_avatar',{p_path:path}),20000); if(r.error)throw r.error;
+    profile.avatar_path=path; if(old)sb.storage.from('avatars').remove([old]).catch(()=>{});
+    avOpen=false; await loadAvatars(true); renderMore(); banner($('#avMsg'),'',''); 
+  }catch(err){banner($('#avMsg'),`Photo not saved (${friendly(err)}). Try again.`,'bad')}
+  finally{avBusy=false}
+});
+$('#avRemove').addEventListener('click',async()=>{
+  if(avBusy)return; avBusy=true;
+  try{const old=profile.avatar_path; const r=await withTimeout(sb.rpc('set_my_avatar',{p_path:null}),20000); if(r.error)throw r.error;
+    profile.avatar_path=null; if(old)sb.storage.from('avatars').remove([old]).catch(()=>{}); delete avMap[me.id]; avOpen=false; renderMore()}
+  catch(err){banner($('#avMsg'),`Not removed (${friendly(err)}). Try again.`,'bad')}
+  finally{avBusy=false}
 });
 // Keep the bottom bar, Home and Tasks in step with every badge in the app.
 let syncT=null;
@@ -1495,7 +1562,7 @@ function renderHomeCrew(){
     const rows=list.filter(x=>x.store===st), on=rows.filter(x=>!x.is_open&&new Date(x.start_at)<=now&&new Date(x.end_at)>now).length;
     return `<div class="shday"><span class="storetag ${stCls(st)}">${esc(st)}</span> ${rows.filter(x=>!x.is_open).length} scheduled${on?` · ${on} on now`:''}</div>`+
       (rows.length?rows.map(x=>{const live=!x.is_open&&new Date(x.start_at)<=now&&new Date(x.end_at)>now, past=new Date(x.end_at)<=now;
-        return `<div class="shrow${x.is_open?' open':''}${live?' live':''}${past?' past':''}"><span><b>${esc(x.is_open?'Open shift':(x.employee_name||'Someone'))}</b><small>${x.role?esc(x.role):''}${live?`${x.role?' · ':''}On now`:''}${past?`${x.role?' · ':''}Done`:''}${x.is_open?`${x.role?' · ':''}Not picked up yet`:''}</small></span><span class="t">${esc(shSpan(x))}</span></div>`}).join('')
+        return `<div class="shrow${x.is_open?' open':''}${live?' live':''}${past?' past':''}"><span class="pwho">${x.is_open?'':av(x.user_id,x.employee_name,'sm')}<span><b>${esc(x.is_open?'Open shift':(x.employee_name||'Someone'))}</b><small>${x.role?esc(x.role):''}${live?`${x.role?' · ':''}On now`:''}${past?`${x.role?' · ':''}Done`:''}${x.is_open?`${x.role?' · ':''}Not picked up yet`:''}</small></span></span><span class="t">${esc(shSpan(x))}</span></div>`}).join('')
       :'<p class="hint" style="margin:0 0 8px">No one on the Homebase schedule today.</p>');
   }).join('');
   el.hidden=false;
@@ -2175,7 +2242,7 @@ function renderMsgs(){
     $('#convList').hidden=true; $('#chat').hidden=true;
     $('#mcTitle').textContent='Managers · '+mcStore;
     const list=mcNotes.filter(n=>n.store===mcStore), log=$('#mcLog'), atBottom=log.scrollHeight-log.scrollTop-log.clientHeight<40;
-    log.innerHTML=list.length?list.map(n=>{const mine=n.author_id===me.id;return `<div class="bubble ${mine?'mine':''}"><div class="bt">${esc(n.body)}</div><div class="bm">${mine?'You':esc(n.author_name||'Manager')} · ${esc(when(n.created_at))}</div></div>`}).join(''):'<p class="empty">No updates yet. Post the first one below.</p>';
+    log.innerHTML=list.length?list.map(n=>{const mine=n.author_id===me.id;return `<div class="bwho${mine?' mine':''}">${av(n.author_id,n.author_name,'sm')}<div class="bubble ${mine?'mine':''}"><div class="bt">${esc(n.body)}</div><div class="bm">${mine?'You':esc(n.author_name||'Manager')} · ${esc(when(n.created_at))}</div></div></div>`}).join(''):'<p class="empty">No updates yet. Post the first one below.</p>';
     if(atBottom||!log.dataset.init){log.scrollTop=log.scrollHeight;log.dataset.init='1'}
     const ids0=[...new Set(msgs.map(m=>m.person_id))];
     const t0=(mgr?ids0.reduce((n,id)=>n+unreadFor(id),0):unreadFor(me.id))+mcUnreadAll();
@@ -2199,7 +2266,7 @@ function renderMsgs(){
   const thread=msgs.filter(m=>m.person_id===pid);
   const log=$('#chatLog'), atBottom=log.scrollHeight-log.scrollTop-log.clientHeight<40;
   log.innerHTML=thread.length?thread.map(m=>{const mine=m.sender_id===me.id;
-    return `<div class="bubble ${mine?'mine':''}"><div class="bt">${esc(m.body)}</div><div class="bm">${mine?'You':esc(m.sender_name||'Manager')} · ${esc(when(m.created_at))}</div></div>`}).join(''):`<p class="empty">${mgr?'No messages yet.':'Requests, concerns, call-outs: send them here and management will see them.'}</p>`;
+    return `<div class="bwho${mine?' mine':''}">${av(m.sender_id,m.sender_name,'sm')}<div class="bubble ${mine?'mine':''}"><div class="bt">${esc(m.body)}</div><div class="bm">${mine?'You':esc(m.sender_name||'Manager')} · ${esc(when(m.created_at))}</div></div></div>`}).join(''):`<p class="empty">${mgr?'No messages yet.':'Requests, concerns, call-outs: send them here and management will see them.'}</p>`;
   if(atBottom||!log.dataset.init){log.scrollTop=log.scrollHeight;log.dataset.init='1'}
 }
 $('#convList').addEventListener('click',e=>{const b=e.target.closest('[data-pid]');if(!b)return;openPerson=b.dataset.pid;$('#chatLog').dataset.init='';renderMsgs()});
@@ -2356,10 +2423,10 @@ function renderPeople(){
   $('#pendingCount').textContent=pend.length; $('#pendingCount').hidden=!pend.length;
   const storesOf=p=>['owner','gm'].includes(p.role)?'All stores':(p.stores||[]).join(', ')||'No store yet';
   const card=p=>`<div class="person" id="p-${esc(p.id)}">
-      <div><div class="pn">${esc(p.full_name||'(no name)')}${p.id===me.id?' (you)':''}</div>
+      <div class="pwho">${av(p.id,p.full_name)}<div><div class="pn">${esc(p.full_name||'(no name)')}${p.id===me.id?' (you)':''}</div>
       <div class="pe">${esc(ROLE_NAMES[p.role]||p.role)} · ${esc(storesOf(p))}${p.status!=='active'?` · <strong>${esc(STATUS_NAMES[p.status]||p.status)}</strong>`:''}</div>
       ${p.phone?`<div class="pe"><a href="tel:${esc(p.phone.replace(/\D/g,''))}">📞 ${esc(p.phone)}</a></div>`:''}
-      <div class="pe">${esc(p.email||'')}${(p.perm_grants||[]).length||(p.perm_denies||[]).length?' · custom permissions':''}</div></div>
+      <div class="pe">${esc(p.email||'')}${(p.perm_grants||[]).length||(p.perm_denies||[]).length?' · custom permissions':''}</div></div></div>
       ${canEdit(p)||(can('stars.award')&&p.status==='active'&&p.id!==me.id)?`<div class="acts">${can('stars.award')&&p.status==='active'&&p.id!==me.id?`<button type="button" class="ghost givestar" data-star="${esc(p.id)}">⭐ Give star</button>`:''}${canEdit(p)?`<button type="button" class="ghost" data-edit="${esc(p.id)}">${p.status==='pending'?'Review':'Edit'}</button>`:''}</div>`:''}
       ${editing===p.id?editorHTML(p):''}
     </div>`;
