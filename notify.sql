@@ -106,7 +106,7 @@ begin
   if who is null then return; end if;
   select value into secret from public.push_config where key = 'webhook_secret';
   perform net.http_post(
-    url := 'https://vadwezqdvynnulfiwwti.supabase.co/functions/v1/notify',
+    url := 'https://vadwezqdvynnulfiwwti.supabase.co/functions/v1/clever-handler',
     body := jsonb_build_object('recipients', to_jsonb(who), 'title', p_title, 'body', p_body, 'url', p_url, 'tag', p_tag),
     headers := jsonb_build_object('Content-Type', 'application/json', 'x-notify-secret', secret,
                                    'apikey', 'sb_publishable_z8s_k41PJ0qITMbO7u1WdQ_-oh69TkP')
@@ -126,7 +126,7 @@ begin
   end if;
   if exists (select 1 from public.push_config where key = 'vapid_public') then return; end if;
   perform net.http_post(
-    url := 'https://vadwezqdvynnulfiwwti.supabase.co/functions/v1/notify',
+    url := 'https://vadwezqdvynnulfiwwti.supabase.co/functions/v1/clever-handler',
     body := jsonb_build_object('action', 'init'),
     headers := jsonb_build_object('Content-Type', 'application/json',
                                   'apikey', 'sb_publishable_z8s_k41PJ0qITMbO7u1WdQ_-oh69TkP')
