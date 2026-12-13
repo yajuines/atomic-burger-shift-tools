@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Atomic Burger shift tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#1a1817,#f4eee9);--mute:light-dark(#5e5751,#b3a9a1);--line:light-dark(#e4dcd6,#3a302b);--card:light-dark(#faf6f3,#1d1613);--acc:#ff4a1c;--ok:light-dark(#11734b,#5fd39b);--low:light-dark(#9a5b00,#ffc062);--out:light-dark(#b3261e,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header{background:var(--store,#1a1817);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 0;transition:background .2s}
+header .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+header h1{font-size:34px}
+header .brand{font-size:13px;opacity:.85}
+header .who{font-size:13px;text-align:right;opacity:.9}
+header .who button{background:transparent;border:1.5px solid rgba(255,255,255,.6);color:#fff;border-radius:8px;min-height:36px;padding:0 10px;margin-top:4px;font-size:13px;font-weight:600}
+.stores{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0}
+.stores button{min-height:52px;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:12px 12px 0 0;font-weight:700;font-size:17px;border-bottom:0}
+.stores button[aria-pressed=true]{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0}
+.tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:600}
+.tabs [aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs .soon{border-style:dashed;color:var(--mute)}
+.badge{display:inline-block;background:var(--acc);color:#fff;border-radius:999px;font-size:12px;padding:0 7px;margin-left:6px}
+.storetag{display:inline-block;background:var(--store);color:#fff;font-weight:700;border-radius:6px;padding:1px 8px;font-size:14px}
+.storetag.br{background:#c2410c}.storetag.pv{background:#0d7680}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
+section.card h2{font-size:24px;margin-bottom:4px}
+.hint{color:var(--mute);font-size:14px;margin:0 0 10px}
+label.f{display:block;font-weight:600;margin:12px 0 6px}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=number],textarea,select{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+textarea{min-height:90px;resize:vertical}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.seg button{min-height:48px;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;font-weight:700;padding:0 4px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button[data-v=Low][aria-pressed=true]{background:var(--low);border-color:var(--low);color:#1a1817}
+.seg button[data-v=Out][aria-pressed=true],.seg button[data-v=Short][aria-pressed=true],.seg button[data-v="Not done"][aria-pressed=true]{background:var(--out);border-color:var(--out);color:#fff}
+.seg button[data-v=OK][aria-pressed=true],.seg button[data-v=Done][aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.item{padding:10px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.item .name{font-weight:600;margin-bottom:6px}
+.stepper{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:8px}
+.stepper button{min-height:56px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:26px;font-weight:700}
+.stepper input{text-align:center;font-size:24px;font-weight:700;min-height:56px}
+.check{display:flex;gap:12px;align-items:center;min-height:52px;font-weight:600}
+.check input{width:26px;height:26px;accent-color:var(--acc)}
+.err{color:var(--out);font-size:14px;font-weight:600;margin-top:4px}
+.missing{outline:2px solid var(--out);outline-offset:4px;border-radius:8px}
+.photos{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.photos figure{margin:0;position:relative}
+.photos img{width:84px;height:84px;object-fit:cover;border-radius:8px;display:block;background:var(--line)}
+.photos figure button{position:absolute;top:-8px;right:-8px;width:32px;height:32px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-weight:700}
+.filebtn{display:flex;align-items:center;justify-content:center;min-height:52px;border:1.5px dashed var(--line);border-radius:10px;font-weight:600;cursor:pointer;position:relative}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+.primary{width:100%;min-height:58px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;font-size:18px}
+.primary:disabled{opacity:.6;cursor:progress}
+.ghost{min-height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-weight:600;padding:0 16px}
+.link{background:none;border:0;color:var(--ink);text-decoration:underline;min-height:44px;padding:0 4px;font-weight:600}
+.banner{border-radius:12px;padding:14px 16px;margin:0 0 14px;font-weight:600}
+.banner.bad{background:light-dark(#fde7e4,#3b1512);color:var(--out);border:1.5px solid var(--out)}
+.banner.good{background:light-dark(#e3f5ec,#0f2a1e);color:var(--ok);border:1.5px solid var(--ok)}
+.banner.info{background:var(--card);border:1px solid var(--line);color:var(--mute);font-weight:400}
+.done{text-align:center;padding:28px 16px}
+.done .tick{width:72px;height:72px;border-radius:50%;background:var(--ok);color:#fff;font-size:40px;line-height:72px;margin:0 auto 12px}
+.done h2{font-size:34px;margin-bottom:6px}
+.entry{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--store);border-radius:12px;padding:14px;margin:0 0 12px}
+.entry .meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px;color:var(--mute)}
+.entry h3{font-size:22px;margin:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;border:1.5px solid currentColor}
+.chip.Low,.chip.Short{color:var(--low)}.chip.Out,.chip.Not{color:var(--out)}.chip.act{background:var(--out);color:#fff;border-color:var(--out)}
+.entry dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:8px 0 0;font-size:15px}
+.entry dt{color:var(--mute)}.entry dd{margin:0}
+.entry .note{white-space:pre-wrap;margin:8px 0 0;font-size:15px}
+.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:14px}
+.empty{color:var(--mute);text-align:center;padding:30px 10px}
+.person{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.person:first-child{border-top:0}
+.person .pn{font-weight:700}.person .pe{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.person .acts{display:flex;gap:8px;flex-wrap:wrap}
+.auth{max-width:440px;margin:24px auto}
+.auth h2{font-size:32px;margin-bottom:6px}
+footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header id="hdr">
+  <div class="wrap">
+    <div class="top">
+      <div><div class="brand">Atomic Burger shift tools</div><h1 id="storeTitle">Sign in</h1></div>
+      <div class="who" id="whoBox" hidden><div id="whoName"></div><button type="button" id="signOut">Sign out</button></div>
+    </div>
+    <div class="stores" role="group" aria-label="Store" id="storeBtns" hidden>
+      <button type="button" data-store="Baton Rouge" aria-pressed="false">Baton Rouge</button>
+      <button type="button" data-store="Prairieville" aria-pressed="false">Prairieville</button>
+    </div>
+    <div style="height:14px" id="hdrPad"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="globalMsg" class="banner info" hidden></div>
+
+  <!-- SETUP MISSING -->
+  <div id="v-setup" class="auth" hidden>
+    <h2>Almost ready</h2>
+    <p class="hint">This site isn't connected to its database yet. A manager needs to fill in config.js.</p>
+  </div>
+
+  <!-- SIGN IN / SIGN UP -->
+  <div id="v-auth" class="auth" hidden>
+    <div class="seg" role="group" aria-label="Sign in or create account" id="authMode" style="margin-bottom:16px">
+      <button type="button" data-v="in" aria-pressed="true">Sign in</button>
+      <button type="button" data-v="up" aria-pressed="false">Create account</button>
+    </div>
+    <div id="authBanner" class="banner" hidden role="alert"></div>
+    <div id="upFields" hidden>
+      <label class="f" for="aName">Your name</label>
+      <input type="text" id="aName" autocomplete="name" placeholder="First name and last initial">
+      <label class="f" id="aStoreLbl">Your store</label>
+      <div class="seg" role="group" aria-labelledby="aStoreLbl" id="aStore"><button type="button" data-v="Baton Rouge" aria-pressed="false">Baton Rouge</button><button type="button" data-v="Prairieville" aria-pressed="false">Prairieville</button></div>
+    </div>
+    <div id="emailWrap">
+      <label class="f" for="aEmail">Email</label>
+      <input type="email" id="aEmail" autocomplete="email" inputmode="email">
+    </div>
+    <div id="pwWrap">
+      <label class="f" for="aPw">Password</label>
+      <input type="password" id="aPw" autocomplete="current-password">
+      <p class="hint" id="pwHint" hidden style="margin-top:6px">At least 8 characters.</p>
+    </div>
+    <div style="margin-top:18px"><button type="button" class="primary" id="authGo">Sign in</button></div>
+    <p style="text-align:center;margin-top:8px"><button type="button" class="link" id="forgot">Forgot password?</button></p>
+  </div>
+
+  <!-- NEW PASSWORD (after reset link) -->
+  <div id="v-newpw" class="auth" hidden>
+    <h2>Set a new password</h2>
+    <div id="npBanner" class="banner" hidden role="alert"></div>
+    <label class="f" for="npPw">New password</label>
+    <input type="password" id="npPw" autocomplete="new-password">
+    <p class="hint" style="margin-top:6px">At least 8 characters.</p>
+    <div style="margin-top:18px"><button type="button" class="primary" id="npGo">Save password</button></div>
+  </div>
+
+  <!-- WAITING FOR APPROVAL -->
+  <div id="v-pending" class="auth" hidden>
+    <h2>Waiting for approval</h2>
+    <p>Your account is set up. A manager needs to approve it before you can record prep or see reports.</p>
+    <p class="hint">Tell your manager you signed up, then check again.</p>
+    <button type="button" class="primary" id="checkAgain">Check again</button>
+  </div>
+
+  <!-- APP -->
+  <div id="v-app" hidden>
+    <nav class="tabs" aria-label="Sections">
+      <button type="button" data-tab="prep" aria-current="page">Prep tracker</button>
+      <button type="button" data-tab="saved">Saved entries</button>
+      <button type="button" data-tab="crew" id="crewTab" hidden>Crew<span class="badge" id="pendingCount" hidden></span></button>
+      <button type="button" class="soon" id="reportLink">Shift report · soon</button>
+    </nav>
+
+    <div id="view-prep">
+      <div id="pickStore" class="banner info">Tap your store above to start.</div>
+      <div id="noList" class="banner info" hidden>The Baton Rouge prep list isn't set up yet. Switch to Prairieville to record prep, or open Saved entries.</div>
+
+      <div id="prepForm" hidden>
+        <div id="failBanner" class="banner bad" hidden role="alert"></div>
+        <section class="card">
+          <h2>Shift</h2>
+          <p class="hint">Store: <span class="storetag" data-storename></span> · times are Central (store local)</p>
+          <div class="row2">
+            <div><label class="f" for="bizDate">Business date</label><input type="date" id="bizDate"></div>
+            <div><label class="f" id="shiftLbl">Shift</label><div class="seg" role="group" aria-labelledby="shiftLbl" id="shiftSeg"><button type="button" data-v="AM">AM</button><button type="button" data-v="PM">PM</button></div></div>
+          </div>
+          <p class="hint" id="bizHint" style="margin-top:8px"></p>
+          <p style="margin:6px 0 0">Submitting as <strong id="subName"></strong></p>
+        </section>
+
+        <section class="card">
+          <h2>AB sauce</h2>
+          <p class="hint">Count full bottles on hand.</p>
+          <div class="stepper"><button type="button" id="abMinus" aria-label="One fewer bottle">−</button><input type="number" id="ab" inputmode="numeric" min="0" step="1" aria-label="AB sauce bottles"><button type="button" id="abPlus" aria-label="One more bottle">+</button></div>
+          <div class="err" id="abErr" hidden>Enter a bottle count.</div>
+        </section>
+
+        <section class="card" id="amSec"><h2>AM lettuce prep</h2><p class="hint">Daily, opening shift.</p><div id="amItems"></div></section>
+        <section class="card" id="pmSec"><h2>PM quick checks</h2><p class="hint">Is each one stocked for the rest of the night?</p><div id="pmItems"></div></section>
+        <section class="card"><h2>Shake prep</h2><div id="shakeItems"></div></section>
+
+        <section class="card">
+          <h2>Notes and photos</h2>
+          <label class="check"><input type="checkbox" id="act"> Next manager needs to act</label>
+          <label class="f" for="notes">Notes</label>
+          <textarea id="notes" placeholder="What's short, what you pulled, anything the next shift should know"></textarea>
+          <div class="err" id="notesErr" hidden>Say what the next manager needs to do.</div>
+          <label class="f">Photos</label>
+          <label class="filebtn"><input type="file" id="photoIn" accept="image/*" multiple>Add photos</label>
+          <div class="photos" id="photoList"></div>
+        </section>
+
+        <button type="button" class="primary" id="submitBtn">Save prep for <span data-storename></span></button>
+      </div>
+
+      <div id="doneView" class="done" hidden>
+        <div class="tick" aria-hidden="true">✓</div>
+        <h2>Prep saved</h2>
+        <p id="doneText"></p>
+        <div style="display:grid;gap:10px;max-width:360px;margin:16px auto 0">
+          <button type="button" class="primary" id="seeSaved">See saved entries</button>
+          <button type="button" class="ghost" id="newEntry">Start a new entry</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-saved" hidden>
+      <div class="filters">
+        <div><label class="f" for="fDate">Business date</label><input type="date" id="fDate"></div>
+        <div><label class="f" id="fShiftLbl">Shift</label><div class="seg" role="group" aria-labelledby="fShiftLbl" id="fShift"><button type="button" data-v="All" aria-pressed="true">All</button><button type="button" data-v="AM">AM</button><button type="button" data-v="PM">PM</button></div></div>
+      </div>
+      <div id="list"></div>
+      <button type="button" class="ghost" id="refresh" style="width:100%">Refresh</button>
+    </div>
+
+    <div id="view-crew" hidden>
+      <section class="card"><h2>Waiting for approval</h2><div id="crewPending"></div></section>
+      <section class="card"><h2>Approved</h2><p class="hint">Managers can approve people and see this list. Crew can record prep and read reports.</p><div id="crewApproved"></div></section>
+    </div>
+  </div>
+
+  <footer id="foot" hidden>Only approved Atomic Burger staff can see entries and photos. Shift report and email to manager are coming next.</footer>
+</main>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+{
+const TZ='America/Chicago', CUTOFF=4; // before 4 AM counts as the previous business date
+const LISTS={
+  am:[{k:'lettuce',n:'Lettuce prepped',opts:['Done','Short','Not done']}],
+  pm:['Tomatoes','Pickles','Onions','Mayo'].map(n=>({k:n.toLowerCase(),n,opts:['OK','Low','Out']})),
+  shake:[['chocChips','Chocolate chips'],['oreos','Oreos'],['strawberry','Strawberry mix'],['marshmallows','Marshmallows'],['chocolate','Chocolate']].map(([k,n])=>({k,n,opts:['OK','Low','Out']}))
+};
+const STORES=['Baton Rouge','Prairieville'], PREP_STORES=['Prairieville'];
+const COLORS={'Prairieville':'#0d7680','Baton Rouge':'#c2410c'};
+const BUCKET='prep-photos';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+
+function local(d=new Date()){
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(d).map(x=>[x.type,x.value]));
+  return {date:`${p.year}-${p.month}-${p.day}`,hour:+p.hour};
+}
+function addDays(iso,n){const [y,m,d]=iso.split('-').map(Number);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10)}
+function bizNow(){const l=local();return {date:l.hour<CUTOFF?addDays(l.date,-1):l.date,shift:(l.hour>=CUTOFF&&l.hour<15)?'AM':'PM',afterMidnight:l.hour<CUTOFF}}
+function prettyDate(iso){if(!iso)return '';const [y,m,d]=iso.split('-').map(Number);return new Date(Date.UTC(y,m-1,d)).toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'})}
+function prettyTime(ts){return ts?new Date(ts).toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'}):''}
+function withTimeout(p,ms){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timed out, check your connection')),ms))])}
+function banner(el,msg,kind){el.textContent=msg;el.className='banner '+kind;el.hidden=!msg}
+
+// ---------- views ----------
+const VIEWS=['setup','auth','newpw','pending','app'];
+function show(v){
+  VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);
+  const inApp=v==='app';
+  $('#storeBtns').hidden=!inApp; $('#hdrPad').hidden=inApp; $('#foot').hidden=!inApp;
+  $('#whoBox').hidden=!(v==='app'||v==='pending');
+  if(!inApp){document.documentElement.style.removeProperty('--store');$('#storeTitle').textContent=v==='pending'?'Almost in':'Sign in'}
+}
+
+const cfg=window.AB_CONFIG||{};
+if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){show('setup');if(cfg.supabaseUrl&&!window.supabase)banner($('#globalMsg'),"Couldn't load the sign-in library. Check your connection and reload.",'bad');}
+else start();
+
+function start(){
+const sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let me=null, profile=null, store=null, tab='prep', form=null, photos=[], saving=false, fShift='All', rows=null, recovering=false;
+
+// ---------- auth ----------
+let mode='in', signupStore=null;
+function setMode(m){
+  mode=m; $$('#authMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m));
+  $('#upFields').hidden=m!=='up'; $('#pwWrap').hidden=m==='forgot'; $('#pwHint').hidden=m!=='up';
+  $('#aPw').autocomplete=m==='up'?'new-password':'current-password';
+  $('#authGo').textContent={in:'Sign in',up:'Create account',forgot:'Email me a reset link'}[m];
+  $('#forgot').textContent=m==='forgot'?'Back to sign in':'Forgot password?';
+  $('#authBanner').hidden=true;
+}
+$('#authMode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.v)});
+$('#aStore').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;signupStore=b.dataset.v;$$('#aStore button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#forgot').addEventListener('click',()=>setMode(mode==='forgot'?'in':'forgot'));
+$('#authGo').addEventListener('click',async()=>{
+  const btn=$('#authGo'); if(btn.disabled)return;
+  const email=$('#aEmail').value.trim(), pw=$('#aPw').value, name=$('#aName').value.trim(), B=$('#authBanner');
+  if(!/^\S+@\S+\.\S+$/.test(email))return banner(B,'Enter your email.','bad');
+  if(mode!=='forgot'&&!pw)return banner(B,'Enter your password.','bad');
+  if(mode==='up'){
+    if(!name)return banner(B,'Enter your name.','bad');
+    if(!signupStore)return banner(B,'Pick your store.','bad');
+    if(pw.length<8)return banner(B,'Use at least 8 characters for your password.','bad');
+  }
+  const label=btn.textContent; btn.disabled=true; btn.textContent='One moment…';
+  try{
+    if(mode==='in'){
+      const {error}=await withTimeout(sb.auth.signInWithPassword({email,password:pw}),20000);
+      if(error)throw error;
+    }else if(mode==='up'){
+      const {data,error}=await withTimeout(sb.auth.signUp({email,password:pw,options:{data:{full_name:name,home_store:signupStore},emailRedirectTo:location.origin+location.pathname}}),20000);
+      if(error)throw error;
+      if(!data.session){banner(B,'Check your email for a link to confirm your account, then sign in.','good');setMode('in');$('#authBanner').hidden=false}
+    }else{
+      const {error}=await withTimeout(sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}),20000);
+      if(error)throw error;
+      banner(B,'If that email has an account, a reset link is on its way.','good');
+    }
+  }catch(err){banner(B,friendly(err),'bad')}
+  finally{btn.disabled=false;btn.textContent=label}
+});
+function friendly(err){
+  const m=String(err&&err.message||err||'');
+  if(/invalid login/i.test(m))return 'Email or password is wrong.';
+  if(/already registered|already exists/i.test(m))return 'That email already has an account. Sign in instead.';
+  if(/rate limit/i.test(m))return 'Too many tries. Wait a few minutes and try again.';
+  if(/not confirmed/i.test(m))return 'Confirm your email first. Check your inbox for the link.';
+  return m||'Something went wrong. Try again.';
+}
+$('#npGo').addEventListener('click',async()=>{
+  const pw=$('#npPw').value, B=$('#npBanner'); if(pw.length<8)return banner(B,'Use at least 8 characters.','bad');
+  $('#npGo').disabled=true;
+  try{const {error}=await sb.auth.updateUser({password:pw});if(error)throw error;recovering=false;banner($('#globalMsg'),'Password saved.','good');route()}
+  catch(err){banner(B,friendly(err),'bad')} finally{$('#npGo').disabled=false}
+});
+$('#signOut').addEventListener('click',async()=>{await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;route()});
+$('#checkAgain').addEventListener('click',()=>route(true));
+
+sb.auth.onAuthStateChange((ev,session)=>{
+  if(ev==='PASSWORD_RECOVERY'){recovering=true}
+  const uid=session?.user?.id||null;
+  if(ev==='TOKEN_REFRESHED'||(uid&&me&&uid===me.id&&ev!=='PASSWORD_RECOVERY'))return;
+  me=session?.user||null; setTimeout(()=>route(),0);
+});
+
+async function route(force){
+  if(recovering){show('newpw');return}
+  if(!me){show('auth');setMode(mode==='forgot'?'forgot':mode);return}
+  if(!profile||force){
+    const {data,error}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();
+    if(error){banner($('#globalMsg'),"Can't reach the server. Check your connection and reload.",'bad');return}
+    profile=data;
+  }
+  $('#whoName').textContent=profile?.full_name||me.email;
+  if(!profile||!profile.approved){show('pending');return}
+  $('#globalMsg').hidden=$('#globalMsg').classList.contains('bad')?true:$('#globalMsg').hidden;
+  show('app');
+  $('#subName').textContent=profile.full_name||me.email;
+  $('#crewTab').hidden=profile.role!=='manager';
+  if(profile.role==='manager')loadCrew();
+  if(!form)initForm();
+  setStore(store||ls.get('ab.store')||profile.home_store||null);
+  setTab(tab);
+}
+
+// ---------- store + tabs ----------
+function setStore(s){
+  store=STORES.includes(s)?s:null; ls.set('ab.store',store);
+  document.documentElement.style.setProperty('--store',COLORS[store]||'#1a1817');
+  $('#storeTitle').textContent=store||'Choose a store';
+  $$('#storeBtns button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.store===store));
+  $$('[data-storename]').forEach(e=>e.textContent=store||'');
+  const has=!!store, ok=PREP_STORES.includes(store);
+  $('#pickStore').hidden=has; $('#noList').hidden=!has||ok;
+  $('#prepForm').hidden=!(has&&ok)||!$('#doneView').hidden;
+  if(tab==='saved')loadEntries();
+}
+function setTab(t){
+  if(t==='crew'&&profile?.role!=='manager')t='prep';
+  tab=t;
+  $$('.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-crew').hidden=t!=='crew';
+  if(t==='saved')loadEntries(); if(t==='crew')loadCrew();
+}
+$$('#storeBtns button').forEach(b=>b.addEventListener('click',()=>setStore(b.dataset.store)));
+$$('.tabs [data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+$('#reportLink').addEventListener('click',()=>banner($('#globalMsg'),'The shift report is the next piece being built. This button will open it.','info'));
+
+// ---------- prep form ----------
+const segHTML=(key,opts)=>`<div class="seg" role="group" data-key="${key}">${opts.map(o=>`<button type="button" data-v="${o}" aria-pressed="false">${o}</button>`).join('')}</div>`;
+const itemsHTML=list=>list.map(i=>`<div class="item" id="it-${i.k}"><div class="name">${i.n}</div>${segHTML(i.k,i.opts)}</div>`).join('');
+$('#amItems').innerHTML=itemsHTML(LISTS.am); $('#pmItems').innerHTML=itemsHTML(LISTS.pm); $('#shakeItems').innerHTML=itemsHTML(LISTS.shake);
+
+function freshForm(){const b=bizNow();return {id:uuid(),date:b.date,shift:b.shift,ab:'',items:{},act:false,notes:''}}
+function initForm(){
+  const d=ls.get('ab.draft');
+  form=d&&d.id&&d.uid===me.id?{...freshForm(),...d}:freshForm();
+  if(d&&d.id&&d.uid===me.id)banner($('#failBanner'),'Restored your unsaved entry.','info');
+  $('#fDate').value=bizNow().date; paint();
+}
+const saveDraft=()=>ls.set('ab.draft',{...form,uid:me.id});
+function paint(){
+  $('#bizDate').value=form.date; $('#ab').value=form.ab; $('#notes').value=form.notes; $('#act').checked=form.act;
+  $$('#shiftSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===form.shift));
+  $$('#prepForm .seg[data-key]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',form.items[g.dataset.key]===b.dataset.v)));
+  $('#amSec').hidden=form.shift!=='AM'; $('#pmSec').hidden=form.shift!=='PM';
+  const b=bizNow();
+  $('#bizHint').textContent=b.afterMidnight?`It's after midnight, so this still counts as ${prettyDate(b.date)}'s business day.`:`Business day: ${prettyDate(form.date)}. After midnight it stays on this date until 4 AM.`;
+  $('#photoList').innerHTML=photos.map((p,i)=>`<figure><img src="${p.url}" alt="Photo ${i+1}"><button type="button" data-rm="${i}" aria-label="Remove photo ${i+1}">×</button></figure>`).join('');
+}
+$('#prepForm').addEventListener('click',e=>{
+  const b=e.target.closest('.seg button'); if(!b||saving)return;
+  const g=b.parentElement;
+  if(g.id==='shiftSeg')form.shift=b.dataset.v;
+  else if(g.dataset.key){form.items[g.dataset.key]=b.dataset.v;g.closest('.item')?.classList.remove('missing')}
+  saveDraft(); paint();
+});
+$('#photoList').addEventListener('click',e=>{const i=e.target.dataset.rm;if(i==null||saving)return;URL.revokeObjectURL(photos[i].url);photos.splice(+i,1);paint()});
+$('#photoIn').addEventListener('change',e=>{for(const f of e.target.files)photos.push({file:f,url:URL.createObjectURL(f)});e.target.value='';paint()});
+$('#bizDate').addEventListener('change',e=>{form.date=e.target.value;saveDraft();paint()});
+$('#ab').addEventListener('input',e=>{form.ab=e.target.value;$('#abErr').hidden=true;saveDraft()});
+$('#notes').addEventListener('input',e=>{form.notes=e.target.value;$('#notesErr').hidden=true;saveDraft()});
+$('#act').addEventListener('change',e=>{form.act=e.target.checked;saveDraft()});
+const step=d=>{const v=Math.max(0,(parseInt(form.ab,10)||0)+d);form.ab=String(v);$('#ab').value=v;$('#abErr').hidden=true;saveDraft()};
+$('#abMinus').addEventListener('click',()=>step(-1)); $('#abPlus').addEventListener('click',()=>step(1));
+
+function validate(){
+  let first=null; const mark=el=>{first=first||el};
+  $$('.missing').forEach(e=>e.classList.remove('missing'));
+  if(!/^\d+$/.test(form.ab)){$('#abErr').hidden=false;mark($('#ab'))}
+  for(const i of [...(form.shift==='AM'?LISTS.am:LISTS.pm),...LISTS.shake]){if(!form.items[i.k]){const el=$('#it-'+i.k);el.classList.add('missing');mark(el)}}
+  if(form.act&&!form.notes.trim()){$('#notesErr').hidden=false;mark($('#notes'))}
+  if(!form.date)mark($('#bizDate'));
+  if(first)first.scrollIntoView({block:'center'});
+  return !first;
+}
+// Shrink big phone photos before upload; fall back to the original if the browser can't read it.
+async function shrink(file){
+  try{
+    const bmp=await createImageBitmap(file); const max=1600, s=Math.min(1,max/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas'); c.width=Math.round(bmp.width*s); c.height=Math.round(bmp.height*s);
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.82)); return blob?{blob,ext:'jpg',type:'image/jpeg'}:null;
+  }catch{return null}
+}
+$('#submitBtn').addEventListener('click',async()=>{
+  if(saving)return;
+  $('#failBanner').hidden=true;
+  if(!validate())return;
+  saving=true; const btn=$('#submitBtn'); btn.disabled=true; btn.textContent='Saving…';
+  try{
+    const paths=[];
+    for(const [i,p] of photos.entries()){
+      if(!p.path){
+        btn.textContent=`Uploading photo ${i+1} of ${photos.length}…`;
+        const small=await shrink(p.file);
+        const body=small?small.blob:p.file, ext=small?small.ext:((p.file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg');
+        const path=`${store==='Baton Rouge'?'baton-rouge':'prairieville'}/${form.date}/${form.id}/${i+1}.${ext}`;
+        const {error}=await withTimeout(sb.storage.from(BUCKET).upload(path,body,{contentType:small?small.type:(p.file.type||'image/jpeg'),upsert:false}),60000);
+        if(error&&!/exists|duplicate/i.test(error.message||''))throw error;
+        p.path=path;
+      }
+      paths.push(p.path);
+    }
+    btn.textContent='Saving…';
+    const pick=list=>Object.fromEntries(list.map(i=>[i.k,form.items[i.k]]));
+    const all=[...(form.shift==='AM'?LISTS.am:LISTS.pm),...LISTS.shake];
+    const row={id:form.id,store,business_date:form.date,shift:form.shift,ab_sauce_bottles:parseInt(form.ab,10),
+      am_lettuce:form.shift==='AM'?pick(LISTS.am):null,pm_checks:form.shift==='PM'?pick(LISTS.pm):null,shake:pick(LISTS.shake),
+      flags:all.filter(i=>['Low','Out','Short','Not done'].includes(form.items[i.k])).map(i=>`${i.n}: ${form.items[i.k]}`),
+      needs_action:form.act,notes:form.notes.trim(),photo_paths:paths};
+    const {error}=await withTimeout(sb.from('prep_entries').insert(row),20000);
+    if(error&&error.code!=='23505')throw error; // 23505 = already saved (an earlier try got through)
+    ls.del('ab.draft');
+    $('#doneText').textContent=`${store} · ${prettyDate(row.business_date)} · ${row.shift} shift · by ${profile.full_name||me.email}${row.flags.length?` · ${row.flags.length} item(s) low or out`:''}`;
+    $('#prepForm').hidden=true; $('#doneView').hidden=false; window.scrollTo(0,0);
+    $('#fDate').value=row.business_date;
+  }catch(err){
+    banner($('#failBanner'),`Didn't save (${friendly(err)}). Everything you entered is still here. Tap Save to try again.`,'bad');
+    $('#failBanner').scrollIntoView({block:'center'});
+  }finally{
+    saving=false; btn.disabled=false; btn.innerHTML='Save prep for <span data-storename></span>'; $$('[data-storename]').forEach(e=>e.textContent=store||'');
+  }
+});
+$('#newEntry').addEventListener('click',()=>{photos.forEach(p=>URL.revokeObjectURL(p.url));photos=[];form=freshForm();paint();$('#doneView').hidden=true;setStore(store);window.scrollTo(0,0)});
+$('#seeSaved').addEventListener('click',()=>{$('#newEntry').click();setTab('saved')});
+
+// ---------- saved entries ----------
+let loadSeq=0;
+async function loadEntries(){
+  const el=$('#list'), seq=++loadSeq;
+  if(!store){el.innerHTML='<p class="empty">Pick a store above to see its entries.</p>';return}
+  el.innerHTML='<p class="empty">Loading…</p>';
+  try{
+    const {data,error}=await withTimeout(sb.from('prep_entries').select('*').eq('store',store).eq('business_date',$('#fDate').value).order('created_at',{ascending:false}),20000);
+    if(error)throw error; if(seq!==loadSeq)return;
+    rows=data||[];
+    const paths=rows.flatMap(r=>r.photo_paths||[]); let urls={};
+    if(paths.length){const {data:s}=await sb.storage.from(BUCKET).createSignedUrls(paths,3600);(s||[]).forEach(x=>{if(x.signedUrl)urls[x.path]=x.signedUrl})}
+    if(seq!==loadSeq)return;
+    renderList(urls);
+  }catch(err){if(seq===loadSeq)el.innerHTML=`<p class="empty">Couldn't load entries (${esc(friendly(err))}).</p>`}
+}
+function renderList(urls){
+  const el=$('#list');
+  const list=rows.filter(r=>fShift==='All'||r.shift===fShift);
+  if(!list.length){el.innerHTML=`<p class="empty">No prep entries for ${esc(store)} on ${esc(prettyDate($('#fDate').value))}${fShift!=='All'?` (${fShift})`:''}.</p>`;return}
+  const kv=(o,l)=>o?l.map(i=>`<dt>${esc(i.n)}</dt><dd>${esc(o[i.k]??'—')}</dd>`).join(''):'';
+  el.innerHTML=list.map(r=>{
+    const flags=Array.isArray(r.flags)?r.flags:[];
+    const ph=(r.photo_paths||[]).map(p=>urls[p]).filter(u=>/^https:\/\//.test(u||''));
+    return `<article class="entry">
+      <div class="meta"><span class="storetag ${r.store==='Baton Rouge'?'br':'pv'}">${esc(r.store)}</span><span>${esc(prettyDate(r.business_date))}</span><strong>${esc(r.shift)} shift</strong><span>saved ${esc(prettyTime(r.created_at))} by ${esc(r.submitted_name||'someone')}</span></div>
+      <h3>AB sauce: ${esc(r.ab_sauce_bottles)} bottles</h3>
+      ${(flags.length||r.needs_action)?`<div class="chips">${r.needs_action?'<span class="chip act">Next manager: act</span>':''}${flags.map(f=>`<span class="chip ${esc((String(f).split(': ')[1]||'').split(' ')[0])}">${esc(f)}</span>`).join('')}</div>`:''}
+      <details><summary>All items</summary><dl>${kv(r.am_lettuce,LISTS.am)}${kv(r.pm_checks,LISTS.pm)}${kv(r.shake,LISTS.shake)}</dl></details>
+      ${r.notes?`<p class="note">${esc(r.notes)}</p>`:''}
+      ${ph.length?`<div class="photos">${ph.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Prep photo" loading="lazy"></a>`).join('')}</div>`:''}
+    </article>`}).join('');
+}
+$('#fDate').addEventListener('change',loadEntries);
+$('#refresh').addEventListener('click',loadEntries);
+$('#fShift').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fShift=b.dataset.v;$$('#fShift button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(rows)loadEntries()});
+
+// ---------- crew (managers) ----------
+async function loadCrew(){
+  const {data,error}=await sb.from('profiles').select('*').order('created_at',{ascending:false});
+  if(error){$('#crewPending').innerHTML=`<p class="empty">Couldn't load people (${esc(friendly(error))}).</p>`;return}
+  const pend=data.filter(p=>!p.approved), ok=data.filter(p=>p.approved);
+  $('#pendingCount').textContent=pend.length; $('#pendingCount').hidden=!pend.length;
+  const row=(p,acts)=>`<div class="person"><div><div class="pn">${esc(p.full_name||'(no name)')}${p.role==='manager'?' · manager':''}</div><div class="pe">${esc(p.email||'')}${p.home_store?' · '+esc(p.home_store):''}</div></div><div class="acts">${acts}</div></div>`;
+  $('#crewPending').innerHTML=pend.length?pend.map(p=>row(p,`<button type="button" class="ghost" data-act="approve" data-id="${esc(p.id)}">Approve</button>`)).join(''):'<p class="hint">Nobody is waiting.</p>';
+  $('#crewApproved').innerHTML=ok.map(p=>row(p,p.id===me.id?'<span class="hint">You</span>':
+    `${p.role==='manager'?`<button type="button" class="ghost" data-act="crew" data-id="${esc(p.id)}">Make crew</button>`:`<button type="button" class="ghost" data-act="manager" data-id="${esc(p.id)}">Make manager</button>`}<button type="button" class="ghost" data-act="remove" data-id="${esc(p.id)}">Remove access</button>`)).join('');
+}
+$('#view-crew').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-act]'); if(!b||b.disabled)return;
+  if(b.dataset.act==='remove'&&b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Tap again to remove';return}
+  const patch={approve:{approved:true},remove:{approved:false,role:'crew'},manager:{role:'manager'},crew:{role:'crew'}}[b.dataset.act];
+  b.disabled=true;
+  const {error}=await sb.from('profiles').update(patch).eq('id',b.dataset.id);
+  if(error)banner($('#globalMsg'),`Couldn't update (${friendly(error)}).`,'bad');
+  loadCrew();
+});
+}
+}
+</script>
+</body>
+</html>
