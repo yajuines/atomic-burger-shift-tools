@@ -52,7 +52,7 @@ async function vapid(): Promise<{ keys: CryptoKeyPair; publicKey: string }> {
 }
 
 // ---------- Homebase: copy the next 14 days of shifts ----------
-const HB_BASES = [...(Deno.env.get("HOMEBASE_BASE_URL") ? [Deno.env.get("HOMEBASE_BASE_URL")!] : []), "https://app.joinhomebase.com/api/public", "https://api.joinhomebase.com"];
+const HB_BASES = Deno.env.get("HOMEBASE_BASE_URL") ? [Deno.env.get("HOMEBASE_BASE_URL")!] : ["https://app.joinhomebase.com/api/public", "https://api.joinhomebase.com"];
 const HB_DAYS_BACK = 1, HB_DAYS_AHEAD = 14;
 
 async function setConfig(key: string, value: string | null) {
@@ -77,7 +77,8 @@ async function hbGetAll(path: string, params: Record<string, string>, key: strin
       res = await fetch(`${base}${path}?${q}`, {
         headers: { Authorization: `Bearer ${key}`, Accept: "application/vnd.homebase-v1+json" },
       });
-      if (res.status !== 404 || hbBase) { if (res.ok) hbBase = base; break; }
+      if (res.ok) { hbBase = base; break; }
+      if (hbBase || ![401, 403, 404].includes(res.status)) break;   // otherwise try the other address
     }
     if (!res) throw new Error("Homebase did not answer");
     if (res.status === 401 || res.status === 403) throw new Error(`Homebase refused the API key (${res.status})`);
@@ -94,7 +95,7 @@ async function hbGetAll(path: string, params: Record<string, string>, key: strin
 }
 
 async function homebaseSync() {
-  const key = Deno.env.get("HOMEBASE_API_KEY");
+  const key = (Deno.env.get("HOMEBASE_API_KEY") ?? "").trim().replace(/^Bearer\s+/i, "");
   if (!key) throw new Error("The HOMEBASE_API_KEY secret isn't set in Supabase yet");
   const { data: locs, error } = await db.from("homebase_locations").select("store, location_uuid");
   if (error) throw new Error("homebase_locations: " + error.message);
