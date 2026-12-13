@@ -24,6 +24,7 @@ header .who{font-size:13px;text-align:right;opacity:.9}
 header .who button{background:transparent;border:1.5px solid rgba(255,255,255,.6);color:#fff;border-radius:8px;min-height:36px;padding:0 10px;margin-top:4px;font-size:13px;font-weight:600}
 .stores{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0}
 .stores button{min-height:52px;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:12px 12px 0 0;font-weight:700;font-size:17px;border-bottom:0}
+.stores button:disabled{opacity:.35;cursor:not-allowed}
 .stores button[aria-pressed=true]{background:var(--bg);color:var(--ink);border-color:var(--bg)}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0}
 .tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:600}
@@ -235,7 +236,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
 
     <div id="view-crew" hidden>
       <section class="card"><h2>Waiting for approval</h2><div id="crewPending"></div></section>
-      <section class="card"><h2>Approved</h2><p class="hint">Managers can approve people and see this list. Crew can record prep and read reports.</p><div id="crewApproved"></div></section>
+      <section class="card"><h2>Approved</h2><p class="hint" id="crewHint"></p><div id="crewApproved"></div></section>
     </div>
   </div>
 
@@ -366,15 +367,23 @@ async function route(force){
   $('#globalMsg').hidden=$('#globalMsg').classList.contains('bad')?true:$('#globalMsg').hidden;
   show('app');
   $('#subName').textContent=profile.full_name||me.email;
-  $('#crewTab').hidden=profile.role!=='manager';
-  if(profile.role==='manager')loadCrew();
+  const lead=isLead();
+  $('#crewTab').hidden=!lead;
+  if(lead)loadCrew();
+  $$('#storeBtns button').forEach(b=>b.disabled=!isMgr()&&b.dataset.store!==profile.home_store);
+  const yest=addDays(bizNow().date,-1);
+  if(profile.role==='crew')$('#fDate').min=yest; else $('#fDate').removeAttribute('min');
+  if(!isMgr()&&!profile.home_store)banner($('#globalMsg'),'Ask a manager to set your store.','info');
   if(!form)initForm();
-  setStore(store||ls.get('ab.store')||profile.home_store||null);
+  setStore(isMgr()?(store||ls.get('ab.store')||profile.home_store||null):profile.home_store);
   setTab(tab);
 }
 
+const isMgr=()=>profile?.role==='manager', isLead=()=>['manager','assistant'].includes(profile?.role);
+const ROLE_NAMES={crew:'Crew',assistant:'Assistant manager',manager:'Manager'};
 // ---------- store + tabs ----------
 function setStore(s){
+  if(profile&&!isMgr())s=profile.home_store;
   store=STORES.includes(s)?s:null; ls.set('ab.store',store);
   document.documentElement.style.setProperty('--store',COLORS[store]||'#1a1817');
   $('#storeTitle').textContent=store||'Choose a store';
@@ -386,7 +395,7 @@ function setStore(s){
   if(tab==='saved')loadEntries();
 }
 function setTab(t){
-  if(t==='crew'&&profile?.role!=='manager')t='prep';
+  if(t==='crew'&&!isLead())t='prep';
   tab=t;
   $$('.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-crew').hidden=t!=='crew';
@@ -532,23 +541,38 @@ $('#fDate').addEventListener('change',loadEntries);
 $('#refresh').addEventListener('click',loadEntries);
 $('#fShift').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fShift=b.dataset.v;$$('#fShift button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(rows)loadEntries()});
 
-// ---------- crew (managers) ----------
+// ---------- crew (managers and assistants) ----------
+const opts=(list,cur)=>list.map(([v,l])=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`).join('');
 async function loadCrew(){
   const {data,error}=await sb.from('profiles').select('*').order('created_at',{ascending:false});
   if(error){$('#crewPending').innerHTML=`<p class="empty">Couldn't load people (${esc(friendly(error))}).</p>`;return}
-  const pend=data.filter(p=>!p.approved), ok=data.filter(p=>p.approved);
+  const pend=data.filter(p=>!p.approved&&(isMgr()||(p.role==='crew'&&p.home_store===profile.home_store))), ok=data.filter(p=>p.approved);
   $('#pendingCount').textContent=pend.length; $('#pendingCount').hidden=!pend.length;
-  const row=(p,acts)=>`<div class="person"><div><div class="pn">${esc(p.full_name||'(no name)')}${p.role==='manager'?' · manager':''}</div><div class="pe">${esc(p.email||'')}${p.home_store?' · '+esc(p.home_store):''}</div></div><div class="acts">${acts}</div></div>`;
-  $('#crewPending').innerHTML=pend.length?pend.map(p=>row(p,`<button type="button" class="ghost" data-act="approve" data-id="${esc(p.id)}">Approve</button>`)).join(''):'<p class="hint">Nobody is waiting.</p>';
-  $('#crewApproved').innerHTML=ok.map(p=>row(p,p.id===me.id?'<span class="hint">You</span>':
-    `${p.role==='manager'?`<button type="button" class="ghost" data-act="crew" data-id="${esc(p.id)}">Make crew</button>`:`<button type="button" class="ghost" data-act="manager" data-id="${esc(p.id)}">Make manager</button>`}<button type="button" class="ghost" data-act="remove" data-id="${esc(p.id)}">Remove access</button>`)).join('');
+  const who=p=>`<div><div class="pn">${esc(p.full_name||'(no name)')} · ${esc(ROLE_NAMES[p.role]||p.role)}</div><div class="pe">${esc(p.email||'')}${p.home_store?' · '+esc(p.home_store):' · no store set'}</div></div>`;
+  $('#crewPending').innerHTML=pend.length?pend.map(p=>`<div class="person">${who(p)}<div class="acts"><button type="button" class="ghost" data-act="approve" data-id="${esc(p.id)}">Approve</button></div></div>`).join(''):'<p class="hint">Nobody is waiting.</p>';
+  $('#crewApproved').innerHTML=ok.map(p=>{
+    if(!isMgr()||p.id===me.id)return `<div class="person">${who(p)}${p.id===me.id?'<span class="hint">You</span>':''}</div>`;
+    return `<div class="person">${who(p)}<div class="acts" style="width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
+      <select data-field="role" data-id="${esc(p.id)}" aria-label="Role for ${esc(p.full_name)}">${opts(Object.entries(ROLE_NAMES),p.role)}</select>
+      <select data-field="home_store" data-id="${esc(p.id)}" aria-label="Store for ${esc(p.full_name)}">${opts([['','No store'],...STORES.map(x=>[x,x])],p.home_store||'')}</select>
+      <button type="button" class="ghost" data-act="remove" data-id="${esc(p.id)}" style="grid-column:1/-1">Remove access</button></div></div>`}).join('');
+  $('#crewHint').textContent=isMgr()?'Pick each person’s role and store. Crew see their store’s entries from today and yesterday. Assistant managers see all of their store’s history and can approve new crew there. Managers see both stores and manage everyone.':`You can approve new crew for ${profile.home_store||'your store'}. Ask a manager to change roles or stores.`;
 }
+$('#view-crew').addEventListener('change',async e=>{
+  const sel=e.target.closest('select[data-field]'); if(!sel)return;
+  sel.disabled=true;
+  const {error}=await sb.from('profiles').update({[sel.dataset.field]:sel.value||null}).eq('id',sel.dataset.id);
+  if(error)banner($('#globalMsg'),`Couldn't update (${friendly(error)}).`,'bad');
+  else banner($('#globalMsg'),'Saved.','good');
+  loadCrew();
+});
 $('#view-crew').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-act]'); if(!b||b.disabled)return;
   if(b.dataset.act==='remove'&&b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Tap again to remove';return}
-  const patch={approve:{approved:true},remove:{approved:false,role:'crew'},manager:{role:'manager'},crew:{role:'crew'}}[b.dataset.act];
   b.disabled=true;
-  const {error}=await sb.from('profiles').update(patch).eq('id',b.dataset.id);
+  const {error}=b.dataset.act==='approve'
+    ? await sb.rpc('approve_crew',{target:b.dataset.id})
+    : await sb.from('profiles').update({approved:false,role:'crew'}).eq('id',b.dataset.id);
   if(error)banner($('#globalMsg'),`Couldn't update (${friendly(error)}).`,'bad');
   loadCrew();
 });
