@@ -208,3 +208,11 @@ end $$;
 drop trigger if exists notify_signup on public.profiles;
 create trigger notify_signup after insert on public.profiles
   for each row execute function public.notify_signup();
+
+-- The sender function signs in as the server (service_role). Newer Supabase
+-- projects don't give it access to new tables automatically, so grant it here.
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;
