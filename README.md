@@ -102,3 +102,9 @@ once or repeating; optionally with a required photo. Everyone sees only their ow
 Run `mgrchat.sql` in the Supabase SQL Editor. Messages gets a "Managers · <store>" chat
 for each store: Shift Managers and up at that store can read and post; Owners and GMs
 see both. Crew never see it.
+
+## Phone numbers
+
+Run `phone.sql` in the Supabase SQL Editor. Sign-up asks for a phone number; existing staff
+are asked once on Home (and can change it in More). Shift Managers and Lead Managers see
+their stores' staff list with numbers; Owners and GMs see everyone. Crew can't see others' numbers.

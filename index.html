@@ -237,6 +237,8 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
     <div id="upFields" hidden>
       <label class="f" for="aName">Your name</label>
       <input type="text" id="aName" autocomplete="name" placeholder="First name and last initial">
+      <label class="f" for="aPhone">Phone number</label>
+      <input type="tel" id="aPhone" autocomplete="tel" inputmode="tel" placeholder="(225) 555-1234">
       <label class="f" id="aStoreLbl">Your store</label>
       <div class="seg" role="group" aria-labelledby="aStoreLbl" id="aStore"><button type="button" data-v="Baton Rouge" aria-pressed="false">Baton Rouge</button><button type="button" data-v="Prairieville" aria-pressed="false">Prairieville</button></div>
     </div>
@@ -279,6 +281,13 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
         <h2 id="hiText">Hi!</h2>
         <p id="hiDate"></p>
         <p class="line" id="hiLine"></p>
+      </section>
+      <section class="card" id="phoneCard" hidden>
+        <h3 class="sech" style="margin-top:0">Add your phone number</h3>
+        <p class="hint" style="margin-top:0">So your managers can reach you about shifts.</p>
+        <input type="tel" id="phHome" autocomplete="tel" inputmode="tel" placeholder="(225) 555-1234">
+        <div class="banner" id="phHomeB" hidden role="alert"></div>
+        <button type="button" class="primary" id="phHomeSave" style="margin-top:10px">Save number</button>
       </section>
       <button type="button" class="homeshift" id="homeShift" data-go="schedule" hidden></button>
       <button type="button" class="homestar" id="homeStar" data-go="stars" hidden></button>
@@ -330,6 +339,12 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
     <div id="view-more" hidden>
       <div class="mehead" id="meHead"></div>
       <div id="moreList"></div>
+      <section class="card" id="phoneEdit" hidden>
+        <label class="f" for="phMore" style="margin-top:0">Your phone number</label>
+        <input type="tel" id="phMore" autocomplete="tel" inputmode="tel" placeholder="(225) 555-1234">
+        <div class="banner" id="phMoreB" hidden role="alert"></div>
+        <button type="button" class="primary" id="phMoreSave" style="margin-top:10px">Save number</button>
+      </section>
     </div>
     <div id="pushCard" class="push" hidden role="region" aria-label="Notifications">
       <p id="pushText"></p>
@@ -684,6 +699,7 @@ $('#authGo').addEventListener('click',async()=>{
   if(mode==='up'){
     if(!name)return banner(B,'Enter your name.','bad');
     if(!signupStore)return banner(B,'Pick your store.','bad');
+    if(!phoneOK($('#aPhone').value))return banner(B,'Enter your 10-digit phone number.','bad');
     if(pw.length<8)return banner(B,'Use at least 8 characters for your password.','bad');
   }
   const label=btn.textContent; btn.disabled=true; btn.textContent='One moment…';
@@ -692,7 +708,7 @@ $('#authGo').addEventListener('click',async()=>{
       const {error}=await withTimeout(sb.auth.signInWithPassword({email,password:pw}),20000);
       if(error)throw error;
     }else if(mode==='up'){
-      const {data,error}=await withTimeout(sb.auth.signUp({email,password:pw,options:{data:{full_name:name,home_store:signupStore},emailRedirectTo:location.origin+location.pathname}}),20000);
+      const {data,error}=await withTimeout(sb.auth.signUp({email,password:pw,options:{data:{full_name:name,home_store:signupStore,phone:$('#aPhone').value.trim()},emailRedirectTo:location.origin+location.pathname}}),20000);
       if(error)throw error;
       if(!data.session){banner(B,'Check your email for a link to confirm your account, then sign in.','good');setMode('in');$('#authBanner').hidden=false}
     }else{
@@ -717,7 +733,7 @@ $('#npGo').addEventListener('click',async()=>{
   try{const {error}=await sb.auth.updateUser({password:pw});if(error)throw error;recovering=false;banner($('#globalMsg'),'Password saved.','good');route()}
   catch(err){banner(B,friendly(err),'bad')} finally{$('#npGo').disabled=false}
 });
-$('#signOut').addEventListener('click',async()=>{stopComms();await dropPush();['#wofStore','#rpfStore','#sfStore','#sfEmp'].forEach(x=>$(x).innerHTML='');$$('.tabs .badge').forEach(b=>{b.hidden=true;b.textContent=''});stars=[];starTargets=[];star=null;shiftsMine=[];shiftsStore=[];shStatus=null;tkMine=[];tkAll=[];tkPeople=[];tkState={};$('#tkfStore').innerHTML='';$('#tkStore').innerHTML='';$('#tkfDate').value='';$('#tkForm').hidden=true;$('#tkNew').hidden=false;$('#tkOk').hidden=true;$('#shStore').innerHTML='';$('#homeShift').hidden=true;$('#welcome').hidden=true;$('#sfMonth').value='';$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='home';route()});
+$('#signOut').addEventListener('click',async()=>{stopComms();await dropPush();['#wofStore','#rpfStore','#sfStore','#sfEmp'].forEach(x=>$(x).innerHTML='');$$('.tabs .badge').forEach(b=>{b.hidden=true;b.textContent=''});stars=[];starTargets=[];star=null;shiftsMine=[];shiftsStore=[];shStatus=null;tkMine=[];tkAll=[];tkPeople=[];tkState={};$('#tkfStore').innerHTML='';$('#tkStore').innerHTML='';$('#tkfDate').value='';$('#tkForm').hidden=true;$('#tkNew').hidden=false;$('#tkOk').hidden=true;$('#shStore').innerHTML='';$('#homeShift').hidden=true;$('#welcome').hidden=true;$('#phoneEdit').hidden=true;$('#phoneCard').hidden=true;$('#sfMonth').value='';$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='home';route()});
 $('#checkAgain').addEventListener('click',()=>route(true));
 
 sb.auth.onAuthStateChange((ev,session)=>{
@@ -1229,6 +1245,7 @@ const ICON={
   audit:'<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20M11 8v3l2 1.5"/>',
   stars:'<path d="M12 3.8l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5 2.7.9-5.6-4-3.9 5.6-.8z"/>',
   schedule:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 13.5h3M8 16.5h6"/>',
+  phone:'<path d="M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 6a2 2 0 0 1 2-2z"/>',
   help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.5M12 17h.01"/>',
   bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
   out:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h9"/>'};
@@ -1312,6 +1329,7 @@ function renderTasks(){
 }
 function renderHome(){
   if(!profile)return;
+  $('#phoneCard').hidden=!!profile.phone||profile.status!=='active';
   const l=local(), h=l.hour, first=(profile.full_name||'').split(' ')[0]||'there';
   $('#hiText').textContent=`${h<12&&h>=CUTOFF?'Good morning':h<17&&h>=12?'Good afternoon':'Good evening'}, ${first}!`;
   $('#hiDate').textContent=new Date().toLocaleDateString('en-US',{timeZone:TZ,weekday:'long',month:'long',day:'numeric'})+(store?` · ${store}`:'');
@@ -1335,6 +1353,7 @@ function renderMore(){
   const rows=MORE_ITEMS.filter(([k])=>tabOK(k)).map(([k,l,sub])=>{const bd=MORE_BADGE[k]&&shown(MORE_BADGE[k])?$(MORE_BADGE[k]).textContent:'';
     return `<button type="button" class="mrow" data-go="${k}">${svg(k)}<span class="tl"><b>${esc(l)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>${bd?`<span class="badge">${esc(bd)}</span>`:''}<span class="chev" aria-hidden="true">›</span></button>`});
   if(!$('#pushToggle').hidden)rows.push(`<button type="button" class="mrow" data-act="push">${svg('bell')}<span class="tl"><b>Notifications</b><small>${esc($('#pushToggle').textContent)}</small></span><span class="chev" aria-hidden="true">›</span></button>`);
+  rows.push(`<button type="button" class="mrow" data-act="phone">${svg('phone')}<span class="tl"><b>Phone number</b><small>${esc(profile.phone||'Not added yet')}</small></span><span class="chev" aria-hidden="true">›</span></button>`);
   rows.push(`<button type="button" class="mrow" data-act="help">${svg('help')}<span class="tl"><b>How to use this app</b><small>A quick tour</small></span><span class="chev" aria-hidden="true">›</span></button>`);
   rows.push(`<button type="button" class="mrow" data-act="out">${svg('out')}<span class="tl"><b>Sign out</b></span></button>`);
   $('#moreList').innerHTML=rows.join('');
@@ -1345,6 +1364,7 @@ document.addEventListener('click',e=>{
   if(a.dataset.act==='push'){$('#pushToggle').click();setTimeout(()=>{if(tab==='more')renderMore()},1500)}
   if(a.dataset.act==='out')$('#signOut').click();
   if(a.dataset.act==='help')welOpen();
+  if(a.dataset.act==='phone'){const pe=$('#phoneEdit');pe.hidden=!pe.hidden;if(!pe.hidden){$('#phMore').value=profile.phone||'';$('#phMoreB').hidden=true;$('#phMore').focus()}}
 });
 // Keep the bottom bar, Home and Tasks in step with every badge in the app.
 let syncT=null;
@@ -1516,6 +1536,19 @@ $('#tkAll').addEventListener('click',async e=>{
   b.disabled=true; const r=await sb.rpc('stop_task',{p_task:b.dataset.tkstop}).then(x=>x,()=>({error:{}}));
   if(r.error){b.disabled=false;b.textContent='Couldn’t remove. Try again.'}else{loadAllTasks();loadTasks()}
 });
+// ---------- Phone number ----------
+const phoneOK=v=>/^1?\d{10}$/.test(String(v||'').replace(/\D/g,''));
+let phSaving=false;
+async function phSave(inp,B,btn){
+  if(phSaving)return; if(!phoneOK($(inp).value))return banner($(B),'Enter a 10-digit phone number.','bad');
+  phSaving=true; $(btn).disabled=true; $(btn).textContent='Saving…';
+  try{const {data,error}=await withTimeout(sb.rpc('set_my_phone',{p_phone:$(inp).value.trim()}),20000); if(error)throw error;
+    profile.phone=data; banner($(B),'✓ Saved: '+data,'good'); renderHome(); if(tab==='more'){renderMore();$('#phoneEdit').hidden=false}}
+  catch(err){banner($(B),`Didn't save (${friendly(err)}). Try again.`,'bad')}
+  finally{phSaving=false;$(btn).disabled=false;$(btn).textContent='Save number'}
+}
+$('#phHomeSave').addEventListener('click',()=>phSave('#phHome','#phHomeB','#phHomeSave'));
+$('#phMoreSave').addEventListener('click',()=>phSave('#phMore','#phMoreB','#phMoreSave'));
 // ---------- First-time welcome ----------
 let welI=0, welPages=[];
 const welKey=()=>`ab.welcome.${me.id}`;
@@ -2070,6 +2103,7 @@ function renderPeople(){
   const card=p=>`<div class="person" id="p-${esc(p.id)}">
       <div><div class="pn">${esc(p.full_name||'(no name)')}${p.id===me.id?' (you)':''}</div>
       <div class="pe">${esc(ROLE_NAMES[p.role]||p.role)} · ${esc(storesOf(p))}${p.status!=='active'?` · <strong>${esc(STATUS_NAMES[p.status]||p.status)}</strong>`:''}</div>
+      ${p.phone?`<div class="pe"><a href="tel:${esc(p.phone.replace(/\D/g,''))}">📞 ${esc(p.phone)}</a></div>`:''}
       <div class="pe">${esc(p.email||'')}${(p.perm_grants||[]).length||(p.perm_denies||[]).length?' · custom permissions':''}</div></div>
       ${canEdit(p)||(can('stars.award')&&p.status==='active'&&p.id!==me.id)?`<div class="acts">${can('stars.award')&&p.status==='active'&&p.id!==me.id?`<button type="button" class="ghost givestar" data-star="${esc(p.id)}">⭐ Give star</button>`:''}${canEdit(p)?`<button type="button" class="ghost" data-edit="${esc(p.id)}">${p.status==='pending'?'Review':'Edit'}</button>`:''}</div>`:''}
       ${editing===p.id?editorHTML(p):''}
