@@ -17,7 +17,7 @@ A phone-first site where crew record prep for the Baton Rouge and Prairieville s
 6. After that, approve everyone else from the **Crew** tab on the site.
 
 ## Who can see what
-Run `roles.sql`, then `rbac.sql`, after `schema.sql`. All rules are enforced by the database.
+Run `roles.sql`, then `rbac.sql`, then `writeups.sql`, after `schema.sql`. All rules are enforced by the database.
 
 | Default permission | Owner | General Manager | Lead Manager | Shift Manager | Crew |
 |---|---|---|---|---|---|
@@ -38,3 +38,15 @@ Run `roles.sql`, then `rbac.sql`, after `schema.sql`. All rules are enforced by 
 - Nobody can change their own access. Only an Owner can create or change Owner and GM accounts.
 - Suspending or deactivating someone cuts off everything immediately.
 - Every access change and every deleted report is recorded in the audit log, with who did it and when.
+
+## Write-ups
+| | Owner / GM | Lead Manager | Shift Manager | Crew |
+|---|---|---|---|---|
+| Document performance (note, management only) | Yes | Yes | Yes | No |
+| Recommend a write-up (goes to a GM for review) | Yes | Yes | No | No |
+| Issue a write-up, approve or reject recommendations | Yes | No | No | No |
+| See write-ups | All at their stores | Ones they wrote | Ones they wrote | Their own issued write-ups only |
+
+- People can only write up someone ranked below them who shares a store. Owners can write up anyone except themselves.
+- The employee acknowledges an issued write-up and can add a comment. Nothing can be edited after it's saved.
+- Every documented, recommended, issued, rejected and acknowledged write-up is recorded in the audit log.

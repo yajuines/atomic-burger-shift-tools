@@ -105,6 +105,7 @@ textarea{min-height:90px;resize:vertical}
 .editor{width:100%;border-top:1px dashed var(--line);margin-top:8px;padding-top:4px}
 .checks{display:flex;gap:16px;flex-wrap:wrap}
 details.perms{margin-top:12px}details.perms summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.sech{font-size:22px;margin:16px 0 8px}
 footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area-inset-bottom))}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -186,6 +187,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
       <button type="button" data-tab="saved" hidden>Saved entries</button>
       <button type="button" data-tab="news" hidden>News<span class="badge" id="newsCount" hidden></span></button>
       <button type="button" data-tab="msgs" hidden>Messages<span class="badge" id="msgCount" hidden></span></button>
+      <button type="button" data-tab="writeups" hidden>Write-ups<span class="badge" id="wuCount" hidden></span></button>
       <button type="button" data-tab="people" hidden>People<span class="badge" id="pendingCount" hidden></span></button>
       <button type="button" data-tab="audit" hidden>Audit log</button>
       <button type="button" class="soon" id="reportLink">Shift report · soon</button>
@@ -276,6 +278,24 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
         <textarea id="mBody" maxlength="2000" style="min-height:70px"></textarea>
         <div style="margin-top:10px"><button type="button" class="primary" id="mSend">Send</button></div>
       </div>
+    </div>
+
+    <div id="view-writeups" hidden>
+      <section class="card" id="wuCompose" hidden>
+        <h2 id="wuTitle">Write someone up</h2>
+        <p class="hint" id="wuHint"></p>
+        <div id="wuBanner" class="banner" hidden role="alert"></div>
+        <label class="f" for="wuEmp">Employee</label><select id="wuEmp"></select>
+        <div class="row2">
+          <div><label class="f" for="wuStore">Store</label><select id="wuStore"></select></div>
+          <div><label class="f" for="wuDate">Date of incident</label><input type="date" id="wuDate"></div>
+        </div>
+        <label class="f" for="wuCat">Category</label><select id="wuCat"></select>
+        <div id="wuLevelWrap"><label class="f" for="wuLevel">Level</label><select id="wuLevel"></select></div>
+        <label class="f" for="wuDesc">What happened</label><textarea id="wuDesc" maxlength="4000" placeholder="Facts only: what, when, who saw it, any earlier conversations"></textarea>
+        <div style="margin-top:14px"><button type="button" class="primary" id="wuSave">Issue write-up</button></div>
+      </section>
+      <div id="wuList"></div>
     </div>
 
     <div id="view-people" hidden>
@@ -424,10 +444,12 @@ async function route(force){
   $('#globalMsg').hidden=$('#globalMsg').classList.contains('bad')?true:$('#globalMsg').hidden;
   show('app');
   $('#subName').textContent=profile.full_name||me.email;
-  const TAB_PERM={prep:['prep.record'],saved:['prep.view'],news:['announcements.read'],msgs:['messages.send','messages.read_all'],people:['people.view','people.manage'],audit:['audit.view']};
+  const TAB_PERM={writeups:['announcements.read','writeups.document','writeups.recommend','writeups.issue'],prep:['prep.record'],saved:['prep.view'],news:['announcements.read'],msgs:['messages.send','messages.read_all'],people:['people.view','people.manage'],audit:['audit.view']};
   $$('.tabs [data-tab]').forEach(b=>b.hidden=!(TAB_PERM[b.dataset.tab]||[]).some(can));
   $('#reportLink').hidden=!can('prep.record');
   if(can('people.manage'))loadPeople();
+  loadWriteups(); $('#wuDate').value=$('#wuDate').value||bizNow().date; $('#wuDate').max=local().date;
+  if(!$('#wuCat').options.length){$('#wuCat').innerHTML=opts([['','Pick one'],...WU_CATS.map(x=>[x,x])],'');$('#wuLevel').innerHTML=opts([['','Pick one'],...WU_LEVELS.map(x=>[x,x])],'')}
   $$('#storeBtns button').forEach(b=>b.disabled=!myStores().includes(b.dataset.store));
   if(!can('prep.view_history'))$('#fDate').min=addDays(bizNow().date,-1); else $('#fDate').removeAttribute('min');
   if(!myStores().length)banner($('#globalMsg'),'You don\u2019t have a store assigned yet. Ask your General Manager.','info');
@@ -463,9 +485,9 @@ function setTab(t){
   const btn=$(`.tabs [data-tab="${t}"]`); if(!btn||btn.hidden)t=first?first.dataset.tab:'news';
   tab=t;
   $$('.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-audit').hidden=t!=='audit';
+  $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit';
   $('#view-news').hidden=t!=='news'; $('#view-msgs').hidden=t!=='msgs';
-  if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='audit')loadAudit();
+  if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit();
   if(t==='news'){markSeen('news');renderNews();loadNews()}
   if(t==='msgs'){$('#chatLog').dataset.init='';renderMsgs();loadMsgs()}
 }
@@ -721,6 +743,100 @@ $('#mSend').addEventListener('click',async()=>{
   finally{sending=false;$('#mSend').disabled=false}
 });
 $('#mBody').addEventListener('input',()=>{$('#mBanner').hidden=true});
+
+// ---------- write-ups ----------
+const WU_CATS=['Attendance or tardiness','Performance','Conduct','Policy violation','Food safety','Other'];
+const WU_LEVELS=['Verbal warning','Written warning','Final warning','Suspension'];
+const WU_STATUS={documented:'Note for management',recommended:'Waiting for GM review',issued:'Issued, not yet acknowledged',rejected:'Not approved',acknowledged:'Acknowledged'};
+let wuTargets=[], wuRows=[], wuId=uuid(), wuSaving=false;
+const wuKind=()=>can('writeups.issue')?'issue':can('writeups.recommend')?'recommend':can('writeups.document')?'document':null;
+
+async function loadWriteups(){
+  const kind=wuKind();
+  const [{data,error},tg]=await Promise.all([
+    sb.from('writeups').select('*').order('created_at',{ascending:false}).limit(300),
+    kind?sb.rpc('writeup_targets'):Promise.resolve({data:[]})]);
+  if(error){$('#wuList').innerHTML=`<p class="empty">Couldn't load write-ups (${esc(friendly(error))}).</p>`;return}
+  wuRows=data||[]; wuTargets=tg.data||[];
+  renderWriteups();
+}
+function wuCard(w,mine){
+  const lvl=w.level?`<span class="chip Out">${esc(w.level)}</span>`:'';
+  return `<article class="entry" style="border-left-color:${w.store==='Baton Rouge'?'#cc4428':'#f2ce14'}">
+    <div class="meta"><span class="storetag ${w.store==='Baton Rouge'?'br':'pv'}">${esc(w.store)}</span><span>${esc(prettyDate(w.incident_date))}</span><strong>${esc(WU_STATUS[w.status]||w.status)}</strong></div>
+    <h3 style="font-size:20px">${mine?esc(w.category):esc(w.employee_name)+' · '+esc(w.category)}</h3>
+    <div class="chips">${lvl}</div>
+    <p class="note">${esc(w.description)}</p>
+    <dl>
+      <dt>Written by</dt><dd>${esc(w.created_by_name)} · ${esc(when(w.created_at))}</dd>
+      ${w.reviewed_by_name?`<dt>${w.status==='rejected'?'Rejected by':'Issued by'}</dt><dd>${esc(w.reviewed_by_name)} · ${esc(when(w.reviewed_at))}</dd>`:''}
+      ${w.review_note?`<dt>Review note</dt><dd>${esc(w.review_note)}</dd>`:''}
+      ${w.acknowledged_at?`<dt>Acknowledged</dt><dd>${esc(when(w.acknowledged_at))}</dd>`:''}
+      ${w.employee_comment?`<dt>Employee comment</dt><dd>${esc(w.employee_comment)}</dd>`:''}
+    </dl>
+    ${mine&&w.status==='issued'?`<label class="f" for="ack-${esc(w.id)}">Your comment (optional)</label><textarea id="ack-${esc(w.id)}" maxlength="2000"></textarea>
+      <div style="margin-top:10px"><button type="button" class="primary" data-ack="${esc(w.id)}">I've read this write-up</button></div>`:''}
+    ${!mine&&w.status==='recommended'&&can('writeups.issue')&&w.employee_id!==me.id?`<label class="f" for="rv-${esc(w.id)}">Note (optional)</label><textarea id="rv-${esc(w.id)}" maxlength="2000" style="min-height:60px"></textarea>
+      <div class="row2" style="margin-top:10px"><button type="button" class="ghost" data-review="rejected" data-id="${esc(w.id)}">Don't approve</button><button type="button" class="primary" style="min-height:48px;font-size:16px" data-review="issued" data-id="${esc(w.id)}">Approve and issue</button></div>`:''}
+  </article>`;
+}
+function renderWriteups(){
+  const kind=wuKind();
+  const mine=wuRows.filter(w=>w.employee_id===me.id);
+  const others=wuRows.filter(w=>w.employee_id!==me.id);
+  const review=others.filter(w=>w.status==='recommended'&&can('writeups.issue'));
+  const toAck=mine.filter(w=>w.status==='issued').length;
+  const badge=toAck+review.length; $('#wuCount').textContent=badge; $('#wuCount').hidden=!badge;
+  $('#wuCompose').hidden=!kind;
+  if(kind){
+    $('#wuTitle').textContent=kind==='issue'?'Write someone up':kind==='recommend'?'Recommend a write-up':'Document performance';
+    $('#wuHint').textContent=kind==='issue'?'The employee sees it right away and is asked to acknowledge it.':kind==='recommend'?'A General Manager reviews it before the employee sees anything.':'This is a note for management only. The employee doesn’t see it.';
+    $('#wuLevelWrap').hidden=kind==='document';
+    $('#wuSave').textContent=kind==='issue'?'Issue write-up':kind==='recommend'?'Send for GM review':'Save note';
+    const cur=$('#wuEmp').value;
+    $('#wuEmp').innerHTML=opts([['','Pick a person'],...wuTargets.map(t=>[t.id,`${t.full_name} · ${ROLE_NAMES[t.role]||t.role}`])],cur);
+    wuStores();
+  }
+  const sec=(h,list,m)=>list.length?`<h2 class="sech">${esc(h)}</h2>${list.map(w=>wuCard(w,m)).join('')}`:'';
+  $('#wuList').innerHTML=
+    sec('Your write-ups',mine,true)+
+    sec('Waiting for your review',review,false)+
+    sec(can('writeups.issue')?'All write-ups':'Write-ups you submitted',others.filter(w=>!review.includes(w)),false)
+    ||'<p class="empty">No write-ups.</p>';
+}
+function wuStores(){
+  const t=wuTargets.find(x=>x.id===$('#wuEmp').value);
+  const list=(t?t.stores:[]).filter(s=>myStores().includes(s));
+  const cur=$('#wuStore').value;
+  $('#wuStore').innerHTML=opts(list.map(s=>[s,s]),list.includes(cur)?cur:(list.includes(store)?store:list[0]));
+}
+$('#wuEmp').addEventListener('change',wuStores);
+$('#wuSave').addEventListener('click',async()=>{
+  if(wuSaving)return; const B=$('#wuBanner'), kind=wuKind();
+  const emp=$('#wuEmp').value, st=$('#wuStore').value, dt=$('#wuDate').value, cat=$('#wuCat').value, lvl=$('#wuLevel').value, desc=$('#wuDesc').value.trim();
+  if(!emp)return banner(B,'Pick a person.','bad');
+  if(!st)return banner(B,'Pick a store.','bad');
+  if(!cat)return banner(B,'Pick a category.','bad');
+  if(kind!=='document'&&!lvl)return banner(B,'Pick a level.','bad');
+  if(!desc)return banner(B,'Describe what happened.','bad');
+  if(kind==='issue'&&$('#wuSave').dataset.confirm!=='1'){$('#wuSave').dataset.confirm='1';$('#wuSave').textContent='Tap again to issue';return}
+  wuSaving=true; $('#wuSave').disabled=true; const label=$('#wuSave').textContent; $('#wuSave').textContent='Saving…';
+  try{
+    const {error}=await withTimeout(sb.rpc('create_writeup',{p_id:wuId,p_employee:emp,p_store:st,p_date:dt,p_category:cat,p_level:kind==='document'?null:lvl,p_description:desc,p_kind:kind}),20000);
+    if(error)throw error;
+    wuId=uuid(); $('#wuDesc').value=''; $('#wuEmp').value=''; $('#wuCat').value=''; $('#wuLevel').value='';
+    banner(B,kind==='issue'?'Write-up issued.':kind==='recommend'?'Sent for review.':'Note saved.','good'); loadWriteups();
+  }catch(err){banner(B,`Didn't save (${friendly(err)}). Everything you entered is still here.`,'bad');$('#wuSave').textContent=label}
+  finally{wuSaving=false;$('#wuSave').disabled=false;delete $('#wuSave').dataset.confirm;if($('#wuSave').textContent==='Saving…')renderWriteups()}
+});
+$('#wuList').addEventListener('click',async e=>{
+  const a=e.target.closest('[data-ack]'), r=e.target.closest('[data-review]'); if(!a&&!r)return;
+  const b=a||r; if(b.disabled)return; b.disabled=true;
+  const {error}=a?await sb.rpc('acknowledge_writeup',{p_id:a.dataset.ack,p_comment:$('#ack-'+a.dataset.ack).value})
+                 :await sb.rpc('review_writeup',{p_id:r.dataset.id,p_decision:r.dataset.review,p_note:$('#rv-'+r.dataset.id).value});
+  if(error){b.disabled=false;banner($('#globalMsg'),`Couldn't save (${friendly(error)}).`,'bad');return}
+  banner($('#globalMsg'),a?'Acknowledged.':r.dataset.review==='issued'?'Write-up issued.':'Marked as not approved.','good'); loadWriteups();
+});
 
 // ---------- people (role-based access) ----------
 const opts=(list,cur)=>list.map(([v,l])=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`).join('');
