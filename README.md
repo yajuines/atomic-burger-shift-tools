@@ -108,3 +108,10 @@ see both. Crew never see it.
 Run `phone.sql` in the Supabase SQL Editor. Sign-up asks for a phone number; existing staff
 are asked once on Home (and can change it in More). Shift Managers and Lead Managers see
 their stores' staff list with numbers; Owners and GMs see everyone. Crew can't see others' numbers.
+
+## Forms, surveys and polls
+
+Run `forms.sql` in the Supabase SQL Editor. Owners and GMs send them from More → Forms & polls
+to everyone, a store, a role at a store, or chosen people, with an optional deadline
+(a reminder goes out about 24 hours before). Staff see only what was sent to them.
+Anonymous surveys never show who said what.

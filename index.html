@@ -171,6 +171,13 @@ footer#foot{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .tkok{color:var(--ok);font-weight:700;margin-top:10px}.tkphotoname{font-size:14px;color:var(--mute)}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.days button{min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-weight:700;padding:0}
 .days button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fmq{margin:0 0 18px}.fmq>b{display:block;font-size:17px;margin-bottom:6px}.fmq .req{color:var(--out)}
+.fmopts{display:grid;gap:8px}.fmopts label{display:flex;gap:12px;align-items:center;min-height:52px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font-weight:600}
+.fmopts input{width:22px;height:22px}.fmopts label:has(input:checked){border-color:var(--brand-r);background:light-dark(#fbefec,#2b1a16)}
+.fmrate{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.fmrate button{min-height:52px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-weight:800;font-size:18px}
+.fmrate button[aria-pressed=true]{background:var(--brand-r);border-color:var(--brand-r);color:#fff}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--brand-r)}
+.qb{border:1.5px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px}.qb .row2{align-items:end}
 .homestar{display:block;width:100%;text-align:start;border:0;border-radius:14px;padding:14px 16px;margin:0 0 14px;background:linear-gradient(135deg,var(--brand-y),#ffe27a);color:#1a1817;font-weight:600}
 .homestar b{display:block;font-size:18px}
 .givestar{font-size:14px}
@@ -576,6 +583,49 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
       <button type="button" class="ghost" id="shRefresh" style="width:100%">Refresh from Homebase</button>
     </div>
 
+    <div id="view-forms" hidden>
+      <div id="fmListWrap">
+        <h2 class="sech">To answer</h2><div id="fmTodo"></div>
+        <h2 class="sech" id="fmDoneHead">Answered</h2><div id="fmDone"></div>
+      </div>
+      <section id="fmFill" hidden>
+        <button type="button" class="link" id="fmBack">‹ Forms & polls</button>
+        <h2 id="fmTitle" style="margin:4px 0 4px"></h2><p class="hint" id="fmMeta" style="margin-top:0"></p><p id="fmDesc" style="white-space:pre-wrap"></p>
+        <div id="fmQs"></div>
+        <div class="banner" id="fmFail" hidden role="alert"></div>
+        <button type="button" class="primary" id="fmSubmit">Submit</button>
+      </section>
+      <section id="fmSendWrap" hidden style="margin-top:26px">
+        <div class="banner good" id="fmOk" hidden></div>
+        <button type="button" class="primary" id="fmNew">＋ New form, survey or poll</button>
+        <div id="fmBuild" class="card" hidden>
+          <h2 style="margin-top:0">New</h2>
+          <div class="seg" id="fbKind"><button type="button" data-v="poll" aria-pressed="true">Poll</button><button type="button" data-v="survey" aria-pressed="false">Survey</button><button type="button" data-v="form" aria-pressed="false">Form</button></div>
+          <p class="hint" id="fbKindHint"></p>
+          <label class="f" for="fbTitle">Title</label><input id="fbTitle" maxlength="120">
+          <label class="f" for="fbDesc">Note (optional)</label><textarea id="fbDesc" rows="2" maxlength="2000"></textarea>
+          <div id="fbQs"></div>
+          <button type="button" class="ghost" id="fbAddQ" style="width:100%">＋ Add a question</button>
+          <label class="f">Send to</label>
+          <div class="seg" id="fbAud"><button type="button" data-v="everyone" aria-pressed="true">Everyone</button><button type="button" data-v="store" aria-pressed="false">A store</button><button type="button" data-v="role" aria-pressed="false">A role</button><button type="button" data-v="people" aria-pressed="false">People</button></div>
+          <div id="fbStoreWrap" hidden><label class="f" for="fbStore">Store</label><select id="fbStore"></select></div>
+          <div id="fbRoleWrap" hidden><label class="f" for="fbRole">Role</label><select id="fbRole"><option value="crew">Crew</option><option value="shift_manager">Shift Managers</option><option value="lead_manager">Lead Managers</option><option value="gm">General Managers</option></select></div>
+          <div id="fbPeopleWrap" hidden><label class="f">People</label><div class="checks" id="fbPeople"></div></div>
+          <label class="f" for="fbDeadline">Deadline (optional)</label><input type="datetime-local" id="fbDeadline">
+          <label class="check" id="fbAnonWrap"><input type="checkbox" id="fbAnon"> Anonymous (you won’t see who said what)</label>
+          <label class="check" id="fbShowWrap"><input type="checkbox" id="fbShow" checked> Show the results to people after they vote</label>
+          <div class="banner bad" id="fbFail" hidden role="alert"></div>
+          <button type="button" class="primary" id="fbSend">Send</button>
+          <button type="button" class="link" id="fbCancel" style="width:100%;margin-top:8px">Cancel</button>
+        </div>
+        <h2 class="sech" style="margin-top:24px">Sent</h2><div id="fmSent"></div>
+      </section>
+      <section id="fmRes" hidden>
+        <button type="button" class="link" id="fmResBack">‹ Forms & polls</button>
+        <div id="fmResBody"></div>
+      </section>
+    </div>
+
     <div id="view-stars" hidden>
       <section class="card starhero">
         <div class="big"><span aria-hidden="true">⭐</span> <b id="starTotal">0</b></div>
@@ -623,6 +673,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
   <footer id="foot" hidden><p style="margin:0 0 6px"><button type="button" class="link" id="pushToggle" hidden>Turn on notifications</button></p>Only approved Atomic Burger staff can see entries, photos, announcements and messages.</footer>
 </main>
 <nav class="bnav" id="bnav" hidden aria-label="Main"></nav>
+<span id="fmCount" hidden></span>
 <div class="wel" id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="welT">
   <div class="welcard"><div id="welBody"></div><div class="weldots" id="welDots" aria-hidden="true"></div>
     <div class="welbtns"><button type="button" class="link" id="welSkip">Skip</button><button type="button" class="primary" id="welNext">Next</button></div></div>
@@ -733,7 +784,7 @@ $('#npGo').addEventListener('click',async()=>{
   try{const {error}=await sb.auth.updateUser({password:pw});if(error)throw error;recovering=false;banner($('#globalMsg'),'Password saved.','good');route()}
   catch(err){banner(B,friendly(err),'bad')} finally{$('#npGo').disabled=false}
 });
-$('#signOut').addEventListener('click',async()=>{stopComms();await dropPush();['#wofStore','#rpfStore','#sfStore','#sfEmp'].forEach(x=>$(x).innerHTML='');$$('.tabs .badge').forEach(b=>{b.hidden=true;b.textContent=''});stars=[];starTargets=[];star=null;shiftsMine=[];shiftsStore=[];shStatus=null;tkMine=[];tkAll=[];tkPeople=[];tkState={};$('#tkfStore').innerHTML='';$('#tkStore').innerHTML='';$('#tkfDate').value='';$('#tkForm').hidden=true;$('#tkNew').hidden=false;$('#tkOk').hidden=true;$('#shStore').innerHTML='';$('#homeShift').hidden=true;$('#welcome').hidden=true;$('#phoneEdit').hidden=true;$('#phoneCard').hidden=true;$('#sfMonth').value='';$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='home';route()});
+$('#signOut').addEventListener('click',async()=>{stopComms();await dropPush();['#wofStore','#rpfStore','#sfStore','#sfEmp'].forEach(x=>$(x).innerHTML='');$$('.tabs .badge').forEach(b=>{b.hidden=true;b.textContent=''});stars=[];starTargets=[];star=null;shiftsMine=[];shiftsStore=[];shStatus=null;tkMine=[];tkAll=[];tkPeople=[];tkState={};fmMine=[];fmSent=[];fmOpen=null;['#fmSent','#fmTodo','#fmDone','#fmResBody','#fmQs','#tkAll','#tkMine','#shDays','#shMine','#mcLog','#mcList'].forEach(x=>{const e=$(x);if(e)e.innerHTML=''});$('#fmBuild').hidden=true;$('#fmNew').hidden=false;$('#fmOk').hidden=true;$('#tkfStore').innerHTML='';$('#tkStore').innerHTML='';$('#tkfDate').value='';$('#tkForm').hidden=true;$('#tkNew').hidden=false;$('#tkOk').hidden=true;$('#shStore').innerHTML='';$('#homeShift').hidden=true;$('#welcome').hidden=true;$('#phoneEdit').hidden=true;$('#phoneCard').hidden=true;$('#sfMonth').value='';$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='home';route()});
 $('#checkAgain').addEventListener('click',()=>route(true));
 
 sb.auth.onAuthStateChange((ev,session)=>{
@@ -780,6 +831,7 @@ async function route(force){
   $('#rpWoBar').hidden=!can('workorders.submit');
   loadStars();
   loadShifts(true);
+  loadForms();
   startComms();
   welMaybe();
   refreshPush();
@@ -1229,7 +1281,7 @@ $('#rpWoBtn').addEventListener('click',()=>woOpen());
 $('#rpDoneWo').addEventListener('click',()=>{if(rpLast)woOpen(rpLast.id,rpLast.label)});
 // ---------- app layout: bottom bar, Home, Tasks, More ----------
 const MAIN_TABS=['home','news','msgs','tasks'];
-const ALWAYS_TABS=['home','tasks','more','stars','schedule'];
+const ALWAYS_TABS=['home','tasks','more','stars','schedule','forms'];
 const ICON={
   home:'<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>',
   news:'<path d="M4 7.5h3.5L15 4v16l-7.5-3.5H4z"/><path d="M18 9.5a3.5 3.5 0 0 1 0 5"/>',
@@ -1246,17 +1298,19 @@ const ICON={
   stars:'<path d="M12 3.8l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5 2.7.9-5.6-4-3.9 5.6-.8z"/>',
   schedule:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 13.5h3M8 16.5h6"/>',
   phone:'<path d="M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 6a2 2 0 0 1 2-2z"/>',
+  forms:'<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>',
   help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.5M12 17h.01"/>',
   bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
   out:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h9"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]||''}</svg>`;
 const MORE_ITEMS=[
   ['schedule','My schedule','Upcoming shifts from Homebase'],
+  ['forms','Forms & polls','Answer forms, surveys and polls'],
   ['stars','Gold Stars','Your stars and recognition'],
   ['prep','Prep tracker','Record prep for this shift'],['saved','Saved prep entries',''],
   ['reports','Shift reports','Submit and review end-of-shift reports'],['workorders','Work orders','Maintenance, supplies and tech requests'],
   ['writeups','Write-ups',''],['people','People','Approve staff, roles and stores'],['audit','Audit log','Every access change, with who and when']];
-const MORE_BADGE={stars:'#starCount',reports:'#rpCount',workorders:'#woCount',writeups:'#wuCount',people:'#pendingCount'};
+const MORE_BADGE={forms:'#fmCount',stars:'#starCount',reports:'#rpCount',workorders:'#woCount',writeups:'#wuCount',people:'#pendingCount'};
 const LINES=['Every great shift starts with a great attitude.','Small things done right make a big difference.','Teamwork makes the burgers taste better.',
   'Clean station, clear mind.','Be the reason a guest smiles today.','Hustle, heart, and hot fries.','Do it right the first time.',
   'Help someone on the line today.','Speed matters. Quality matters more.','Leave the store better than you found it.',
@@ -1298,6 +1352,7 @@ async function loadTasks(){
 function taskList(){
   if(!profile||!me)return [];
   const out=[], b=bizNow(), sh=b.shift;
+  (typeof fmMine!=='undefined'?fmMine:[]).filter(fmPending).forEach(f=>out.push({label:`Answer: ${f.title}`,sub:fmDue(f)||'From '+(f.created_name||'management'),tab:'forms'}));
   (typeof tkMine!=='undefined'?tkMine:[]).forEach(t=>out.push({label:t.title,sub:tkSub(t),done:!!t.done_id,tab:'tasks',assigned:true,overdue:t.overdue}));
   if(tdata.prep&&store){const done=tdata.prep.some(x=>x.shift===sh);out.push({label:`Record ${sh} prep`,sub:store,done,tab:'prep'})}
   if(tdata.report&&store){const done=tdata.report.some(x=>x.shift===sh);out.push({label:`Submit the ${sh} shift report`,sub:'Before you leave',done,tab:'reports'})}
@@ -1549,6 +1604,145 @@ async function phSave(inp,B,btn){
 }
 $('#phHomeSave').addEventListener('click',()=>phSave('#phHome','#phHomeB','#phHomeSave'));
 $('#phMoreSave').addEventListener('click',()=>phSave('#phMore','#phMoreB','#phMoreSave'));
+// ---------- Forms, surveys and polls ----------
+let fmMine=[], fmSent=[], fmOpen=null, fmAns={}, fmSubmitting=false, fmBuildId=null, fmSending=false, fmPeople=[], fbQ=[];
+const KIND={poll:'Poll',survey:'Survey',form:'Form'};
+const QTYPES=[['choice','Pick one'],['multi','Pick any'],['yesno','Yes / No'],['rating','1 to 5 rating'],['short','Short answer'],['long','Long answer']];
+const fmLate=f=>f.deadline&&new Date(f.deadline)<new Date();
+const fmPending=f=>!f.answered_at&&!f.closed&&!fmLate(f);
+const fmDue=f=>f.deadline?`Due ${new Date(f.deadline).toLocaleString('en-US',{timeZone:TZ,weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`:'';
+async function loadForms(){
+  if(!profile||profile.status!=='active')return;
+  const [a,b]=await Promise.all([sb.rpc('my_forms').then(x=>x,()=>({error:true})), can('forms.send')?sb.rpc('sent_forms').then(x=>x,()=>({error:true})):Promise.resolve(null)]);
+  if(!a.error)fmMine=a.data||[]; if(b&&!b.error)fmSent=b.data||[];
+  const n=fmMine.filter(fmPending).length; $('#fmCount').textContent=n; $('#fmCount').hidden=!n;
+  if(tab==='forms')renderFormsList(); syncNav(); if(tab==='home')renderHome(); if(tab==='tasks')renderTasks(); if(tab==='more')renderMore();
+}
+function fmShowList(){fmOpen=null;$('#fmFill').hidden=true;$('#fmRes').hidden=true;$('#fmListWrap').hidden=false;$('#fmSendWrap').hidden=!can('forms.send');renderFormsList()}
+function renderFormsList(){
+  if(fmOpen)return;
+  const card=f=>`<button type="button" class="task" data-fm="${f.id}"><span class="tbox" aria-hidden="true">${f.answered_at?'✓':''}</span><span class="tl"><b>${esc(f.title)}</b><small>${esc(KIND[f.kind])} · ${f.answered_at?'Answered '+esc(when(f.answered_at)):f.closed?'Closed':fmLate(f)?'Deadline passed':esc(fmDue(f)||'No deadline')}</small></span><span class="chev" aria-hidden="true">›</span></button>`;
+  const todo=fmMine.filter(fmPending), done=fmMine.filter(f=>!fmPending(f));
+  $('#fmTodo').innerHTML=todo.length?todo.map(card).join(''):'<p class="empty">Nothing to answer right now.</p>';
+  $('#fmDone').innerHTML=done.map(card).join(''); $('#fmDoneHead').hidden=!done.length;
+  if(!can('forms.send'))$('#fmSent').innerHTML=''; else $('#fmSent').innerHTML=fmSent.length?fmSent.map(f=>`<button type="button" class="task" data-fmr="${f.id}"><span class="tl"><b>${esc(f.title)}</b><small>${esc(KIND[f.kind])} · ${f.responded} of ${f.targeted} answered${f.closed?' · Closed':f.deadline?(new Date(f.deadline)<new Date()?' · Deadline passed':' · '+esc(fmDue(f))):''}${f.anonymous?' · Anonymous':''}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join(''):'<p class="empty">Nothing sent yet.</p>';
+}
+const fmDraftKey=id=>`ab.fmdraft.${me.id}.${id}`;
+function fmOpenForm(id){
+  const f=fmMine.find(x=>x.id===id); if(!f)return; fmOpen=f;
+  fmAns=f.answered_at?{...f.my_answers}:(ls.get(fmDraftKey(f.id))||{});
+  $('#fmListWrap').hidden=true; $('#fmSendWrap').hidden=true; $('#fmFill').hidden=false; $('#fmFail').hidden=true;
+  $('#fmTitle').textContent=f.title; $('#fmDesc').textContent=f.description||''; $('#fmDesc').hidden=!f.description;
+  $('#fmMeta').textContent=[KIND[f.kind],'from '+(f.created_name||'management'),fmDue(f),f.anonymous?'Anonymous: your name isn’t shown with your answers':''].filter(Boolean).join(' · ');
+  fmPaint(); window.scrollTo(0,0);
+}
+function fmPaint(){
+  const f=fmOpen, ro=!fmPending(f);
+  $('#fmQs').innerHTML=f.questions.map(q=>{const v=fmAns[q.id], dis=ro?' disabled':'';
+    let input='';
+    if(q.type==='choice'||q.type==='yesno'){const o=q.type==='yesno'?['Yes','No']:q.options;input=`<div class="fmopts">${o.map(x=>`<label><input type="radio" name="q-${esc(q.id)}" data-q="${esc(q.id)}" value="${esc(x)}"${v===x?' checked':''}${dis}> ${esc(x)}</label>`).join('')}</div>`}
+    else if(q.type==='multi')input=`<div class="fmopts">${q.options.map(x=>`<label><input type="checkbox" data-qm="${esc(q.id)}" value="${esc(x)}"${(v||[]).includes(x)?' checked':''}${dis}> ${esc(x)}</label>`).join('')}</div>`;
+    else if(q.type==='rating')input=`<div class="fmrate">${[1,2,3,4,5].map(n=>`<button type="button" data-qr="${esc(q.id)}" data-v="${n}" aria-pressed="${+v===n}"${dis}>${n}</button>`).join('')}</div>`;
+    else input=q.type==='long'?`<textarea data-qt="${esc(q.id)}" maxlength="2000"${dis}>${esc(v||'')}</textarea>`:`<input data-qt="${esc(q.id)}" maxlength="300" value="${esc(v||'')}"${dis}>`;
+    return `<div class="fmq" id="fq-${esc(q.id)}"><b>${esc(q.label)}${q.required?' <span class="req">*</span>':''}</b>${input}<div class="err" hidden>Please answer this one.</div></div>`}).join('');
+  const tl=f.tally&&f.kind==='poll'?Object.entries(f.tally):[];
+  if(tl.length){const tot=tl.reduce((n,[,c])=>n+c,0);$('#fmQs').insertAdjacentHTML('beforeend',`<section class="card"><h3 class="sech" style="margin-top:0">Results so far</h3>${tl.sort((a,b)=>b[1]-a[1]).map(([k,c])=>`<div>${esc(k)} · ${c} vote${c>1?'s':''}</div><div class="bar"><i style="width:${Math.round(c/tot*100)}%"></i></div>`).join('')}</section>`)}
+  $('#fmSubmit').hidden=ro;
+  if(ro)banner($('#fmFail'),f.answered_at?`✓ You answered this ${when(f.answered_at)}.`:f.closed?'This one is closed.':'The deadline has passed.',f.answered_at?'good':'bad');
+}
+$('#fmQs').addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.q)fmAns[t.dataset.q]=t.value;
+  else if(t.dataset.qm)fmAns[t.dataset.qm]=$$(`[data-qm="${t.dataset.qm}"]`).filter(x=>x.checked).map(x=>x.value);
+  else if(t.dataset.qt)fmAns[t.dataset.qt]=t.value;
+  if(fmOpen&&fmPending(fmOpen))ls.set(fmDraftKey(fmOpen.id),fmAns);
+});
+$('#fmQs').addEventListener('click',e=>{const b=e.target.closest('[data-qr]');if(!b||b.disabled)return;fmAns[b.dataset.qr]=+b.dataset.v;ls.set(fmDraftKey(fmOpen.id),fmAns);$$(`[data-qr="${b.dataset.qr}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#fmQs').addEventListener('change',e=>{const t=e.target;if(t.dataset.q)fmAns[t.dataset.q]=t.value;else if(t.dataset.qm)fmAns[t.dataset.qm]=$$(`[data-qm="${t.dataset.qm}"]`).filter(x=>x.checked).map(x=>x.value);if(fmOpen&&fmPending(fmOpen))ls.set(fmDraftKey(fmOpen.id),fmAns)});
+$('#fmSubmit').addEventListener('click',async()=>{
+  const f=fmOpen; if(!f||fmSubmitting)return;
+  let first=null; f.questions.forEach(q=>{const v=fmAns[q.id], miss=q.required&&(v==null||v===''||(Array.isArray(v)&&!v.length)||(typeof v==='string'&&!v.trim()));const el=$(`#fq-${CSS.escape(q.id)} .err`);el.hidden=!miss;if(miss&&!first)first=el});
+  if(first){first.scrollIntoView({block:'center'});return}
+  fmSubmitting=true; const b=$('#fmSubmit'); b.disabled=true; b.textContent='Sending…'; $('#fmFail').hidden=true;
+  f._rid=f._rid||uuid();
+  try{const {error}=await withTimeout(sb.rpc('submit_form',{p_id:f._rid,p_form:f.id,p_answers:fmAns}),20000); if(error)throw error;
+    ls.del(fmDraftKey(f.id)); await loadForms(); fmOpen=fmMine.find(x=>x.id===f.id)||f; if(!fmOpen.answered_at)fmOpen.answered_at=new Date().toISOString(); fmPaint();
+    banner($('#fmFail'),'✓ Thanks! Your answers were sent.','good');
+  }catch(err){banner($('#fmFail'),'Not sent. '+(err&&err.message&&!/fetch|network|timed out/i.test(err.message)?err.message:'Check your connection and try again. Your answers are saved on this phone.'),'bad')}
+  finally{fmSubmitting=false;b.disabled=false;b.textContent='Submit'}
+});
+$('#fmBack').addEventListener('click',()=>{fmShowList();window.scrollTo(0,0)});
+$('#view-forms').addEventListener('click',e=>{const a=e.target.closest('[data-fm]');if(a){fmOpenForm(a.dataset.fm);return}const r=e.target.closest('[data-fmr]');if(r)fmResults(r.dataset.fmr)});
+// building
+function fbPaint(){
+  const k=segVal('fbKind'), a=segVal('fbAud');
+  $('#fbKindHint').textContent={poll:'One quick question with choices.',survey:'A few questions to get feedback. Can be anonymous.',form:'Collect information, like availability or sizes.'}[k];
+  $('#fbAnonWrap').hidden=k==='form'; $('#fbShowWrap').hidden=k!=='poll'; $('#fbAddQ').hidden=k==='poll'&&fbQ.length>=1;
+  $('#fbStoreWrap').hidden=!['store','role'].includes(a); $('#fbRoleWrap').hidden=a!=='role'; $('#fbPeopleWrap').hidden=a!=='people';
+  $('#fbQs').innerHTML=fbQ.map((q,i)=>`<div class="qb" data-qi="${i}"><label class="f" style="margin-top:0">Question ${k==='poll'?'':i+1}</label><input data-ql value="${esc(q.label)}" maxlength="200" placeholder="${k==='poll'?'e.g. Which day works for the team meeting?':'Type the question'}">
+    <div class="row2"><div><label class="f">Answer type</label><select data-qtype ${k==='poll'?'disabled':''}>${opts(QTYPES,q.type)}</select></div><label class="check"><input type="checkbox" data-qreq${q.required?' checked':''}> Required</label></div>
+    ${['choice','multi'].includes(q.type)?`<label class="f">Choices (one per line)</label><textarea data-qopts rows="3" placeholder="Option 1&#10;Option 2">${esc((q.options||[]).join('\n'))}</textarea>`:''}
+    ${k==='poll'?'':`<button type="button" class="link" data-qdel>Remove question</button>`}</div>`).join('');
+}
+['fbKind','fbAud'].forEach(id=>$('#'+id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;segSet(id,b.dataset.v);if(id==='fbKind'&&b.dataset.v==='poll'){fbQ=fbQ.slice(0,1);if(!fbQ.length)fbQ=[{id:'q1',type:'choice',label:'',required:true,options:[]}];fbQ[0].type='choice';fbQ[0].required=true}fbPaint()}));
+$('#fbQs').addEventListener('input',e=>{const d=e.target.closest('[data-qi]');if(!d)return;const q=fbQ[+d.dataset.qi];
+  if(e.target.matches('[data-ql]'))q.label=e.target.value; if(e.target.matches('[data-qopts]'))q.options=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(e.target.matches('[data-qreq]'))q.required=e.target.checked; if(e.target.matches('[data-qtype]')){q.type=e.target.value;fbPaint()}});
+$('#fbQs').addEventListener('change',e=>{const d=e.target.closest('[data-qi]');if(!d)return;const q=fbQ[+d.dataset.qi];if(e.target.matches('[data-qtype]')){q.type=e.target.value;fbPaint()}if(e.target.matches('[data-qreq]'))q.required=e.target.checked});
+$('#fbQs').addEventListener('click',e=>{const b=e.target.closest('[data-qdel]');if(!b)return;fbQ.splice(+b.closest('[data-qi]').dataset.qi,1);fbPaint()});
+$('#fbAddQ').addEventListener('click',()=>{fbQ.push({id:'q'+(Date.now()%1e7)+fbQ.length,type:'short',label:'',required:false,options:[]});fbPaint()});
+$('#fmNew').addEventListener('click',async()=>{
+  $('#fmOk').hidden=true; $('#fmNew').hidden=true; $('#fmBuild').hidden=false; fmBuildId=uuid();
+  fbQ=[{id:'q1',type:'choice',label:'',required:true,options:[]}]; segSet('fbKind','poll'); segSet('fbAud','everyone');
+  $('#fbStore').innerHTML=opts(STORES.map(x=>[x,x]),store||STORES[0]);
+  const r=await sb.rpc('task_people').then(x=>x,()=>({error:true}));
+  const ppl=!r.error&&r.data?r.data:(typeof staff!=='undefined'?staff:[]);
+  $('#fbPeople').innerHTML=ppl.filter(p=>p.id!==me.id).map(p=>`<label class="check"><input type="checkbox" data-fbp="${esc(p.id)}"> ${esc(p.full_name)}</label>`).join('')||'<p class="hint">No one yet.</p>';
+  fbPaint(); $('#fbTitle').focus();
+});
+function fbReset(){$('#fbTitle').value='';$('#fbDesc').value='';$('#fbDeadline').value='';$('#fbAnon').checked=false;$('#fbShow').checked=true;$('#fbFail').hidden=true;fbQ=[]}
+$('#fbCancel').addEventListener('click',()=>{$('#fmBuild').hidden=true;$('#fmNew').hidden=false;fbReset();fmBuildId=null});
+$('#fbSend').addEventListener('click',async()=>{
+  if(fmSending||!fmBuildId)return;
+  const k=segVal('fbKind'), a=segVal('fbAud'), title=$('#fbTitle').value.trim()||(k==='poll'&&fbQ[0]?.label.trim())||'';
+  const people=$$('#fbPeople [data-fbp]').filter(x=>x.checked).map(x=>x.dataset.fbp);
+  const bad=m=>banner($('#fbFail'),m,'bad');
+  if(!title)return bad('Add a title.');
+  if(!fbQ.length)return bad('Add at least one question.');
+  for(const q of fbQ){if(!q.label.trim())return bad('Every question needs a question.');if(['choice','multi'].includes(q.type)&&(q.options||[]).length<2)return bad(`Give "${q.label}" at least two choices.`)}
+  if(a==='people'&&!people.length)return bad('Pick at least one person.');
+  const dl=$('#fbDeadline').value?new Date($('#fbDeadline').value):null;
+  if(dl&&dl<new Date())return bad('The deadline has already passed.');
+  fmSending=true; const b=$('#fbSend'); b.disabled=true; b.textContent='Sending…'; $('#fbFail').hidden=true;
+  try{const {error}=await withTimeout(sb.rpc('create_form',{p_id:fmBuildId,p_kind:k,p_title:title,p_description:$('#fbDesc').value.trim(),
+      p_questions:fbQ.map(q=>({id:q.id,type:q.type,label:q.label.trim(),required:!!q.required,options:['choice','multi'].includes(q.type)?q.options:[]})),
+      p_audience:a,p_store:['store','role'].includes(a)?$('#fbStore').value:null,p_role:a==='role'?$('#fbRole').value:null,p_people:a==='people'?people:[],
+      p_deadline:dl?dl.toISOString():null,p_anonymous:$('#fbAnon').checked,p_show_results:$('#fbShow').checked}),20000);
+    if(error)throw error;
+    banner($('#fmOk'),`✓ ${KIND[k]} sent. Everyone it went to gets a notification.`,'good');
+    $('#fmBuild').hidden=true; $('#fmNew').hidden=false; fbReset(); fmBuildId=null; loadForms();
+  }catch(err){bad('Not sent. '+(err&&err.message&&!/fetch|network|timed out/i.test(err.message)?err.message:'Check your connection and try again. Your form is still here.'))}
+  finally{fmSending=false;b.disabled=false;b.textContent='Send'}
+});
+// results
+async function fmResults(id){
+  $('#fmListWrap').hidden=true; $('#fmSendWrap').hidden=true; $('#fmRes').hidden=false; $('#fmResBody').innerHTML='<p class="hint">Loading…</p>'; window.scrollTo(0,0);
+  const {data,error}=await sb.rpc('form_results',{p_form:id}).then(x=>x,()=>({error:true}));
+  if(error||!data){$('#fmResBody').innerHTML='<p class="empty">Couldn’t load the results. Try again.</p>';return}
+  const f=data.form, R=data.responses||[], n=R.length;
+  const q=f.questions.map(q=>{const vals=R.map(r=>r.answers[q.id]).filter(v=>v!=null&&v!=='');
+    let body='';
+    if(['choice','multi','yesno'].includes(q.type)){const o=q.type==='yesno'?['Yes','No']:q.options;const c=o.map(x=>[x,vals.filter(v=>Array.isArray(v)?v.includes(x):v===x).length]);
+      body=c.map(([x,k])=>`<div>${esc(x)} · <b>${k}</b></div><div class="bar"><i style="width:${n?Math.round(k/n*100):0}%"></i></div>`).join('')}
+    else if(q.type==='rating'){const avg=vals.length?(vals.reduce((a,b)=>a+ +b,0)/vals.length).toFixed(1):'–';body=`<div><b>${avg}</b> average from ${vals.length} rating${vals.length===1?'':'s'}</div>`+[5,4,3,2,1].map(k=>{const c=vals.filter(v=>+v===k).length;return `<div>${k} · ${c}</div><div class="bar"><i style="width:${vals.length?Math.round(c/vals.length*100):0}%"></i></div>`}).join('')}
+    else body=R.filter(r=>r.answers[q.id]).map(r=>`<p class="note" style="margin:6px 0">“${esc(r.answers[q.id])}”${r.name?` <small class="pe">· ${esc(r.name)}</small>`:''}</p>`).join('')||'<p class="hint">No answers yet.</p>';
+    return `<section class="card"><h3 style="margin-top:0">${esc(q.label)}</h3>${body}</section>`}).join('');
+  const who=f.anonymous?'':`<section class="card"><h3 style="margin-top:0">Who answered</h3>${R.map(r=>`<div>✓ ${esc(r.name)} <small class="pe">· ${esc(when(r.at))}</small></div>`).join('')||'<p class="hint">No one yet.</p>'}
+    <h3>Still waiting on</h3>${(data.waiting||[]).length?(data.waiting||[]).map(x=>`<div>${esc(x)}</div>`).join(''):'<p class="hint">Everyone has answered.</p>'}</section>`;
+  $('#fmResBody').innerHTML=`<h2 style="margin:4px 0">${esc(f.title)}</h2><p class="hint" style="margin-top:0">${esc(KIND[f.kind])} · ${n} answered · ${data.waiting_count} waiting${f.deadline?' · '+esc(fmDue(f)):''}${f.anonymous?' · Anonymous':''}${f.closed?' · Closed':''}</p>
+    ${q}${who}<button type="button" class="ghost" id="fmClose" data-id="${f.id}" data-closed="${f.closed?1:0}" style="width:100%">${f.closed?'Reopen':'Close it now'}</button>`;
+}
+$('#fmResBack').addEventListener('click',()=>{fmShowList();loadForms();window.scrollTo(0,0)});
+$('#fmResBody').addEventListener('click',async e=>{const b=e.target.closest('#fmClose');if(!b)return;b.disabled=true;await sb.rpc('close_form',{p_form:b.dataset.id,p_closed:b.dataset.closed!=='1'}).then(x=>x,()=>0);fmResults(b.dataset.id)});
 // ---------- First-time welcome ----------
 let welI=0, welPages=[];
 const welKey=()=>`ab.welcome.${me.id}`;
@@ -1684,10 +1878,11 @@ function setTab(t){
   tab=t; if(!location.hash||/^#[a-z]+$/.test(location.hash))try{history.replaceState(null,'','#'+t)}catch{}
   $$('.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit';
-  $('#view-news').hidden=t!=='news'; $('#view-home').hidden=t!=='home'; $('#view-tasks').hidden=t!=='tasks'; $('#view-more').hidden=t!=='more'; $('#view-stars').hidden=t!=='stars'; $('#view-schedule').hidden=t!=='schedule'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs';
+  $('#view-news').hidden=t!=='news'; $('#view-home').hidden=t!=='home'; $('#view-tasks').hidden=t!=='tasks'; $('#view-more').hidden=t!=='more'; $('#view-stars').hidden=t!=='stars'; $('#view-schedule').hidden=t!=='schedule'; $('#view-forms').hidden=t!=='forms'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs';
   if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='home'){renderHome();loadTasks()} if(t==='tasks'){renderTasks();loadTasks()} if(t==='more')renderMore(); if(t==='stars'){renderStars();ls.set(starSeenKey(),new Date().toISOString());$('#starCount').hidden=true;loadStars()} syncNav(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!can('workorders.submit')||!$('#woForm').hidden;loadWorkOrders()}
   if(t==='news'){markSeen('news');renderNews();loadNews()}
   if(t==='schedule'){renderSchedule();loadShifts(true)}
+  if(t==='forms'){fmShowList();loadForms()}
   if(t==='tasks'){$('#tkAssignWrap').hidden=!can('tasks.assign');if(can('tasks.assign'))loadAllTasks()}
   if(t==='msgs'){$('#chatLog').dataset.init='';renderMsgs();loadMsgs()}
 }
