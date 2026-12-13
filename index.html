@@ -812,7 +812,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-13.231813';
+const APP_VERSION='2026-12-13.233204';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1112,6 +1112,9 @@ const rpSaveDraft=()=>{if(me&&store&&rp)ls.set(rpKey(),rp)};
 const slugOf=s=>s==='Baton Rouge'?'baton-rouge':'prairieville';
 const pressed=(sel,b)=>$$(sel+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));
 
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rpstore]');if(!b)return;
+  const st=b.dataset.rpstore, sh=b.dataset.rpshift; if(st!==store&&myStores().includes(st))setStore(st);
+  setTimeout(()=>{rpEnsure();if(rp&&rp.shift!==sh&&!rp.summary){rp.shift=sh;rpPaint()}},50)},true);
 function rpEnsure(){
   const ok=!!store&&can('reports.submit')&&myStores().includes(store);
   $('#rpPick').hidden=!can('reports.submit')||!!store;
@@ -1539,10 +1542,11 @@ async function loadTasks(){
   if(!profile||profile.status!=='active')return;
   const seq=++tSeq, d=bizNow().date, jobs=[];
   jobs.push(can('prep.record')&&PREP_STORES.includes(store)?sb.from('prep_entries').select('id,shift').eq('store',store).eq('business_date',d):null);
-  jobs.push(can('reports.submit')&&store?sb.from('shift_reports').select('id,shift').eq('store',store).eq('business_date',d).eq('submitted_by',me.id):null);
+  jobs.push(can('reports.submit')?sb.rpc('report_duty'):null);   // only the scheduled AM/PM manager has the report on their list
   const [a,b]=await Promise.all(jobs.map(j=>j?j.then(r=>r,()=>({error:true})):Promise.resolve(null)));
   if(seq!==tSeq)return;
-  tdata={prep:a&&!a.error?a.data||[]:null,report:b&&!b.error?b.data||[]:null};
+  tdata={prep:a&&!a.error?a.data||[]:null,report:null};
+  if(b&&!b.error){const seen={};tdata.report=[];(b.data||[]).forEach(x=>{const k=x.store+'|'+x.shift;if(seen[k]){seen[k].submitted=seen[k].submitted||x.submitted;if(x.end_at>seen[k].end_at)seen[k].end_at=x.end_at;return}seen[k]={...x};tdata.report.push(seen[k])})}
   await Promise.all([loadMyTasks(seq),loadStoreProgress()]);
   if(seq!==tSeq)return;
   renderTasks(); if(tab==='home')renderHome(); syncNav();
@@ -1553,7 +1557,7 @@ function taskList(){
   (typeof fmMine!=='undefined'?fmMine:[]).filter(fmPending).forEach(f=>out.push({label:`Answer: ${f.title}`,sub:fmDue(f)||'From '+(f.created_name||'management'),tab:'forms'}));
   (typeof tkMine!=='undefined'?tkMine:[]).forEach(t=>out.push({label:t.title,sub:tkSub(t),done:!!t.done_id,tab:'tasks',assigned:true,overdue:t.overdue}));
   if(tdata.prep&&store){const done=tdata.prep.some(x=>x.shift===sh);out.push({label:`Record ${sh} prep`,sub:store,done,tab:'prep'})}
-  if(tdata.report&&store){const done=tdata.report.some(x=>x.shift===sh);out.push({label:`Submit the ${sh} shift report`,sub:'Before you leave',done,tab:'reports'})}
+  (tdata.report||[]).forEach(x=>out.push({label:`Submit the ${x.shift} shift report`,sub:`You’re the ${x.shift} manager at ${x.store} · before ${prettyTime(x.end_at)}`,done:!!x.submitted,tab:'reports',rpStore:x.store,rpShift:x.shift}));
   const ho=(typeof rpOpen!=='undefined'?rpOpen:[]).filter(r=>!store||r.store===store).length;
   if(ho)out.push({label:`Follow up on ${ho} handoff${ho>1?'s':''}`,sub:'From earlier shift reports',tab:'reports'});
   if(can('workorders.manage')){const n=(typeof woRows!=='undefined'?woRows:[]).filter(w=>w.status==='Submitted').length;if(n)out.push({label:`Review ${n} new work order${n>1?'s':''}`,sub:(woRows.some(w=>w.status==='Submitted'&&w.priority==='Urgent')?'Includes urgent':'All your stores'),tab:'workorders'})}
@@ -1570,7 +1574,7 @@ function taskList(){
   if(nw)out.push({label:`Catch up on ${nw} announcement${nw>1?'s':''}`,sub:'',tab:'news'});
   return [...out.filter(x=>!x.done),...out.filter(x=>x.done)];
 }
-const taskRow=x=>`<button type="button" class="task ${x.done?'done':''}" data-go="${x.tab}"><span class="tbox" aria-hidden="true">${x.done?'✓':''}</span><span class="tl"><b>${esc(x.label)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}</span><span class="chev" aria-hidden="true">›</span></button>`;
+const taskRow=x=>`<button type="button" class="task ${x.done?'done':''}" data-go="${x.tab}"${x.rpStore?` data-rpstore="${esc(x.rpStore)}" data-rpshift="${esc(x.rpShift)}"`:''}><span class="tbox" aria-hidden="true">${x.done?'✓':''}</span><span class="tl"><b>${esc(x.label)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}</span><span class="chev" aria-hidden="true">›</span></button>`;
 function renderTasks(){
   const list=taskList(), open=list.filter(x=>!x.done).length;
   $('#taskHead').textContent=open?`${open} thing${open>1?'s':''} to do today`:'You’re all set for today';

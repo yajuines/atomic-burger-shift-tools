@@ -143,3 +143,9 @@ Run `perf.sql` once in the Supabase SQL editor (after `stores.sql`).
   add a note, sign off training, fix a record), Close-out (verify, needs correction, excuse or hand off a day's tasks),
   Flags (reply Fixed / Keep as is), and Stations (Owner and GM edit the station list per store).
 - When awarding a Gold Star, tick **Also share a team shout-out** to post only the name and reason to Home.
+
+## Shift report duty (AM / PM manager)
+Run `rpduty.sql` once (after `homebase.sql` and `reports.sql`). From the Homebase schedule, a Shift Manager or higher at a
+store is that day's AM manager if their shift starts before 2 PM, and the PM manager if it ends at 8 PM or later.
+Only they get "Submit the AM/PM shift report" on their to-do list, and one phone reminder 30 minutes before their shift
+ends if that report isn't in yet. Anyone with shift report access can still submit one.
