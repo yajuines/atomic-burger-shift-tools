@@ -1,6 +1,6 @@
 // Atomic Burger Team: sends phone notifications.
 // Paste this whole file into a Supabase Edge Function named "notify",
-// with "Verify JWT" turned OFF (the database proves itself with its own secret).
+// The "Verify JWT" setting can stay on: the database calls it with the project key plus its own secret.
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import * as webpush from "jsr:@negrel/webpush@0.5.0";
 

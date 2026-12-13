@@ -496,9 +496,12 @@ async function vapidKey(){
   const {data,error}=await sb.rpc('vapid_public_key');
   if(error)throw error;
   if(data)return data;
-  const r=await sb.functions.invoke('notify',{body:{action:'init'}});
-  if(r.error||!r.data?.publicKey)throw r.error||new Error('the notification sender isn’t set up yet');
-  return r.data.publicKey;
+  const r=await sb.rpc('request_push_setup'); if(r.error)throw r.error;
+  for(let n=0;n<12;n++){
+    await new Promise(ok=>setTimeout(ok,1000));
+    const {data:k}=await sb.rpc('vapid_public_key'); if(k)return k;
+  }
+  throw new Error('the notify function in Supabase didn\u2019t answer');
 }
 // on | off | blocked | ios-install | unsupported
 async function pushState(){

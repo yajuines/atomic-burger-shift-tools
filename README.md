@@ -57,6 +57,6 @@ Staff get a notification for news at their store, messages, write-ups to review 
 
 Setup (once):
 1. Run `notify.sql` in the Supabase SQL Editor.
-2. In Supabase, open Edge Functions and create a function named `notify`. Paste in `supabase/functions/notify/index.ts`, turn **Verify JWT** off, and deploy.
+2. In Supabase, open Edge Functions and create a function named `notify`. Paste in `supabase/functions/notify/index.ts` and deploy. (The "Verify JWT" setting can stay as it is.)
 
 Each person then taps **Turn on notifications** in the app. On iPhone (iOS 16.4 or later), they first add the site to the Home Screen from Safari's Share menu and turn notifications on from the home-screen app.

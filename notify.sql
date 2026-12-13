@@ -108,12 +108,32 @@ begin
   perform net.http_post(
     url := 'https://vadwezqdvynnulfiwwti.supabase.co/functions/v1/notify',
     body := jsonb_build_object('recipients', to_jsonb(who), 'title', p_title, 'body', p_body, 'url', p_url, 'tag', p_tag),
-    headers := jsonb_build_object('Content-Type', 'application/json', 'x-notify-secret', secret)
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-notify-secret', secret,
+                                   'apikey', 'sb_publishable_z8s_k41PJ0qITMbO7u1WdQ_-oh69TkP')
   );
 exception when others then
   raise warning 'notification not sent: %', sqlerrm;
 end $$;
 revoke execute on function public.push_send(uuid[],text,text,text,text) from public, anon, authenticated;
+
+-- First time anyone turns notifications on: ask the sender to make its keys.
+-- (Called from the database so the site never talks to the sender directly.)
+create or replace function public.request_push_setup()
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null or not exists (select 1 from public.profiles where id = auth.uid() and status = 'active') then
+    raise exception 'not allowed';
+  end if;
+  if exists (select 1 from public.push_config where key = 'vapid_public') then return; end if;
+  perform net.http_post(
+    url := 'https://vadwezqdvynnulfiwwti.supabase.co/functions/v1/notify',
+    body := jsonb_build_object('action', 'init'),
+    headers := jsonb_build_object('Content-Type', 'application/json',
+                                  'apikey', 'sb_publishable_z8s_k41PJ0qITMbO7u1WdQ_-oh69TkP')
+  );
+end $$;
+revoke execute on function public.request_push_setup() from public, anon;
+grant execute on function public.request_push_setup() to authenticated;
 
 -- News
 create or replace function public.notify_announcement()
