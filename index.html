@@ -126,6 +126,36 @@ details.perms{margin-top:12px}details.perms summary{min-height:44px;display:flex
 .bnav button[aria-current=page] svg{stroke-width:2.3}
 .bnav .dot{position:absolute;top:6px;left:calc(50% + 6px);width:11px;height:11px;border-radius:50%;background:var(--brand-r);border:2px solid var(--bg)}
 main.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+/* ---------- Laptop layout: sidebar instead of the bottom bar ---------- */
+#side{display:none}
+@media (min-width:1000px){
+  body:has(#bnav:not([hidden])) #side{display:flex}
+  body:has(#bnav:not([hidden])) .bnav{display:none}
+  body:has(#bnav:not([hidden])) #moreBack{display:none}
+  #side{position:fixed;left:0;top:0;bottom:0;width:256px;z-index:60;flex-direction:column;gap:2px;padding:18px 12px 18px;background:var(--card);border-right:1px solid var(--line);overflow-y:auto}
+  #side .sbr{display:flex;align-items:center;gap:10px;padding:4px 8px 16px;font-weight:800;font-size:18px}
+  #side .sbr img{width:40px;height:40px}
+  #side .sgrp{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:14px 10px 4px}
+  #side button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;border:0;border-radius:10px;background:none;color:var(--ink);font-weight:600;font-size:15px;padding:0 10px;text-align:start;position:relative}
+  #side button svg{width:22px;height:22px;flex:none}
+  #side button:hover{background:light-dark(#efe8e4,#2a2523)}
+  #side button[aria-current=page]{background:light-dark(#f1e9e6,#2b2220);color:var(--brand-r)}
+  #side .sbadge{margin-left:auto;background:var(--brand-r);color:#fff;border-radius:999px;font-size:12px;font-weight:800;padding:0 7px;min-width:20px;text-align:center}
+  #side .sdot{margin-left:auto;width:10px;height:10px;border-radius:50%;background:var(--brand-r)}
+  #side .sfoot{margin-top:auto;padding-top:12px}
+  body:has(#bnav:not([hidden])) header .wrap,body:has(#bnav:not([hidden])) main.wrap,body:has(#bnav:not([hidden])) footer#foot{max-width:1040px;margin-left:max(288px,calc(256px + (100vw - 256px - 1040px)/2));margin-right:auto;padding-left:24px;padding-right:24px}
+  body:has(#bnav:not([hidden])) main.wrap{padding-bottom:40px}
+  body:has(#bnav:not([hidden])) footer#foot{padding-bottom:24px}
+  body:has(#bnav:not([hidden])) .stores{max-width:640px}
+  #view-home:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px;align-items:start}
+  #view-home>.hello,#view-home>#phoneCard{grid-column:1/-1}
+  #view-home>.homeshift,#view-home>.homestar{grid-column:1/-1;margin-bottom:14px}
+  .tkcard .tkact .primary{max-width:320px}
+  .primary{max-width:520px}
+  #moreList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+  .updbar{left:auto;right:24px;bottom:24px;width:360px}
+}
+
 #moreBack{margin:6px 0 0}
 .hello{padding:18px 2px 10px}
 .hello h2{font-size:34px;color:var(--brand-r)}
@@ -697,6 +727,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
   <footer id="foot" hidden><p style="margin:0 0 6px"><button type="button" class="link" id="pushToggle" hidden>Turn on notifications</button></p>Only approved Atomic Burger staff can see entries, photos, announcements and messages.</footer>
 </main>
 <nav class="bnav" id="bnav" hidden aria-label="Main"></nav>
+<nav id="side" aria-label="Menu"></nav>
 <span id="fmCount" hidden></span>
 <div class="wel" id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="welT">
   <div class="welcard"><div id="welBody"></div><div class="weldots" id="welDots" aria-hidden="true"></div>
@@ -715,7 +746,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-13.202935';
+const APP_VERSION='2026-12-13.204248';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1381,6 +1412,21 @@ $('#bnav').innerHTML=[['home','Home'],['news','News'],['msgs','Messages'],['task
   .map(([k,l])=>`<button type="button" data-nav="${k}">${svg(k)}<span>${l}</span><i class="dot" hidden></i></button>`).join('');
 $('#bnav').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b){setTab(b.dataset.nav);window.scrollTo(0,0)}});
 $('#backMore').addEventListener('click',()=>{setTab('more');window.scrollTo(0,0)});
+function renderSide(){
+  const el=$('#side'); if(!el||!profile)return;
+  const mainL=[['home','Home'],['news','News'],['msgs','Messages'],['tasks','Tasks']].filter(([k])=>tabOK(k));
+  const dotOn={news:shown('#newsCount'),msgs:shown('#msgCount'),tasks:taskList().some(x=>!x.done&&x.urgent!==false)};
+  const btn=(k,l,extra='')=>`<button type="button" data-side="${k}"${tab===k?' aria-current="page"':''}>${svg(k)}<span>${esc(l)}</span>${extra}</button>`;
+  const more=MORE_ITEMS.filter(([k])=>tabOK(k)).map(([k,l])=>{const bd=MORE_BADGE[k]&&shown(MORE_BADGE[k])?$(MORE_BADGE[k]).textContent:'';return btn(k,l,bd?`<span class="sbadge">${esc(bd)}</span>`:'')});
+  el.innerHTML=`<div class="sbr"><img src="logo.png" alt="">Atomic Burger Team</div>`+mainL.map(([k,l])=>btn(k,l,dotOn[k]?'<i class="sdot" aria-label="new"></i>':'')).join('')
+    +`<div class="sgrp">More</div>`+more.join('')
+    +`<div class="sfoot"><button type="button" data-sact="more">${svg('more')}<span>Settings &amp; profile</span></button><button type="button" data-sact="out">${svg('out')}<span>Sign out</span></button></div>`;
+}
+$('#side').addEventListener('click',e=>{
+  const b=e.target.closest('[data-side]'); if(b){setTab(b.dataset.side);window.scrollTo(0,0);return}
+  const a=e.target.closest('[data-sact]'); if(!a)return;
+  if(a.dataset.sact==='more'){setTab('more');window.scrollTo(0,0)} if(a.dataset.sact==='out')$('#signOut').click();
+});
 const tabOK=t=>ALWAYS_TABS.includes(t)||!!$(`.tabs [data-tab="${t}"]`)&&!$(`.tabs [data-tab="${t}"]`).hidden;
 const shown=sel=>{const e=$(sel);return !!e&&!e.hidden&&!!e.textContent.trim()};
 
@@ -1396,6 +1442,7 @@ function syncNav(){
   dot('tasks',taskList().some(x=>!x.done&&x.urgent!==false));
   dot('more',Object.values(MORE_BADGE).some(shown));
   $('#moreBack').hidden=MAIN_TABS.includes(tab)||tab==='more';
+  renderSide();
 }
 let tdata={prep:null,report:null}, tSeq=0;
 async function loadTasks(){
