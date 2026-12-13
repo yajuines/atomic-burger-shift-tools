@@ -211,3 +211,27 @@ create policy "view task photos" on storage.objects for select to authenticated
                and public.task_for_user(t, auth.uid()))));
 
 grant all on public.task_defs, public.task_done to service_role;
+
+-- Store progress: how many tasks are done today and this week (Monday to Sunday) at a store.
+-- Counts only, no names, so everyone at the store can see how the team is doing.
+create or replace function public.store_task_progress(p_store text)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare d date := public.store_today(); wk date; r jsonb;
+begin
+  if auth.uid() is null or not exists (select 1 from public.profiles where id = auth.uid() and status = 'active')
+     or not public.can_store(p_store) then raise exception 'not allowed'; end if;
+  wk := d - ((extract(isodow from d)::int) - 1);
+  with days as (select generate_series(wk, wk + 6, interval '1 day')::date as day),
+  due as (
+    select t.id, x.day, exists (select 1 from public.task_done k where k.task_id = t.id and k.business_date = x.day) as done
+    from public.task_defs t join days x on public.task_on(t, x.day)
+    where t.active and t.store = p_store)
+  select jsonb_build_object(
+    'week_start', wk, 'today', d,
+    'today_total', count(*) filter (where day = d), 'today_done', count(*) filter (where day = d and done),
+    'week_total', count(*), 'week_done', count(*) filter (where done))
+  into r from due;
+  return r;
+end $$;
+revoke execute on function public.store_task_progress(text) from public, anon;
+grant execute on function public.store_task_progress(text) to authenticated;

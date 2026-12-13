@@ -176,6 +176,8 @@ footer#foot{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .fmopts input{width:22px;height:22px}.fmopts label:has(input:checked){border-color:var(--brand-r);background:light-dark(#fbefec,#2b1a16)}
 .fmrate{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.fmrate button{min-height:52px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-weight:800;font-size:18px}
 .fmrate button[aria-pressed=true]{background:var(--brand-r);border-color:var(--brand-r);color:#fff}
+.prog{display:grid;gap:4px;margin:0 0 10px}.prog .pl{display:flex;justify-content:space-between;font-weight:700}.prog .pl small{font-weight:600;color:var(--mute)}
+.prog .bar{height:14px;border-radius:7px;margin:0}.prog .bar i{background:linear-gradient(90deg,var(--brand-r),#e0662f)}.prog.full .bar i{background:var(--ok)}
 .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--brand-r)}
 .qb{border:1.5px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px}.qb .row2{align-items:end}
 .homestar{display:block;width:100%;text-align:start;border:0;border-radius:14px;padding:14px 16px;margin:0 0 14px;background:linear-gradient(135deg,var(--brand-y),#ffe27a);color:#1a1817;font-weight:600}
@@ -298,6 +300,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
       </section>
       <button type="button" class="homeshift" id="homeShift" data-go="schedule" hidden></button>
       <button type="button" class="homestar" id="homeStar" data-go="stars" hidden></button>
+      <section class="card" id="spHome" hidden><h3 class="sech" style="margin-top:0" id="spHomeHead">Store progress</h3><div id="spHomeBody"></div></section>
       <section class="card">
         <h3 class="sech" id="homeTaskHead" style="margin-top:0">Today</h3>
         <div id="homeTasks"></div>
@@ -309,6 +312,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
     </div>
     <div id="view-tasks" hidden>
       <h2 class="sech" id="taskHead">Today</h2>
+      <section class="card" id="spWrap" hidden><h3 class="sech" style="margin-top:0" id="spHead">Store progress</h3><div id="spBody"></div></section>
       <div id="tkMineWrap" hidden><h3 class="sech" style="margin-top:4px">Assigned to you</h3><div id="tkMine"></div></div>
       <div id="tkAutoWrap"><h3 class="sech" id="tkAutoHead" style="margin-top:4px" hidden>Also on your list</h3>
       <p class="hint" id="tkAutoHint">Updated as things get done. Tap one to go there.</p>
@@ -784,7 +788,7 @@ $('#npGo').addEventListener('click',async()=>{
   try{const {error}=await sb.auth.updateUser({password:pw});if(error)throw error;recovering=false;banner($('#globalMsg'),'Password saved.','good');route()}
   catch(err){banner(B,friendly(err),'bad')} finally{$('#npGo').disabled=false}
 });
-$('#signOut').addEventListener('click',async()=>{stopComms();await dropPush();['#wofStore','#rpfStore','#sfStore','#sfEmp'].forEach(x=>$(x).innerHTML='');$$('.tabs .badge').forEach(b=>{b.hidden=true;b.textContent=''});stars=[];starTargets=[];star=null;shiftsMine=[];shiftsStore=[];shStatus=null;tkMine=[];tkAll=[];tkPeople=[];tkState={};fmMine=[];fmSent=[];fmOpen=null;['#fmSent','#fmTodo','#fmDone','#fmResBody','#fmQs','#tkAll','#tkMine','#shDays','#shMine','#mcLog','#mcList'].forEach(x=>{const e=$(x);if(e)e.innerHTML=''});$('#fmBuild').hidden=true;$('#fmNew').hidden=false;$('#fmOk').hidden=true;$('#tkfStore').innerHTML='';$('#tkStore').innerHTML='';$('#tkfDate').value='';$('#tkForm').hidden=true;$('#tkNew').hidden=false;$('#tkOk').hidden=true;$('#shStore').innerHTML='';$('#homeShift').hidden=true;$('#welcome').hidden=true;$('#phoneEdit').hidden=true;$('#phoneCard').hidden=true;$('#sfMonth').value='';$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='home';route()});
+$('#signOut').addEventListener('click',async()=>{stopComms();await dropPush();['#wofStore','#rpfStore','#sfStore','#sfEmp'].forEach(x=>$(x).innerHTML='');$$('.tabs .badge').forEach(b=>{b.hidden=true;b.textContent=''});stars=[];starTargets=[];star=null;shiftsMine=[];shiftsStore=[];shStatus=null;tkMine=[];tkAll=[];tkPeople=[];tkState={};spData=null;$('#spWrap').hidden=true;$('#spHome').hidden=true;fmMine=[];fmSent=[];fmOpen=null;['#fmSent','#fmTodo','#fmDone','#fmResBody','#fmQs','#tkAll','#tkMine','#shDays','#shMine','#mcLog','#mcList'].forEach(x=>{const e=$(x);if(e)e.innerHTML=''});$('#fmBuild').hidden=true;$('#fmNew').hidden=false;$('#fmOk').hidden=true;$('#tkfStore').innerHTML='';$('#tkStore').innerHTML='';$('#tkfDate').value='';$('#tkForm').hidden=true;$('#tkNew').hidden=false;$('#tkOk').hidden=true;$('#shStore').innerHTML='';$('#homeShift').hidden=true;$('#welcome').hidden=true;$('#phoneEdit').hidden=true;$('#phoneCard').hidden=true;$('#sfMonth').value='';$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='home';route()});
 $('#checkAgain').addEventListener('click',()=>route(true));
 
 sb.auth.onAuthStateChange((ev,session)=>{
@@ -1345,7 +1349,7 @@ async function loadTasks(){
   const [a,b]=await Promise.all(jobs.map(j=>j?j.then(r=>r,()=>({error:true})):Promise.resolve(null)));
   if(seq!==tSeq)return;
   tdata={prep:a&&!a.error?a.data||[]:null,report:b&&!b.error?b.data||[]:null};
-  await loadMyTasks(seq);
+  await Promise.all([loadMyTasks(seq),loadStoreProgress()]);
   if(seq!==tSeq)return;
   renderTasks(); if(tab==='home')renderHome(); syncNav();
 }
@@ -1484,6 +1488,21 @@ const tkWho=t=>t.assign_type==='person'?(t.assignee_name||'Someone'):t.assign_ty
 const tkWhen=t=>t.repeat==='once'?`Due ${prettyDate(t.start_date)}`:t.repeat==='daily'?'Every day':t.repeat==='weekly'?`Every ${DAYL[new Date(t.start_date+'T12:00').getDay()]}`:(t.weekdays||[]).map(d=>DAYN[d]).join(', ');
 const tkTime=t=>t.due_time?'by '+new Date('2000-01-01T'+t.due_time).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';
 function tkSub(t){return [t.overdue?'Overdue':t.repeat==='once'?'Due '+(t.start_date===bizNow().date?'today':prettyDate(t.start_date)):'Today',tkTime(t),t.store,t.assign_type!=='person'?tkWho(t).split(' · ')[0]:''].filter(Boolean).join(' · ')}
+let spData=null, spSeq=0;
+async function loadStoreProgress(){
+  if(!profile||profile.status!=='active'||!store||!myStores().includes(store)){spData=null;renderStoreProgress();return}
+  const seq=++spSeq, r=await sb.rpc('store_task_progress',{p_store:store}).then(x=>x,()=>({error:true}));
+  if(seq!==spSeq)return; spData=r.error?null:{...r.data,store}; renderStoreProgress();
+}
+function renderStoreProgress(){
+  const d=spData, show=!!d&&d.week_total>0;
+  $('#spWrap').hidden=!show; $('#spHome').hidden=!show; if(!show)return;
+  const row=(label,done,total)=>{const left=total-done,pct=total?Math.round(done/total*100):0;
+    return `<div class="prog${total&&left===0?' full':''}"><div class="pl"><span>${label}</span><small>${total?(left?`${done} of ${total} done · ${left} left`:`All ${total} done ✓`):'Nothing due'}</small></div><div class="bar" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><i style="width:${pct}%"></i></div></div>`};
+  const html=row('Today',d.today_done,d.today_total)+row('This week',d.week_done,d.week_total);
+  $('#spHead').textContent=$('#spHomeHead').textContent=`Store progress · ${d.store}`;
+  $('#spBody').innerHTML=html+'<p class="hint" style="margin:0">Every task at the store, done by anyone. The week runs Monday to Sunday.</p>'; $('#spHomeBody').innerHTML=html;
+}
 async function loadMyTasks(seq){
   if(!profile||profile.status!=='active')return;
   const r=await sb.rpc('tasks_for',{p_date:bizNow().date,p_all:false}).then(x=>x,()=>({error:true}));
@@ -1504,7 +1523,7 @@ function renderMyTasks(){
 $('#tkMine').addEventListener('change',e=>{const i=e.target.closest('[data-tkfile]');if(!i||!i.files[0])return;const id=i.dataset.tkfile;tkState[id]={...(tkState[id]||{}),file:i.files[0],err:''};renderMyTasks()});
 $('#tkMine').addEventListener('click',async e=>{
   const u=e.target.closest('[data-tkundo]');
-  if(u){u.disabled=true;const r=await sb.rpc('undo_task',{p_done:u.dataset.tkundo}).then(x=>x,()=>({error:{}}));if(!r.error){await loadMyTasks();renderTasks();syncNav()}else u.disabled=false;return}
+  if(u){u.disabled=true;const r=await sb.rpc('undo_task',{p_done:u.dataset.tkundo}).then(x=>x,()=>({error:{}}));if(!r.error){await loadMyTasks();loadStoreProgress();renderTasks();syncNav()}else u.disabled=false;return}
   const b=e.target.closest('[data-tkgo]'); if(!b)return;
   const t=tkMine.find(x=>x.id===b.dataset.tkgo); if(!t)return;
   const st=tkState[t.id]=tkState[t.id]||{}; if(st.busy)return;
@@ -1520,7 +1539,7 @@ $('#tkMine').addEventListener('click',async e=>{
     }
     const {error}=await withTimeout(sb.rpc('complete_task',{p_id:st.doneId,p_task:t.id,p_date:t.for_date,p_photo:path,p_note:''}),20000);
     if(error)throw error;
-    delete tkState[t.id]; await loadMyTasks(); renderTasks(); syncNav(); if(can('tasks.assign'))loadAllTasks();
+    delete tkState[t.id]; await loadMyTasks(); loadStoreProgress(); renderTasks(); syncNav(); if(can('tasks.assign'))loadAllTasks();
   }catch(err){st.busy=false;st.err='Not saved. '+(err&&err.message&&!/fetch|network|timed out/i.test(err.message)?err.message:'Check your connection and try again.');renderMyTasks()}
 });
 // assigning
@@ -1858,7 +1877,7 @@ document.addEventListener('click',e=>{
   starOpen({employee:b.dataset.star,store:b.dataset.sstore||'',report:b.dataset.sreport||null,wo:b.dataset.swo||null,label:b.dataset.slabel||''});
 },true);
 // ---------- store + tabs ----------
-function setStore(s){
+function setStore(s){setTimeout(()=>{if(typeof loadStoreProgress==='function'&&profile)loadStoreProgress()},0);
   if(profile&&!myStores().includes(s))s=myStores()[0]||null;
   store=STORES.includes(s)?s:null; ls.set('ab.store',store);
   document.documentElement.style.setProperty('--store',COLORS[store]||'#1a1817'); document.documentElement.style.setProperty('--store-ink',INKS[store]||'#fff');
