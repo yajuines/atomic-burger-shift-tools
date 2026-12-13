@@ -47,6 +47,19 @@ label.f{display:block;font-weight:600;margin:12px 0 6px}
 input[type=text],input[type=email],input[type=password],input[type=date],input[type=number],textarea,select{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
 textarea{min-height:90px;resize:vertical}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pst{display:inline-block;font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.pst.gs{background:#ece9e4;color:#4a4540}.pst.na{background:#fde2dc;color:#9b2a12}.pst.ot{background:#dcefe2;color:#1d6b3a}.pst.sg{background:#fff1c2;color:#7a5a00}
+.pfnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 14px}.pfnav b{font-size:15px;text-align:center}.pfnav .ghost{min-height:44px;padding:0 12px}
+.pfcat h2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;font-size:18px}
+.pfline{margin:0 0 6px;font-size:15.5px}.pfnext{background:#fff7e0;border-left:4px solid #e9b200;border-radius:8px;padding:8px 10px;margin:8px 0 4px;font-size:15px}
+.pfcat details{margin-top:8px}.pfcat summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
+.pfrow{border-top:1px solid var(--line);padding:9px 0;font-size:14.5px}.pfrow .pfmeta{color:var(--muted,#6b645d);font-size:13px;margin-top:2px}
+.pfrow .pfacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pfrow .pfacts button,.pfrow .pfacts select{min-height:40px;font-size:14px}
+.pfrow .pfacts .ghost{padding:0 12px}.ob{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:4px}
+.ob.ok{background:#dcefe2;color:#1d6b3a}.ob.bad{background:#fde2dc;color:#9b2a12}.ob.mid{background:#fff1c2;color:#7a5a00}.ob.na{background:#ece9e4;color:#4a4540}
+.pfin{margin-top:8px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}.pfin textarea{min-height:60px}
+.pfsum{font-size:16px;line-height:1.45}.tmperson{width:100%;display:flex;align-items:center;gap:10px;text-align:left;min-height:56px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;margin-bottom:8px}
+.tmperson b{flex:1}.shout{border-top:1px solid var(--line);padding:8px 0;font-size:15px}.shout:first-of-type{border-top:0}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
 .seg button{min-height:48px;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;font-weight:700;padding:0 4px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -338,6 +351,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
         <button type="button" class="primary" id="phHomeSave" style="margin-top:10px">Save number</button>
       </section>
       <button type="button" class="homeshift" id="homeShift" data-go="schedule" hidden></button>
+      <section class="card" id="homeShout" hidden><h3 class="sech" style="margin:0 0 4px">🎉 Shout-outs</h3><div id="homeShoutList"></div></section>
       <section class="card" id="homeCrew" hidden>
         <div class="hrow"><h3 class="sech" style="margin:0">Working today</h3><button type="button" class="link" data-go="schedule">Schedule</button></div>
         <div id="homeCrewBody"></div>
@@ -413,6 +427,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
     </div>
     <nav class="tabs" aria-label="Sections">
       <button type="button" data-tab="prep" aria-current="page" hidden>Prep tracker</button>
+      <button type="button" data-tab="team" hidden>Team performance<span class="badge" id="tmFlagCount" hidden></span></button>
       <button type="button" data-tab="saved" hidden>Saved entries</button>
       <button type="button" data-tab="news" hidden>News<span class="badge" id="newsCount" hidden></span></button>
       <button type="button" data-tab="msgs" hidden>Messages<span class="badge" id="msgCount" hidden></span></button>
@@ -696,6 +711,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
         <label class="f" for="starReason">Why</label>
         <textarea id="starReason" maxlength="300" placeholder="What did they do?" style="min-height:70px"></textarea>
         <div class="err" id="starReasonErr" hidden>Add a short reason.</div>
+        <label class="check" style="margin-top:10px"><input type="checkbox" id="starShout"> Also share a team shout-out (only their name and this reason)</label>
         <div class="ideas" id="starIdeas"></div>
         <div id="starFail" class="banner" hidden role="status" style="margin-top:12px"></div>
         <div style="margin-top:12px"><button type="button" class="primary" id="starSave">Award ⭐ Gold Star</button></div>
@@ -710,6 +726,27 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
         <div id="starTally"></div>
         <div id="starList"></div>
       </div>
+    </div>
+
+    <div id="view-perf" hidden>
+      <h2 class="sech" style="margin-top:4px">My performance</h2>
+      <p class="hint">Only you and your managers can see this.</p>
+      <div class="seg" id="pfPeriod" role="group" aria-label="Period"><button type="button" data-v="week" aria-pressed="true">Week</button><button type="button" data-v="month" aria-pressed="false">Month</button></div>
+      <div class="pfnav"><button type="button" class="ghost" id="pfPrev">‹ Earlier</button><b id="pfRange"></b><button type="button" class="ghost" id="pfNext">Later ›</button></div>
+      <div id="pfBody"><p class="empty">Loading…</p></div>
+    </div>
+
+    <div id="view-team" hidden>
+      <h2 class="sech" style="margin-top:4px">Team performance <span class="storetag" data-storename></span></h2>
+      <div class="seg" id="tmSeg" role="group" aria-label="Section"></div>
+      <div id="tmPeople" style="margin-top:14px"></div>
+      <div id="tmClose" hidden style="margin-top:14px">
+        <p class="hint">Tasks for this store on one business date. Verify finished work, mark what needs correcting, and excuse or hand off anything left undone. This is separate from clocking out.</p>
+        <label class="f" for="tmDate">Business date</label><input type="date" id="tmDate">
+        <div id="tmCloseList" style="margin-top:12px"></div>
+      </div>
+      <div id="tmFlags" hidden style="margin-top:14px"></div>
+      <div id="tmStations" hidden style="margin-top:14px"></div>
     </div>
 
     <div id="view-people" hidden>
@@ -768,7 +805,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-13.210435';
+const APP_VERSION='2026-12-13.211257';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -937,7 +974,7 @@ async function route(force){
   $('#globalMsg').hidden=$('#globalMsg').classList.contains('bad')?true:$('#globalMsg').hidden;
   show('app');
   $('#subName').textContent=profile.full_name||me.email;
-  const TAB_PERM={writeups:['announcements.read','writeups.document','writeups.recommend','writeups.issue'],prep:['prep.record'],saved:['prep.view'],news:['announcements.read'],msgs:['messages.send','messages.read_all'],people:['people.view','people.manage'],audit:['audit.view'],reports:['reports.submit','reports.review'],workorders:['workorders.submit','workorders.manage']};
+  const TAB_PERM={writeups:['announcements.read','writeups.document','writeups.recommend','writeups.issue'],prep:['prep.record'],saved:['prep.view'],news:['announcements.read'],msgs:['messages.send','messages.read_all'],people:['people.view','people.manage'],audit:['audit.view'],team:['perf.manage'],reports:['reports.submit','reports.review'],workorders:['workorders.submit','workorders.manage']};
   $$('.tabs [data-tab]').forEach(b=>b.hidden=!(TAB_PERM[b.dataset.tab]||[]).some(can));
   if(can('people.manage'))loadPeople();
   loadWriteups(); $('#wuDate').value=$('#wuDate').value||bizNow().date; $('#wuDate').max=local().date;
@@ -1404,7 +1441,7 @@ $('#rpWoBtn').addEventListener('click',()=>woOpen());
 $('#rpDoneWo').addEventListener('click',()=>{if(rpLast)woOpen(rpLast.id,rpLast.label)});
 // ---------- app layout: bottom bar, Home, Tasks, More ----------
 const MAIN_TABS=['home','news','msgs','tasks'];
-const ALWAYS_TABS=['home','tasks','more','stars','schedule','forms'];
+const ALWAYS_TABS=['home','tasks','more','stars','schedule','forms','perf'];
 const ICON={
   home:'<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>',
   news:'<path d="M4 7.5h3.5L15 4v16l-7.5-3.5H4z"/><path d="M18 9.5a3.5 3.5 0 0 1 0 5"/>',
@@ -1418,6 +1455,8 @@ const ICON={
   writeups:'<path d="M5 19.5h4l10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M13.5 8.5l3 3"/>',
   people:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M15.5 14.6c2.6-.3 4.5 1.4 5 4.4"/>',
   audit:'<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20M11 8v3l2 1.5"/>',
+  perf:'<path d="M4.5 19.5h15"/><path d="M7 16v-4M12 16V8M17 16v-6.5"/>',
+  team:'<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.7 5.5-4.7s4.9 1.7 5.5 4.7"/><path d="M15 13.5l2 2 3.5-4"/>',
   stars:'<path d="M12 3.8l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5 2.7.9-5.6-4-3.9 5.6-.8z"/>',
   schedule:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 13.5h3M8 16.5h6"/>',
   phone:'<path d="M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 6a2 2 0 0 1 2-2z"/>',
@@ -1430,11 +1469,13 @@ const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="cu
 const MORE_ITEMS=[
   ['schedule','My schedule','Upcoming shifts from Homebase'],
   ['forms','Forms & polls','Answer forms, surveys and polls'],
+  ['perf','My performance','How you’re doing, and what to work on'],
+  ['team','Team performance','Quality checks, training, close-out and flags'],
   ['stars','Gold Stars','Your stars and recognition'],
   ['prep','Prep tracker','Record prep for this shift'],['saved','Saved prep entries',''],
   ['reports','Shift reports','Submit and review end-of-shift reports'],['workorders','Work orders','Maintenance, supplies and tech requests'],
   ['writeups','Write-ups',''],['people','People','Approve staff, roles and stores'],['audit','Audit log','Every access change, with who and when']];
-const MORE_BADGE={forms:'#fmCount',stars:'#starCount',reports:'#rpCount',workorders:'#woCount',writeups:'#wuCount',people:'#pendingCount'};
+const MORE_BADGE={team:'#tmFlagCount',forms:'#fmCount',stars:'#starCount',reports:'#rpCount',workorders:'#woCount',writeups:'#wuCount',people:'#pendingCount'};
 const LINES=['Every great shift starts with a great attitude.','Small things done right make a big difference.','Teamwork makes the burgers taste better.',
   'Clean station, clear mind.','Be the reason a guest smiles today.','Hustle, heart, and hot fries.','Do it right the first time.',
   'Help someone on the line today.','Speed matters. Quality matters more.','Leave the store better than you found it.',
@@ -2061,6 +2102,7 @@ $('#starSave').addEventListener('click',async()=>{
     const {error}=await withTimeout(sb.rpc('award_star',{p_id:star.id,p_employee:star.employee,p_store:star.store,p_reason:star.reason.trim(),p_report:star.report,p_work_order:star.wo}),20000);
     if(error)throw error;
     const who=starTargets.find(x=>x.id===star.employee)?.full_name||'them';
+    if($('#starShout').checked){const {error:e2}=await sb.rpc('share_shoutout',{p_star:star.id});$('#starShout').checked=false;if(e2)banner($('#starFail'),`⭐ Gold Star awarded to ${who}, but the shout-out didn’t go out (${friendly(e2)}).`,'bad')}
     banner($('#starFail'),`⭐ Gold Star awarded to ${who}. They’ll see who it’s from and why.`,'good');
     star=null; starPaintForm(); loadStars();
   }catch(err){
@@ -2074,7 +2116,7 @@ document.addEventListener('click',e=>{
   starOpen({employee:b.dataset.star,store:b.dataset.sstore||'',report:b.dataset.sreport||null,wo:b.dataset.swo||null,label:b.dataset.slabel||''});
 },true);
 // ---------- store + tabs ----------
-function setStore(s){setTimeout(()=>{if(typeof loadStoreProgress==='function'&&profile)loadStoreProgress()},0);
+function setStore(s){setTimeout(()=>{if(typeof loadStoreProgress==='function'&&profile)loadStoreProgress();if(profile&&tab==='team'&&typeof tmLoad==='function')tmLoad()},0);
   if(profile&&!myStores().includes(s))s=myStores()[0]||null;
   store=STORES.includes(s)?s:null; ls.set('ab.store',store);
   document.documentElement.style.setProperty('--store',COLORS[store]||'#1a1817'); document.documentElement.style.setProperty('--store-ink',INKS[store]||'#fff');
@@ -2094,11 +2136,12 @@ function setTab(t){
   tab=t; if(!location.hash||/^#[a-z]+$/.test(location.hash))try{history.replaceState(null,'','#'+t)}catch{}
   $$('.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit';
-  $('#view-news').hidden=t!=='news'; $('#view-home').hidden=t!=='home'; $('#view-tasks').hidden=t!=='tasks'; $('#view-more').hidden=t!=='more'; $('#view-stars').hidden=t!=='stars'; $('#view-schedule').hidden=t!=='schedule'; $('#view-forms').hidden=t!=='forms'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs';
+  $('#view-news').hidden=t!=='news'; $('#view-home').hidden=t!=='home'; $('#view-tasks').hidden=t!=='tasks'; $('#view-more').hidden=t!=='more'; $('#view-stars').hidden=t!=='stars'; $('#view-schedule').hidden=t!=='schedule'; $('#view-forms').hidden=t!=='forms'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs'; $('#view-perf').hidden=t!=='perf'; $('#view-team').hidden=t!=='team';
   if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='home'){renderHome();loadTasks()} if(t==='tasks'){renderTasks();loadTasks()} if(t==='more')renderMore(); if(t==='stars'){renderStars();ls.set(starSeenKey(),new Date().toISOString());$('#starCount').hidden=true;loadStars()} syncNav(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!can('workorders.submit')||!$('#woForm').hidden;loadWorkOrders()}
   if(t==='news'){markSeen('news');renderNews();loadNews()}
   if(t==='schedule'){renderSchedule();loadShifts(true)}
   if(t==='forms'){fmShowList();loadForms()}
+  if(t==='perf')pfLoadMine(); if(t==='team')tmLoad(); if(t==='home'){loadShouts();tmFlagCount()}
   if(t==='tasks'){$('#tkAssignWrap').hidden=!can('tasks.assign');if(can('tasks.assign'))loadAllTasks()}
   if(t==='msgs'){$('#chatLog').dataset.init='';renderMsgs();loadMsgs()}
 }
@@ -2553,6 +2596,263 @@ $('#invList').addEventListener('click',async e=>{
   if(error){b.disabled=false;b.textContent='Cancel';b.dataset.sure='';return}
   loadInvites();
 });
+
+// ---------- My performance / Team performance ----------
+const PF_ST={getting_started:['Getting Started','gs'],needs_attention:['Needs Attention','na'],on_track:['On Track','ot'],strong:['Strong','sg']};
+const PF_CHECK={opening:'Opening readiness',prep:'Prep and restock',close:'Station close',order:'Order accuracy'};
+const PF_RES={passed:['Passed','ok'],needs_correction:['Needs correction','bad'],not_checked:['Not checked','na']};
+const PF_CAT={tasks:'Task follow-through',quality:'Quality checks',teamwork:'Teamwork & guest service',training:'Training'};
+const PF_TR={not_started:'Not Started',in_training:'In Training',signed_off:'Signed Off'};
+const PF_PART={shift:'Run it',opening:'Opening',closing:'Closing'};
+const pfToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago'}).format(new Date(Date.now()-4*36e5));
+const pfDay=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
+const pfShort=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+const pfTime=h=>{const [H,M]=String(h).split(':').map(Number);return (H%12||12)+':'+String(M).padStart(2,'0')+(H<12?' AM':' PM')};
+const pfAt=t=>t?new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Chicago'}):'';
+function pfMove(ref,period,dir){const d=new Date(ref+'T12:00:00Z');if(period==='month')d.setUTCMonth(d.getUTCMonth()+dir,1);else d.setUTCDate(d.getUTCDate()+7*dir);return d.toISOString().slice(0,10)}
+const pfPill=s=>{const x=PF_ST[s]||PF_ST.getting_started;return `<span class="pst ${x[1]}">${x[0]}</span>`};
+const plural=(n,w,ws)=>`${n} ${n===1?w:(ws||w+'s')}`;
+let pf={period:'week',ref:null,data:null}, tm={sub:'people',emp:null,period:'week',ref:null,data:null,people:[],stations:[]};
+
+function pfRows(d,mgr,cat){
+  const flag=(type,ref,label)=>mgr?'':`<button type="button" class="ghost" data-pfflag="${type}" data-ref="${esc(ref)}" data-label="${esc(label)}">Flag as incorrect</button>`;
+  const acts=x=>x?`<div class="pfacts">${x}</div>`:'';
+  const obs=(d.observations||[]).filter(o=>o.category===cat).map(o=>`<div class="pfrow"><b>${o.kind==='strong'?'👍 Strong work':'📝 To work on'}</b> ${esc(o.note)}${o.next?`<div class="pfmeta">Next step: ${esc(o.next)}</div>`:''}<div class="pfmeta">${esc(o.by)} · ${esc(pfAt(o.at))}</div>${acts(mgr?`<button type="button" class="ghost" data-obvoid="${esc(o.id)}">Remove</button>`:flag('observation',o.id,'Note: '+o.note.slice(0,60)))}</div>`).join('');
+  if(cat==='tasks'){
+    const OUT={on_time:['On time','ok'],late:['Late','mid'],missed:['Not done','bad'],open:['Still open','na']};
+    const ver=x=>x.verify==='verified'?`<span class="ob ok">Verified${x.verified_by?' by '+esc(x.verified_by):''}</span>`:x.verify==='correction'?`<span class="ob bad">Needs correction</span>`:x.verify==='corrected'?`<span class="ob ok">Corrected</span>`:'';
+    const r=(d.tasks.rows||[]).map(x=>{const o=OUT[x.outcome]||OUT.open;return `<div class="pfrow"><b>${esc(x.title)}</b> <span class="ob ${o[1]}">${o[0]}</span>${ver(x)}<div class="pfmeta">${esc(pfDay(x.date))}${x.due?' · due '+esc(x.due):''}${x.done_at?' · done '+esc(pfAt(x.done_at)):''}</div>${x.verify==='correction'&&x.verify_note?`<div class="pfmeta">What to fix: ${esc(x.verify_note)}</div>`:''}${acts(flag('task',x.ref,'Task: '+x.title+' ('+pfShort(x.date)+')'))}</div>`}).join('');
+    const sh=(d.tasks.shared_rows||[]).map(x=>`<div class="pfrow"><b>${esc(x.title)}</b> <span class="ob na">Shared task</span>${ver(x)}<div class="pfmeta">${esc(pfDay(x.date))} · done ${esc(pfAt(x.done_at))}</div>${x.verify==='correction'&&x.verify_note?`<div class="pfmeta">What to fix: ${esc(x.verify_note)}</div>`:''}${acts(flag('task',x.ref,'Task: '+x.title+' ('+pfShort(x.date)+')'))}</div>`).join('');
+    return r+sh+obs;
+  }
+  if(cat==='quality')return (d.quality.rows||[]).map(q=>{const r=PF_RES[q.result]||PF_RES.not_checked;return `<div class="pfrow"><b>${esc(PF_CHECK[q.type]||q.type)}</b>${q.station?' · '+esc(q.station):''}${q.task?' · '+esc(q.task):''} <span class="ob ${r[1]}">${r[0]}</span>${q.corrected_at?'<span class="ob ok">Corrected</span>':''}${q.note?`<div class="pfmeta">${q.result==='needs_correction'?'What to fix: ':''}${esc(q.note)}</div>`:''}<div class="pfmeta">${esc(pfDay(q.date))} · checked by ${esc(q.by)}${q.corrected_at?' · corrected '+esc(pfAt(q.corrected_at))+(q.corrected_note?' ('+esc(q.corrected_note)+')':''):''}</div>${acts(mgr?`${q.result==='needs_correction'&&!q.corrected_at?`<button type="button" class="ghost" data-qrecheck="${esc(q.id)}">Rechecked: corrected</button>`:''}<button type="button" class="ghost" data-qfix="${esc(q.id)}">Fix this record</button>`:flag('check',q.id,(PF_CHECK[q.type]||'Check')+' ('+pfShort(q.date)+')'))}</div>`}).join('')+obs;
+  if(cat==='teamwork')return (d.stars.rows||[]).map(g=>`<div class="pfrow">⭐ <b>${esc(g.reason)}</b><div class="pfmeta">From ${esc(g.by)} · ${esc(pfAt(g.at))}</div></div>`).join('')+obs;
+  if(cat==='training'){
+    let last=''; return (d.training.rows||[]).map(t=>{const head=t.store+' '+t.side;const h=head!==last?`<div class="pfmeta" style="margin-top:10px;font-weight:800;text-transform:uppercase">${esc(t.store)} · ${esc(t.side)}</div>`:'';last=head;
+      const tag=t.status==='signed_off'?'ok':t.status==='in_training'?'mid':'na';
+      return h+`<div class="pfrow"><b>${esc(t.name)}</b> · ${esc(PF_PART[t.part])} <span class="ob ${tag}">${PF_TR[t.status]}</span>${t.by?`<div class="pfmeta">${esc(t.by)} · ${esc(pfAt(t.at))}</div>`:''}${acts(mgr?`<select data-train="${esc(t.station)}" data-part="${esc(t.part)}" aria-label="${esc(t.name+' '+PF_PART[t.part])}">${Object.entries(PF_TR).map(([k,v])=>`<option value="${k}"${k===t.status?' selected':''}>${v}</option>`).join('')}</select>`:(t.status!=='not_started'?flag('training',t.ref,'Training: '+t.name+' '+PF_PART[t.part]):''))}</div>`}).join('')+obs;
+  }
+  return obs;
+}
+function pfHtml(d,mgr){
+  const first=(d.employee.name||'').split(' ')[0]||'They', you=mgr?first:'You', T=d.tasks, Q=d.quality, R=d.training;
+  const per=d.period==='month'?'this month':'this week';
+  const lines={
+    tasks:T.assigned?`${you} finished ${T.on_time} of ${plural(T.assigned,'assigned task')} on time.${T.late?` ${T.late} late.`:''}${T.missed?` ${T.missed} not done.`:''}${T.open?` ${T.open} still open.`:''}${T.shared?` Also helped with ${plural(T.shared,'shared task')}.`:''}`:(T.open?`${plural(T.open,'task')} still open ${per}.`:`No tasks assigned to ${mgr?first:'you'} ${per} yet.`),
+    quality:Q.checked?`${you} passed ${Q.passed} of ${plural(Q.checked,'quality check')}.${Q.needs_correction?` ${Q.needs_correction} needed correction.`:''}`:`No quality checks ${per} yet.`,
+    teamwork:`${plural(d.stars.count,'Gold Star')} ${per}${d.stars.all_time>d.stars.count?` (${d.stars.all_time} all time)`:''}.${(d.observations||[]).filter(o=>o.category==='teamwork').length?` ${plural((d.observations||[]).filter(o=>o.category==='teamwork').length,'manager note')}.`:''}`,
+    training:R.total?`Signed off on ${R.signed_off} of ${plural(R.total,'station sign-off')}.${R.in_training?` ${R.in_training} in training.`:''}`:'No training stations set up yet.'};
+  const cnt={tasks:(T.rows||[]).length+(T.shared_rows||[]).length,quality:(Q.rows||[]).length,teamwork:(d.stars.rows||[]).length,training:(R.rows||[]).length};
+  ['tasks','quality','teamwork','training'].forEach(c=>cnt[c]+=(d.observations||[]).filter(o=>o.category===c).length);
+  const star=(d.stars.rows||[])[0], focus=['tasks','quality','teamwork','training'].map(c=>d[c]).find(x=>x.status==='needs_attention'&&x.next)||['tasks','quality','teamwork','training'].map(c=>d[c]).find(x=>x.next);
+  const qs=Q.checked===1?(Q.passed?'the quality check':'0 of 1 quality checks'):Q.passed===Q.checked?`all ${Q.checked} quality checks`:`${Q.passed} of ${Q.checked} quality checks`;
+  const dot=x=>/[.!?]$/.test(x)?x:x+'.';
+  const sum=[T.assigned?lines.tasks.split('.')[0]+(Q.checked?` and passed ${qs}`:'')+'.':'',
+    star?`⭐ Gold Star from ${esc(star.by)}: ${esc(dot(star.reason))}`:'', focus?`${d.period==='month'?'This month':'This week'}, focus on: ${esc(focus.next)}`:''].filter(Boolean).join(' ');
+  const card=c=>`<section class="card pfcat"><h2>${PF_CAT[c]} ${pfPill(d[c].status)}</h2><p class="pfline">${lines[c]}</p>${d[c].status==='getting_started'?'<p class="hint" style="margin:0">Getting Started means there isn’t enough activity yet to rate this.</p>':''}${d[c].next?`<div class="pfnext"><b>Next step:</b> ${esc(d[c].next)}</div>`:''}${cnt[c]?`<details><summary>See the activity (${cnt[c]})</summary>${pfRows(d,mgr,c)}</details>`:''}</section>`;
+  const flags=(d.flags||[]).length?`<section class="card"><h2 style="margin:0 0 6px;font-size:18px">${mgr?'Flags from '+esc(first):'Records you flagged'}</h2>${d.flags.map(f=>`<div class="pfrow"><b>${esc(f.label)}</b> <span class="ob ${f.status==='open'?'mid':f.status==='fixed'?'ok':'na'}">${f.status==='open'?'Waiting for a manager':f.status==='fixed'?'Fixed':'Kept as is'}</span><div class="pfmeta">“${esc(f.note)}”${f.reply?` · Reply from ${esc(f.by)}: ${esc(f.reply)}`:''}</div></div>`).join('')}</section>`:'';
+  return (sum?`<section class="card"><p class="pfsum" style="margin:0">${sum}</p></section>`:'')+['tasks','quality','teamwork','training'].map(card).join('')+flags;
+}
+function pfRange(d){return d.period==='month'?new Date(d.from+'T12:00:00Z').toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'UTC'}):`${pfShort(d.from)} – ${pfShort(d.to)}`}
+async function pfFetch(emp,period,ref){return sb.rpc('performance',{p_employee:emp,p_period:period,p_ref:ref})}
+async function pfLoadMine(){
+  pf.ref=pf.ref||pfToday(); $('#pfNext').disabled=pf.ref>=pfToday();
+  const {data,error}=await pfFetch(null,pf.period,pf.ref);
+  if(error){$('#pfBody').innerHTML=`<p class="empty">Couldn’t load your performance (${esc(friendly(error))}). Check your connection and try again.</p>`;return}
+  pf.data=data; $('#pfRange').textContent=pfRange(data); $('#pfBody').innerHTML=pfHtml(data,false);
+}
+$('#pfPeriod').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pf.period=b.dataset.v;pf.ref=pfToday();$$('#pfPeriod button').forEach(x=>x.setAttribute('aria-pressed',x===b));pfLoadMine()});
+$('#pfPrev').addEventListener('click',()=>{pf.ref=pfMove(pf.ref||pfToday(),pf.period,-1);pfLoadMine()});
+$('#pfNext').addEventListener('click',()=>{const n=pfMove(pf.ref||pfToday(),pf.period,1);pf.ref=n>pfToday()?pfToday():n;pfLoadMine()});
+
+// inline mini-forms under a row
+function pfInline(anchor,html){
+  const row=anchor.closest('.pfrow,.card'), host=row||anchor.parentElement; host.querySelector(':scope > .pfin')?.remove();
+  const box=document.createElement('div'); box.className='pfin'; box.innerHTML=html+'<div class="banner" hidden role="alert" style="margin-top:8px"></div>';
+  if(row)row.appendChild(box); else anchor.after(box);
+  box.querySelector('textarea,input,select')?.focus(); return box;
+}
+const pfBusy=new WeakSet();
+async function pfRun(btn,box,fn,okMsg,after){
+  if(pfBusy.has(btn))return; pfBusy.add(btn); const B=box.querySelector('.banner'), lbl=btn.textContent; btn.disabled=true; btn.textContent='Saving…';
+  try{const {error}=await withTimeout(fn(),20000); if(error)throw error; banner(B,okMsg,'good'); setTimeout(()=>after&&after(),700)}
+  catch(err){banner(B,'Not saved: '+friendly(err)+' Your entry is still here.','bad'); btn.disabled=false; btn.textContent=lbl; pfBusy.delete(btn)}
+}
+// crew: flag a record
+$('#pfBody').addEventListener('click',e=>{
+  const b=e.target.closest('[data-pfflag]'); if(b){
+    const box=pfInline(b,`<label class="f" style="margin-top:0">What’s wrong with this record?</label><textarea maxlength="500" placeholder="e.g. I did finish it, at 2:45"></textarea><div class="pfacts" style="display:flex;gap:6px;margin-top:8px"><button type="button" class="primary" data-go1>Send to my manager</button><button type="button" class="link" data-x>Cancel</button></div>`);
+    const id=uuid(); box.querySelector('[data-x]').onclick=()=>box.remove();
+    box.querySelector('[data-go1]').onclick=ev=>{const note=box.querySelector('textarea').value.trim(); if(!note)return banner(box.querySelector('.banner'),'Say what’s wrong.','bad');
+      pfRun(ev.target,box,()=>sb.rpc('flag_record',{p_id:id,p_type:b.dataset.pfflag,p_ref:b.dataset.ref,p_label:b.dataset.label,p_note:note}),'Sent. A manager will review it and reply here.',pfLoadMine)};
+  }
+});
+
+// ---------- Team performance ----------
+function tmSegs(){return [['people','People'],['close','Close-out'],['flags','Flags'],...(can('stations.edit')?[['stations','Stations']]:[])]}
+function tmPaintSeg(){$('#tmSeg').innerHTML=tmSegs().map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${tm.sub===k}">${l}${k==='flags'&&tmFlagN?` (${tmFlagN})`:''}</button>`).join('');
+  ['people','close','flags','stations'].forEach(k=>$('#tm'+k[0].toUpperCase()+k.slice(1)).hidden=tm.sub!==k)}
+let tmFlagN=0;
+async function tmFlagCount(){if(!can('perf.manage'))return;const {data}=await sb.rpc('perf_flags');tmFlagN=(data||[]).length;const el=$('#tmFlagCount');el.textContent=tmFlagN;el.hidden=!tmFlagN;if(tab==='team')tmPaintSeg()}
+$('#tmSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tm.sub=b.dataset.v;tm.emp=null;tmLoad()});
+async function tmLoad(){
+  if(!can('perf.manage'))return; tmPaintSeg(); $$('#view-team [data-storename]').forEach(x=>{x.textContent=store;x.className='storetag '+stCls(store)});
+  if(tm.sub==='people')return tm.emp?tmPerson():tmPeopleList();
+  if(tm.sub==='close'){if(!$('#tmDate').value)$('#tmDate').value=pfToday();$('#tmDate').max=pfToday();return tmCloseLoad()}
+  if(tm.sub==='flags')return tmFlagsLoad();
+  if(tm.sub==='stations')return tmStationsLoad();
+}
+async function tmPeopleList(){
+  const el=$('#tmPeople'); const {data,error}=await sb.rpc('perf_people');
+  if(error){el.innerHTML=`<p class="empty">Couldn’t load people (${esc(friendly(error))}).</p>`;return}
+  tm.people=data||[]; const here=tm.people.filter(x=>(x.stores||[]).includes(store));
+  el.innerHTML=`<p class="hint">People you can review at ${esc(store)}. Tap someone to see their performance, log a quality check or note, or sign off training.</p>`+(here.length?here.map(x=>`<button type="button" class="tmperson" data-emp="${esc(x.id)}">${typeof av==='function'?av(x.id,x.full_name,'sm'):''}<b>${esc(x.full_name)}</b><span class="hint" style="margin:0">${esc(ROLE_NAMES[x.role]||x.role)}</span>${x.open_flags?`<span class="ob mid">${x.open_flags} flag${x.open_flags>1?'s':''}</span>`:''}</button>`).join(''):`<p class="empty">No one at ${esc(store)} you can review yet.</p>`);
+}
+$('#tmPeople').addEventListener('click',e=>{const b=e.target.closest('[data-emp]');if(b){tm.emp=b.dataset.emp;tm.ref=pfToday();tmPerson();window.scrollTo(0,0)}});
+async function tmPerson(){
+  const el=$('#tmPeople'); tm.ref=tm.ref||pfToday();
+  if(!tm.stations.length||tm.stations.store!==store){const {data}=await sb.rpc('stations_list',{p_store:store});tm.stations=(data||[]).filter(x=>x.active);tm.stations.store=store}
+  const {data,error}=await pfFetch(tm.emp,tm.period,tm.ref);
+  if(error){el.innerHTML=`<p><button type="button" class="link" data-back>‹ All people</button></p><p class="empty">Couldn’t load (${esc(friendly(error))}).</p>`;return}
+  tm.data=data; const name=data.employee.name;
+  el.innerHTML=`<p style="margin:0 0 8px"><button type="button" class="link" data-back>‹ All people</button></p>
+    <section class="card"><h2 style="margin:0">${esc(name)}</h2><p class="hint" style="margin:2px 0 10px">${esc(ROLE_NAMES[data.employee.role]||'')} · ${esc((data.employee.stores||[]).join(', '))}</p>
+    <div style="display:grid;gap:8px"><button type="button" class="ghost" data-addq>＋ Quality check</button><button type="button" class="ghost" data-addo>＋ Note (strong work or to work on)</button><button type="button" class="ghost" data-star="${esc(data.employee.id)}" data-sstore="${esc(store)}">⭐ Give a Gold Star</button></div></section>
+    <div class="seg" id="tmPeriod" role="group" aria-label="Period"><button type="button" data-v="week" aria-pressed="${tm.period==='week'}">Week</button><button type="button" data-v="month" aria-pressed="${tm.period==='month'}">Month</button></div>
+    <div class="pfnav"><button type="button" class="ghost" data-move="-1">‹ Earlier</button><b>${esc(pfRange(data))}</b><button type="button" class="ghost" data-move="1"${tm.ref>=pfToday()?' disabled':''}>Later ›</button></div>
+    ${pfHtml(data,true)}`;
+}
+const pfSegHtml=(name,opts)=>`<div class="seg" data-seg="${name}" role="group">${opts.map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="false">${l}</button>`).join('')}</div>`;
+const pfSegVal=(box,name)=>box.querySelector(`[data-seg="${name}"] [aria-pressed=true]`)?.dataset.v||null;
+document.addEventListener('click',e=>{const b=e.target.closest('.pfin [data-seg] button');if(!b)return;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#tmPeople').addEventListener('change',e=>{
+  const s=e.target.closest('[data-train]'); if(!s)return;
+  const box=pfInline(s,`<p style="margin:0">Change to <b>${esc(PF_TR[s.value])}</b>?</p><label class="f">Note (optional)</label><input type="text" maxlength="300"><div style="display:flex;gap:6px;margin-top:8px"><button type="button" class="primary" data-ok>Save</button><button type="button" class="link" data-x>Cancel</button></div>`);
+  box.querySelector('[data-x]').onclick=()=>tmPerson();
+  box.querySelector('[data-ok]').onclick=ev=>pfRun(ev.target,box,()=>sb.rpc('set_training',{p_employee:tm.emp,p_station:s.dataset.train,p_part:s.dataset.part,p_status:s.value,p_note:box.querySelector('input').value}),'Saved.',tmPerson);
+});
+$('#tmPeople').addEventListener('click',e=>{
+  const t=e.target;
+  if(t.closest('[data-back]')){tm.emp=null;tmPeopleList();return}
+  const pb=t.closest('#tmPeriod button'); if(pb){tm.period=pb.dataset.v;tm.ref=pfToday();tmPerson();return}
+  const mv=t.closest('[data-move]'); if(mv){const n=pfMove(tm.ref,tm.period,+mv.dataset.move);tm.ref=n>pfToday()?pfToday():n;tmPerson();return}
+  if(t.closest('[data-addq]')){
+    const st=tm.stations; const box=pfInline(t.closest('[data-addq]'),`<label class="f" style="margin-top:0">Check</label>${pfSegHtml('type',Object.entries(PF_CHECK))}
+      <label class="f">Station</label><select data-st><option value="">No specific station</option>${st.map(x=>`<option value="${esc(x.id)}">${esc(x.side+' · '+x.name)}</option>`).join('')}</select>
+      <label class="f">Result</label>${pfSegHtml('res',Object.entries(PF_RES).map(([k,v])=>[k,v[0]]))}
+      <label class="f">Note <span class="hint" style="display:inline">(required for Needs correction)</span></label><textarea maxlength="300" placeholder="What you saw, or what needs fixing"></textarea>
+      <p class="hint" style="margin:6px 0 0">Only check work that was theirs: their station or a task assigned to them. Store: ${esc(store)}, today.</p>
+      <div style="display:flex;gap:6px;margin-top:8px"><button type="button" class="primary" data-ok>Save check</button><button type="button" class="link" data-x>Cancel</button></div>`);
+    const id=uuid(); box.querySelector('[data-x]').onclick=()=>box.remove();
+    box.querySelector('[data-ok]').onclick=ev=>{const B=box.querySelector('.banner'),ty=pfSegVal(box,'type'),re=pfSegVal(box,'res'),note=box.querySelector('textarea').value.trim();
+      if(!ty)return banner(B,'Pick which check.','bad'); if(!re)return banner(B,'Pick a result.','bad'); if(re==='needs_correction'&&!note)return banner(B,'Add a short note on what needs correcting.','bad');
+      pfRun(ev.target,box,()=>sb.rpc('add_check',{p_id:id,p_employee:tm.emp,p_store:store,p_type:ty,p_result:re,p_note:note,p_task:null,p_station:box.querySelector('[data-st]').value||null,p_date:null}),'Check saved.',tmPerson)};
+    return;
+  }
+  if(t.closest('[data-addo]')){
+    const box=pfInline(t.closest('[data-addo]'),`<label class="f" style="margin-top:0">Type</label>${pfSegHtml('kind',[['strong','👍 Strong work'],['improve','📝 To work on']])}
+      <label class="f">Area</label><select data-cat>${Object.entries(PF_CAT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+      <label class="f">What you saw</label><textarea maxlength="500" data-note placeholder="Be specific: what happened, when"></textarea>
+      <label class="f">Next step <span class="hint" style="display:inline">(required for To work on)</span></label><input type="text" maxlength="200" data-next placeholder="e.g. Restock sauces before 4 PM">
+      <div style="display:flex;gap:6px;margin-top:8px"><button type="button" class="primary" data-ok>Save note</button><button type="button" class="link" data-x>Cancel</button></div>`);
+    const id=uuid(); box.querySelector('[data-x]').onclick=()=>box.remove();
+    box.querySelector('[data-ok]').onclick=ev=>{const B=box.querySelector('.banner'),k=pfSegVal(box,'kind'),note=box.querySelector('[data-note]').value.trim(),nx=box.querySelector('[data-next]').value.trim();
+      if(!k)return banner(B,'Pick Strong work or To work on.','bad'); if(!note)return banner(B,'Say what you saw.','bad'); if(k==='improve'&&!nx)return banner(B,'Add one specific next step.','bad');
+      pfRun(ev.target,box,()=>sb.rpc('add_observation',{p_id:id,p_employee:tm.emp,p_store:store,p_category:box.querySelector('[data-cat]').value,p_kind:k,p_note:note,p_next:nx}),'Note saved. They’ll see it on their page.',tmPerson)};
+    return;
+  }
+  const rq=t.closest('[data-qrecheck]'); if(rq){
+    const box=pfInline(rq,`<label class="f" style="margin-top:0">Recheck note (optional)</label><input type="text" maxlength="300" placeholder="e.g. Rechecked at 9 PM, looks good"><div style="display:flex;gap:6px;margin-top:8px"><button type="button" class="primary" data-ok>Mark corrected</button><button type="button" class="link" data-x>Cancel</button></div>`);
+    box.querySelector('[data-x]').onclick=()=>box.remove();
+    box.querySelector('[data-ok]').onclick=ev=>pfRun(ev.target,box,()=>sb.rpc('recheck_check',{p_id:rq.dataset.qrecheck,p_note:box.querySelector('input').value}),'Marked corrected.',tmPerson); return;
+  }
+  const qf=t.closest('[data-qfix]'); if(qf){
+    const box=pfInline(qf,`<label class="f" style="margin-top:0">Change the result to</label>${pfSegHtml('res',[...Object.entries(PF_RES).map(([k,v])=>[k,v[0]]),['remove','Remove it']])}<label class="f">Why (kept in the audit log)</label><textarea maxlength="300"></textarea><div style="display:flex;gap:6px;margin-top:8px"><button type="button" class="primary" data-ok>Save correction</button><button type="button" class="link" data-x>Cancel</button></div>`);
+    box.querySelector('[data-x]').onclick=()=>box.remove();
+    box.querySelector('[data-ok]').onclick=ev=>{const B=box.querySelector('.banner'),r=pfSegVal(box,'res'),note=box.querySelector('textarea').value.trim();if(!r)return banner(B,'Pick the correct result.','bad');if(!note)return banner(B,'Say why you’re changing it.','bad');
+      pfRun(ev.target,box,()=>sb.rpc('correct_check',{p_id:qf.dataset.qfix,p_result:r,p_note:note}),'Record corrected.',tmPerson)}; return;
+  }
+  const ov=t.closest('[data-obvoid]'); if(ov){
+    const box=pfInline(ov,`<label class="f" style="margin-top:0">Why remove it? (kept in the audit log)</label><input type="text" maxlength="300"><div style="display:flex;gap:6px;margin-top:8px"><button type="button" class="primary" data-ok>Remove note</button><button type="button" class="link" data-x>Cancel</button></div>`);
+    box.querySelector('[data-x]').onclick=()=>box.remove();
+    box.querySelector('[data-ok]').onclick=ev=>{const n=box.querySelector('input').value.trim();if(!n)return banner(box.querySelector('.banner'),'Say why.','bad');pfRun(ev.target,box,()=>sb.rpc('void_observation',{p_id:ov.dataset.obvoid,p_note:n}),'Removed.',tmPerson)}; return;
+  }
+});
+// close-out review
+$('#tmDate').addEventListener('change',()=>tmCloseLoad());
+async function tmCloseLoad(){
+  const el=$('#tmCloseList'), d=$('#tmDate').value||pfToday(); el.innerHTML='<p class="empty">Loading…</p>';
+  const [{data,error},{data:ppl}]=await Promise.all([sb.rpc('close_review',{p_store:store,p_date:d}),tm.people.length?{data:tm.people}:sb.rpc('perf_people')]);
+  if(ppl)tm.people=ppl;
+  if(error){el.innerHTML=`<p class="empty">Couldn’t load (${esc(friendly(error))}).</p>`;return}
+  const rows=data||[]; tm.close=rows;
+  if(!rows.length){el.innerHTML=`<p class="empty">No tasks for ${esc(store)} on ${esc(pfDay(d))}.</p>`;return}
+  const left=rows.filter(r=>!r.done_id&&!r.exc_kind).length;
+  el.innerHTML=`<p class="pfline"><b>${rows.length-left} of ${rows.length}</b> done or handled${left?` · <b>${left}</b> left to handle`:''}.</p>`+rows.map((r,i)=>{
+    const who=r.assign_type==='person'?r.assignee_name:r.assign_type==='role'?(ROLE_PL[r.assignee_role]||'Role'):'Whole store';
+    let st,acts='';
+    if(r.done_id){st=`<span class="ob ok">Done</span>${r.verify==='verified'?'<span class="ob ok">Verified</span>':r.verify==='correction'?'<span class="ob bad">Needs correction</span>':r.verify==='corrected'?'<span class="ob ok">Corrected</span>':''}`;
+      if(r.can_act)acts=r.verify==='correction'?`<button type="button" class="ghost" data-ver="corrected" data-i="${i}">Rechecked: corrected</button>`:`${r.verify!=='verified'?`<button type="button" class="ghost" data-ver="verified" data-i="${i}">✓ Verify</button>`:''}<button type="button" class="ghost" data-ver="correction" data-i="${i}">Needs correction</button>`}
+    else if(r.exc_kind){st=`<span class="ob na">${r.exc_kind==='excused'?'Excused':'Handed off'}</span>`;if(r.can_act)acts=`<button type="button" class="ghost" data-undoexc="${i}">Undo</button>`}
+    else{st=`<span class="ob ${r.overdue?'bad':'mid'}">${r.overdue?'Not done':'Open'}</span>`;if(r.can_act)acts=`<button type="button" class="ghost" data-exc="${i}">Excuse</button><button type="button" class="ghost" data-hand="${i}">Hand off</button>`}
+    return `<div class="pfrow"><b>${esc(r.title)}</b> ${st}<div class="pfmeta">${esc(who)}${r.due_time?' · due '+esc(pfTime(r.due_time)):''}${r.done_name?' · done by '+esc(r.done_name)+' '+esc(pfAt(r.done_at)):''}${r.exc_note?' · '+esc(r.exc_note):''}${r.verify_note?' · fix: '+esc(r.verify_note):''}</div>${acts?`<div class="pfacts">${acts}</div>`:''}</div>`}).join('');
+}
+$('#tmCloseList').addEventListener('click',e=>{
+  const t=e.target, d=$('#tmDate').value||pfToday();
+  const v=t.closest('[data-ver]'); if(v){const r=tm.close[+v.dataset.i], st=v.dataset.ver;
+    if(st==='correction'){const box=pfInline(v,`<label class="f" style="margin-top:0">What needs correcting?</label><textarea maxlength="300"></textarea><div style="display:flex;gap:6px;margin-top:8px"><button type="button" class="primary" data-ok>Save</button><button type="button" class="link" data-x>Cancel</button></div>`);
+      box.querySelector('[data-x]').onclick=()=>box.remove();
+      box.querySelector('[data-ok]').onclick=ev=>{const n=box.querySelector('textarea').value.trim();if(!n)return banner(box.querySelector('.banner'),'Add a short note on what needs correcting.','bad');pfRun(ev.target,box,()=>sb.rpc('verify_task',{p_done:r.done_id,p_state:'correction',p_note:n}),'Saved. They’ll see what to fix.',tmCloseLoad)};return}
+    const box=pfInline(v,''); pfRun(v,box,()=>sb.rpc('verify_task',{p_done:r.done_id,p_state:st,p_note:''}),st==='verified'?'Verified.':'Marked corrected.',tmCloseLoad); return}
+  const x=t.closest('[data-exc]'); if(x){const r=tm.close[+x.dataset.exc];
+    const box=pfInline(x,`<label class="f" style="margin-top:0">Why is it excused?</label><input type="text" maxlength="300" placeholder="e.g. Machine down, ran out of product"><div style="display:flex;gap:6px;margin-top:8px"><button type="button" class="primary" data-ok>Excuse it</button><button type="button" class="link" data-x>Cancel</button></div><p class="hint" style="margin:6px 0 0">Excused tasks don’t count against anyone.</p>`);
+    box.querySelector('[data-x]').onclick=()=>box.remove();
+    box.querySelector('[data-ok]').onclick=ev=>{const n=box.querySelector('input').value.trim();if(!n)return banner(box.querySelector('.banner'),'Say why.','bad');pfRun(ev.target,box,()=>sb.rpc('excuse_task',{p_task:r.task_id,p_date:d,p_note:n}),'Excused.',tmCloseLoad)};return}
+  const h=t.closest('[data-hand]'); if(h){const r=tm.close[+h.dataset.hand], here=tm.people.filter(p=>(p.stores||[]).includes(store));
+    const box=pfInline(h,`<label class="f" style="margin-top:0">Hand off to (tomorrow)</label><select><option value="">Whole store</option>${here.map(p=>`<option value="${esc(p.id)}">${esc(p.full_name)}</option>`).join('')}</select><label class="f">Note for them</label><input type="text" maxlength="300" placeholder="e.g. Finish the lettuce prep first thing"><div style="display:flex;gap:6px;margin-top:8px"><button type="button" class="primary" data-ok>Hand off</button><button type="button" class="link" data-x>Cancel</button></div>`);
+    const nid=uuid(); box.querySelector('[data-x]').onclick=()=>box.remove();
+    box.querySelector('[data-ok]').onclick=ev=>pfRun(ev.target,box,()=>sb.rpc('hand_off_task',{p_task:r.task_id,p_date:d,p_to:box.querySelector('select').value||null,p_note:box.querySelector('input').value.trim(),p_new:nid}),'Handed off. It’s on tomorrow’s list.',tmCloseLoad);return}
+  const u=t.closest('[data-undoexc]'); if(u){const r=tm.close[+u.dataset.undoexc];const box=pfInline(u,'');pfRun(u,box,()=>sb.rpc('undo_task_exception',{p_task:r.task_id,p_date:d}),'Undone.',tmCloseLoad)}
+});
+// flags
+async function tmFlagsLoad(){
+  const el=$('#tmFlags'); const {data,error}=await sb.rpc('perf_flags');
+  if(error){el.innerHTML=`<p class="empty">Couldn’t load flags (${esc(friendly(error))}).</p>`;return}
+  tm.flags=data||[]; tmFlagN=tm.flags.length; $('#tmFlagCount').textContent=tmFlagN; $('#tmFlagCount').hidden=!tmFlagN; tmPaintSeg();
+  el.innerHTML=tm.flags.length?'<p class="hint">Records staff think are wrong. Fix the record from their page if needed, then reply.</p>'+tm.flags.map((f,i)=>`<section class="card"><b>${esc(f.employee_name)}</b> <span class="storetag ${stCls(f.store)}">${esc(f.store)}</span><div class="pfmeta" style="margin-top:4px">${esc(f.ref_label)} · ${esc(pfAt(f.created_at))}</div><p style="margin:8px 0">“${esc(f.note)}”</p><div class="pfacts" style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="ghost" data-fopen="${esc(f.employee_id)}">Open their page</button><button type="button" class="ghost" data-fres="${i}">Reply</button></div></section>`).join(''):'<p class="empty">No open flags. 🎉</p>';
+}
+$('#tmFlags').addEventListener('click',e=>{
+  const o=e.target.closest('[data-fopen]'); if(o){tm.sub='people';tm.emp=o.dataset.fopen;tm.ref=pfToday();tmLoad();return}
+  const r=e.target.closest('[data-fres]'); if(!r)return; const f=tm.flags[+r.dataset.fres];
+  const box=pfInline(r,`<label class="f" style="margin-top:0">Reply to ${esc(f.employee_name)}</label><textarea maxlength="500" placeholder="e.g. You’re right, I removed it"></textarea><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"><button type="button" class="primary" data-st="fixed" style="flex:1">Fixed it</button><button type="button" class="ghost" data-st="kept" style="flex:1">Keep as is</button></div>`);
+  box.querySelectorAll('[data-st]').forEach(b=>b.onclick=ev=>{const rep=box.querySelector('textarea').value.trim();if(b.dataset.st==='kept'&&!rep)return banner(box.querySelector('.banner'),'Say why you’re keeping it.','bad');
+    pfRun(ev.target,box,()=>sb.rpc('resolve_flag',{p_id:f.id,p_status:b.dataset.st,p_reply:rep}),'Reply sent.',tmFlagsLoad)});
+});
+// stations
+async function tmStationsLoad(){
+  const el=$('#tmStations'); const {data,error}=await sb.rpc('stations_list',{p_store:store});
+  if(error){el.innerHTML=`<p class="empty">Couldn’t load stations (${esc(friendly(error))}).</p>`;return}
+  tm.stList=data||[]; tm.stations=[];
+  el.innerHTML=`<p class="hint">Training stations for ${esc(store)}. Turn off Opening or Closing for stations that don’t have that sign-off.</p><button type="button" class="ghost" data-stedit="-1" style="width:100%;margin-bottom:10px">＋ Add a station</button>`+['FOH','BOH'].map(side=>`<h3 class="sech" style="margin:12px 0 4px">${side}</h3>`+tm.stList.map((x,i)=>x.side!==side?'':`<div class="pfrow"><b>${esc(x.name)}</b>${x.active?'':' <span class="ob na">Off</span>'}<div class="pfmeta">${['Run it',x.has_opening?'Opening':'',x.has_closing?'Closing':''].filter(Boolean).join(' · ')}</div><div class="pfacts"><button type="button" class="ghost" data-stedit="${i}">Edit</button></div></div>`).join('')).join('');
+}
+$('#tmStations').addEventListener('click',e=>{
+  const b=e.target.closest('[data-stedit]'); if(!b)return; const x=tm.stList[+b.dataset.stedit]||{id:null,side:'FOH',name:'',has_opening:true,has_closing:true,active:true};
+  const box=pfInline(b,`<label class="f" style="margin-top:0">Name</label><input type="text" maxlength="60" value="${esc(x.name)}" data-n>
+    <label class="f">Side</label><div class="seg" data-seg="side" role="group"><button type="button" data-v="FOH" aria-pressed="${x.side==='FOH'}">FOH</button><button type="button" data-v="BOH" aria-pressed="${x.side==='BOH'}">BOH</button></div>
+    <label class="check"><input type="checkbox" data-o${x.has_opening?' checked':''}> Has an Opening sign-off</label><label class="check"><input type="checkbox" data-c${x.has_closing?' checked':''}> Has a Closing sign-off</label>
+    ${x.id?`<label class="check"><input type="checkbox" data-a${x.active?' checked':''}> In use</label>`:''}
+    <div style="display:flex;gap:6px;margin-top:8px"><button type="button" class="primary" data-ok>Save station</button><button type="button" class="link" data-x>Cancel</button></div>`);
+  box.querySelector('[data-x]').onclick=()=>box.remove();
+  box.querySelector('[data-ok]').onclick=ev=>{const n=box.querySelector('[data-n]').value.trim();if(!n)return banner(box.querySelector('.banner'),'Add a station name.','bad');
+    pfRun(ev.target,box,()=>sb.rpc('save_station',{p_id:x.id,p_store:store,p_side:pfSegVal(box,'side')||'FOH',p_name:n,p_opening:box.querySelector('[data-o]').checked,p_closing:box.querySelector('[data-c]').checked,p_active:x.id?box.querySelector('[data-a]').checked:true}),'Station saved.',tmStationsLoad)};
+});
+// Home shout-outs
+async function loadShouts(){
+  const el=$('#homeShout'); if(!el||!profile||profile.status!=='active')return;
+  const {data}=await sb.rpc('team_shoutouts'); const rows=data||[];
+  el.hidden=!rows.length; $('#homeShoutList').innerHTML=rows.slice(0,5).map(g=>`<div class="shout">⭐ <b>${esc(g.employee_name)}</b> · ${esc(g.reason)}<div class="pfmeta">${esc(g.store)} · ${esc(pfAt(g.created_at))}</div></div>`).join('');
+}
+
 async function loadPeople(){
   loadInvites();
   const [{data,error},{data:cat},{data:rd}]=await Promise.all([

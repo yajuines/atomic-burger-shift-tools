@@ -133,3 +133,13 @@ enter the email, role and store(s), tap **Create invite**, then **Open email to 
 message and link filled in) or **Share or copy link** to text it. The person must sign up through that link with that
 exact email; they then start with the chosen role and stores, and are approved right away if that box was ticked.
 Links expire after 30 days, and you can cancel an invite from the "Waiting to join" list.
+
+## My Performance and Team performance
+Run `perf.sql` once in the Supabase SQL editor (after `stores.sql`).
+- **More → My performance** (everyone): week or month view with a status for Task follow-through, Quality checks,
+  Teamwork & guest service and Training (Getting Started / Needs Attention / On Track / Strong), the activity behind each,
+  one next step, Gold Star history, and a **Flag as incorrect** button on each record. Only the person and their managers see it.
+- **More → Team performance** (Shift Manager and up, for their stores): People (open someone to log a quality check,
+  add a note, sign off training, fix a record), Close-out (verify, needs correction, excuse or hand off a day's tasks),
+  Flags (reply Fixed / Keep as is), and Stations (Owner and GM edit the station list per store).
+- When awarding a Gold Star, tick **Also share a team shout-out** to post only the name and reason to Home.
