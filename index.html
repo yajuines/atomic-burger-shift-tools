@@ -423,6 +423,17 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
     </div>
 
     <div id="view-msgs" hidden>
+      <div id="mcList" hidden></div>
+      <div id="mcView" hidden>
+        <button type="button" class="link" id="mcBack">‹ Messages</button>
+        <h2 id="mcTitle" style="font-size:26px;margin:4px 0 4px"></h2>
+        <p class="hint" style="margin-top:0">Only managers at this store see this. Post updates like who’s trained on what or who’s coming in today.</p>
+        <div id="mcLog" class="chatlog"></div>
+        <div id="mcBanner" class="banner" hidden role="alert"></div>
+        <label class="f" for="mcBody" style="margin-top:10px">Update</label>
+        <textarea id="mcBody" maxlength="2000" style="min-height:70px" placeholder="e.g. Malcolm knows FOH now"></textarea>
+        <div style="margin-top:10px"><button type="button" class="primary" id="mcSend">Post update</button></div>
+      </div>
       <div id="convList" hidden></div>
       <div id="chat">
         <button type="button" class="link" id="chatBack" hidden>‹ All conversations</button>
@@ -1794,16 +1805,17 @@ const markSeen=k=>ls.set(seenKey(k),new Date().toISOString());
 const when=ts=>{const d=new Date(ts), t=local(d).date, today=local().date;return (t===today?'Today':prettyDate(t))+' '+prettyTime(ts)};
 
 function startComms(){
-  if(can('announcements.read'))loadNews(); if(can('messages.send')||can('messages.read_all'))loadMsgs();
+  if(can('announcements.read'))loadNews(); if(can('messages.send')||can('messages.read_all'))loadMsgs(); loadMc();
   if(!live&&sb.channel){
     live=sb.channel('ab-live')
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},()=>loadMsgs())
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'announcements'},()=>loadNews())
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'manager_notes'},()=>loadMc())
       .subscribe();
   }
   if(!pollTimer)pollTimer=setInterval(()=>{if(document.visibilityState==='visible')route(true)},60000);
 }
-function stopComms(){if(live&&sb.removeChannel)sb.removeChannel(live);live=null;clearInterval(pollTimer);pollTimer=null;news=[];msgs=[];openPerson=null}
+function stopComms(){if(live&&sb.removeChannel)sb.removeChannel(live);live=null;clearInterval(pollTimer);pollTimer=null;news=[];msgs=[];openPerson=null;mcNotes=[];mcStore=null}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&profile?.status==='active'){route(true)}});
 
 // News
@@ -1864,9 +1876,27 @@ function unreadFor(pid){
 }
 function renderMsgs(){
   const mgr=isMgr();
+  const mcOn=can('mgrchat.use')&&myStores().length;
+  $('#mcView').hidden=!mcStore; $('#mcList').hidden=!mcOn||!!mcStore||(mgr&&!!openPerson);
+  if(mcOn&&!mcStore){
+    $('#mcList').innerHTML=`<h3 class="sech" style="margin-top:0">Managers’ updates</h3>`+myStores().map(st=>{const l=mcNotes.filter(n=>n.store===st).at(-1),u=mcUnread(st);
+      return `<button type="button" class="conv" data-mc="${esc(st)}"><span class="pn">📌 Managers · ${esc(st)}${u?`<span class="badge">${u}</span>`:''}</span><span class="pe">${l?esc((l.author_id===me.id?'You':l.author_name)+': '+l.body.slice(0,80)):'No updates yet'}</span></button>`}).join('')+`<h3 class="sech">${mgr?'Staff messages':'Your messages'}</h3>`;
+  }
+  if(mcStore){
+    if(tab==='msgs')markSeen('mc.'+mcStore);
+    $('#convList').hidden=true; $('#chat').hidden=true;
+    $('#mcTitle').textContent='Managers · '+mcStore;
+    const list=mcNotes.filter(n=>n.store===mcStore), log=$('#mcLog'), atBottom=log.scrollHeight-log.scrollTop-log.clientHeight<40;
+    log.innerHTML=list.length?list.map(n=>{const mine=n.author_id===me.id;return `<div class="bubble ${mine?'mine':''}"><div class="bt">${esc(n.body)}</div><div class="bm">${mine?'You':esc(n.author_name||'Manager')} · ${esc(when(n.created_at))}</div></div>`}).join(''):'<p class="empty">No updates yet. Post the first one below.</p>';
+    if(atBottom||!log.dataset.init){log.scrollTop=log.scrollHeight;log.dataset.init='1'}
+    const ids0=[...new Set(msgs.map(m=>m.person_id))];
+    const t0=(mgr?ids0.reduce((n,id)=>n+unreadFor(id),0):unreadFor(me.id))+mcUnreadAll();
+    $('#msgCount').textContent=t0; $('#msgCount').hidden=!t0;
+    return;
+  }
   if(tab==='msgs'){ if(!mgr)markSeen('msgs'); else if(openPerson)markSeen('msg.'+openPerson); }
   const ids=[...new Set(msgs.map(m=>m.person_id))];
-  const total=mgr?ids.reduce((n,id)=>n+unreadFor(id),0):unreadFor(me.id);
+  const total=(mgr?ids.reduce((n,id)=>n+unreadFor(id),0):unreadFor(me.id))+mcUnreadAll();
   $('#msgCount').textContent=total; $('#msgCount').hidden=!total;
   const pid=mgr?openPerson:me.id;
   $('#convList').hidden=!mgr||!!openPerson; $('#chat').hidden=mgr&&!openPerson; $('#chatBack').hidden=!mgr;
@@ -1898,6 +1928,29 @@ $('#mSend').addEventListener('click',async()=>{
   finally{sending=false;$('#mSend').disabled=false}
 });
 $('#mBody').addEventListener('input',()=>{$('#mBanner').hidden=true});
+// Managers' updates chat
+let mcNotes=[], mcStore=null, mcId=uuid(), mcSending=false;
+const mcUnread=st=>{const s=seen('mc.'+st);return mcNotes.filter(n=>n.store===st&&n.author_id!==me.id&&n.created_at>s).length};
+const mcUnreadAll=()=>can('mgrchat.use')?myStores().reduce((n,st)=>n+mcUnread(st),0):0;
+async function loadMc(){
+  if(!can('mgrchat.use')||!me)return;
+  const {data,error}=await sb.from('manager_notes').select('*').order('created_at',{ascending:true}).limit(1000).then(x=>x,()=>({error:true}));
+  if(error)return; mcNotes=data||[]; renderMsgs();
+}
+$('#mcList').addEventListener('click',e=>{const b=e.target.closest('[data-mc]');if(!b)return;mcStore=b.dataset.mc;$('#mcLog').dataset.init='';renderMsgs();window.scrollTo(0,0)});
+$('#mcBack').addEventListener('click',()=>{mcStore=null;renderMsgs()});
+$('#mcSend').addEventListener('click',async()=>{
+  if(mcSending||!mcStore)return;
+  const body=$('#mcBody').value.trim(); if(!body)return banner($('#mcBanner'),'Type an update first.','bad');
+  mcSending=true; $('#mcSend').disabled=true; $('#mcSend').textContent='Posting…'; $('#mcBanner').hidden=true;
+  try{
+    const {error}=await withTimeout(sb.from('manager_notes').insert({id:mcId,store:mcStore,body}),20000);
+    if(error&&error.code!=='23505')throw error;
+    $('#mcBody').value=''; mcId=uuid(); $('#mcLog').dataset.init=''; await loadMc();
+  }catch(err){banner($('#mcBanner'),`Didn't post (${friendly(err)}). Your update is still here.`,'bad')}
+  finally{mcSending=false;$('#mcSend').disabled=false;$('#mcSend').textContent='Post update'}
+});
+$('#mcBody').addEventListener('input',()=>{$('#mcBanner').hidden=true});
 
 // ---------- write-ups ----------
 const WU_CATS=['Attendance or tardiness','Performance','Conduct','Policy violation','Food safety','Other'];

@@ -96,3 +96,9 @@ Crew see their own shifts; Shift Managers and up see their stores' schedule.
 Run `tasks.sql` in the Supabase SQL Editor. Owners, GMs and Lead Managers get an
 "Assign a task" button in Tasks: to one person, a role at a store, or the whole store;
 once or repeating; optionally with a required photo. Everyone sees only their own tasks.
+
+## Managers' updates chat
+
+Run `mgrchat.sql` in the Supabase SQL Editor. Messages gets a "Managers · <store>" chat
+for each store: Shift Managers and up at that store can read and post; Owners and GMs
+see both. Crew never see it.
