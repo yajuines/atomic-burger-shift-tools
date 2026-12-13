@@ -812,7 +812,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-13.233204';
+const APP_VERSION='2026-12-13.233319';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -2128,7 +2128,7 @@ document.addEventListener('click',e=>{
   starOpen({employee:b.dataset.star,store:b.dataset.sstore||'',report:b.dataset.sreport||null,wo:b.dataset.swo||null,label:b.dataset.slabel||''});
 },true);
 // ---------- store + tabs ----------
-function setStore(s){setTimeout(()=>{if(typeof loadStoreProgress==='function'&&profile)loadStoreProgress();if(profile&&tab==='team'&&typeof tmLoad==='function')tmLoad();if(profile&&typeof renderHomeCrew==='function'){renderHomeCrew();if(tab==='home'&&typeof renderSnap==='function')renderSnap();if(tab==='schedule')renderSchedule();if(tab==='msgs'&&typeof renderMsgs==='function'){if(typeof mcStore!=='undefined'&&mcStore&&mcStore!==store)mcStore=null;renderMsgs()}}},0);
+function setStore(s){setTimeout(()=>{if(typeof loadStoreProgress==='function'&&profile)loadStoreProgress();if(profile&&tab==='team'&&typeof tmLoad==='function')tmLoad();if(profile&&typeof renderHomeCrew==='function'){renderHomeCrew();if(tab==='home'&&typeof renderSnap==='function')renderSnap();if(tab==='schedule')renderSchedule();if(tab==='writeups'&&typeof renderWriteups==='function')renderWriteups();if(tab==='msgs'&&typeof renderMsgs==='function'){if(typeof mcStore!=='undefined'&&mcStore&&mcStore!==store)mcStore=null;renderMsgs()}}},0);
   if(profile&&!myStores().includes(s))s=myStores()[0]||null;
   store=STORES.includes(s)?s:null; ls.set('ab.store',store);
   document.documentElement.style.setProperty('--store',COLORS[store]||'#1a1817'); document.documentElement.style.setProperty('--store-ink',INKS[store]||'#fff');
@@ -2469,7 +2469,7 @@ async function loadWriteups(){
 }
 function wuCard(w,mine){
   const lvl=w.level?`<span class="chip Out">${esc(w.level)}</span>`:'';
-  return `<article class="entry" style="border-left-color:${w.store==='Baton Rouge'?'#cc4428':'#f2ce14'}">
+  return `<article class="entry" style="border-left-color:${COLORS[w.store]||'#f2ce14'}">
     <div class="meta"><span class="storetag ${stCls(w.store)}">${esc(w.store)}</span><span>${esc(prettyDate(w.incident_date))}</span><strong>${esc(WU_STATUS[w.status]||w.status)}</strong></div>
     <h3 style="font-size:20px">${mine?esc(w.category):esc(w.employee_name)+' · '+esc(w.category)}</h3>
     <div class="chips">${lvl}</div>
@@ -2490,7 +2490,7 @@ function wuCard(w,mine){
 function renderWriteups(){
   const kind=wuKind();
   const mine=wuRows.filter(w=>w.employee_id===me.id);
-  const others=wuRows.filter(w=>w.employee_id!==me.id);
+  const others=wuRows.filter(w=>w.employee_id!==me.id&&w.store===store);   // only the store selected at the top
   const review=others.filter(w=>w.status==='recommended'&&can('writeups.issue'));
   const toAck=mine.filter(w=>w.status==='issued').length;
   const badge=toAck+review.length; $('#wuCount').textContent=badge; $('#wuCount').hidden=!badge;
