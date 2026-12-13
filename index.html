@@ -110,6 +110,8 @@ textarea{min-height:90px;resize:vertical}
 .checks{display:flex;gap:16px;flex-wrap:wrap}
 details.perms{margin-top:12px}details.perms summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
 .sech{font-size:22px;margin:16px 0 8px}
+.rpmeta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:8px 0 0}.rpmeta dt{color:var(--mute)}.rpmeta dd{margin:0;font-weight:600}
+.rpbody textarea{margin-top:8px}
 .push{background:var(--card);border:1.5px solid var(--brand-y);border-radius:14px;padding:14px 16px;margin:0 0 14px}
 .push p{margin:0 0 10px}
 .push .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -202,7 +204,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
       <button type="button" data-tab="writeups" hidden>Write-ups<span class="badge" id="wuCount" hidden></span></button>
       <button type="button" data-tab="people" hidden>People<span class="badge" id="pendingCount" hidden></span></button>
       <button type="button" data-tab="audit" hidden>Audit log</button>
-      <button type="button" class="soon" id="reportLink">Shift report · soon</button>
+      <button type="button" data-tab="reports" hidden>Shift reports<span class="badge" id="rpCount" hidden></span></button>
     </nav>
 
     <div id="view-prep">
@@ -308,6 +310,48 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
         <div style="margin-top:14px"><button type="button" class="primary" id="wuSave">Issue write-up</button></div>
       </section>
       <div id="wuList"></div>
+    </div>
+
+    <div id="view-reports" hidden>
+      <div id="rpPick" class="banner info" hidden>Tap your store above to write a shift report.</div>
+      <section class="card" id="rpForm" hidden>
+        <h2>Shift report</h2>
+        <dl class="rpmeta"><dt>Store</dt><dd><span class="storetag" data-storename></span></dd><dt>Manager</dt><dd id="rpManager"></dd></dl>
+        <div class="row2">
+          <div><label class="f" for="rpDate">Report date</label><input type="date" id="rpDate"></div>
+          <div><label class="f" id="rpShiftLbl">Shift</label><div class="seg" role="group" aria-labelledby="rpShiftLbl" id="rpShift"></div></div>
+        </div>
+        <p class="hint" id="rpDateHint" style="margin-top:6px"></p>
+        <div class="err" id="rpDateErr" hidden>Pick today, or yesterday if your shift ended after midnight.</div>
+        <div class="err" id="rpShiftErr" hidden>Pick AM or PM.</div>
+        <label class="f" for="rpSummary">Shift summary</label>
+        <textarea id="rpSummary" maxlength="2000" placeholder="How did the shift go? Anything the GM should know?"></textarea>
+        <div class="err" id="rpSumErr" hidden>Add a short summary.</div>
+        <div id="rpSections" style="margin-top:8px"></div>
+        <label class="f">Photos (optional)</label>
+        <label class="filebtn"><input type="file" id="rpPhotoIn" accept="image/*" multiple>Add photos</label>
+        <div class="photos" id="rpThumbs"></div>
+        <div id="rpFail" class="banner" hidden role="alert" style="margin-top:14px"></div>
+        <div style="margin-top:16px"><button type="button" class="primary" id="rpSave">Submit Shift Report</button></div>
+      </section>
+      <section class="card done" id="rpDone" hidden>
+        <div class="tick" aria-hidden="true">✓</div>
+        <h2>Shift report submitted</h2>
+        <p id="rpDoneText"></p>
+        <button type="button" class="ghost" id="rpAnother">Start another report</button>
+      </section>
+      <div id="rpLists">
+        <h2 class="sech" id="rpOpenH" hidden>Open handoffs</h2>
+        <div id="rpOpen"></div>
+        <h2 class="sech">Reports</h2>
+        <div class="filters rpf">
+          <div><label class="f" for="rpfStore">Store</label><select id="rpfStore"></select></div>
+          <div><label class="f" for="rpfShift">Shift</label><select id="rpfShift"><option value="">AM and PM</option><option value="AM">AM</option><option value="PM">PM</option></select></div>
+          <div><label class="f" for="rpfDate">Date</label><input type="date" id="rpfDate"></div>
+          <div style="align-self:end"><button type="button" class="ghost" id="rpfClear" style="width:100%">Clear filters</button></div>
+        </div>
+        <div id="rpList"></div>
+      </div>
     </div>
 
     <div id="view-people" hidden>
@@ -456,9 +500,8 @@ async function route(force){
   $('#globalMsg').hidden=$('#globalMsg').classList.contains('bad')?true:$('#globalMsg').hidden;
   show('app');
   $('#subName').textContent=profile.full_name||me.email;
-  const TAB_PERM={writeups:['announcements.read','writeups.document','writeups.recommend','writeups.issue'],prep:['prep.record'],saved:['prep.view'],news:['announcements.read'],msgs:['messages.send','messages.read_all'],people:['people.view','people.manage'],audit:['audit.view']};
+  const TAB_PERM={writeups:['announcements.read','writeups.document','writeups.recommend','writeups.issue'],prep:['prep.record'],saved:['prep.view'],news:['announcements.read'],msgs:['messages.send','messages.read_all'],people:['people.view','people.manage'],audit:['audit.view'],reports:['reports.submit','reports.review']};
   $$('.tabs [data-tab]').forEach(b=>b.hidden=!(TAB_PERM[b.dataset.tab]||[]).some(can));
-  $('#reportLink').hidden=!can('prep.record');
   if(can('people.manage'))loadPeople();
   loadWriteups(); $('#wuDate').value=$('#wuDate').value||bizNow().date; $('#wuDate').max=local().date;
   if(!$('#wuCat').options.length){$('#wuCat').innerHTML=opts([['','Pick one'],...WU_CATS.map(x=>[x,x])],'');$('#wuLevel').innerHTML=opts([['','Pick one'],...WU_LEVELS.map(x=>[x,x])],'')}
@@ -469,6 +512,7 @@ async function route(force){
   const saved=ls.get('ab.store');
   setStore(myStores().includes(store)?store:myStores().includes(saved)?saved:myStores().includes(profile.home_store)?profile.home_store:myStores()[0]||null);
   setTab(tab);
+  if(tab!=='reports'&&(can('reports.submit')||can('reports.review')))loadReports();
   startComms();
   refreshPush();
 }
@@ -567,6 +611,180 @@ $('#pushToggle').addEventListener('click',async()=>{
 });
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const t=e.data&&e.data.tab;if(t&&profile&&profile.status==='active')setTab(t)});
 window.addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t&&t!==tab&&profile&&profile.status==='active')setTab(t)});
+// ---------- shift reports ----------
+const RP_SECTIONS=[
+  ['staffing','Staffing','Call-outs, late arrivals, coverage changes, or training completed'],
+  ['guest_issues','Guest issues','What happened and how you handled it'],
+  ['equipment','Equipment and inventory','Equipment problems, 86’d items, or products running low'],
+  ['handoff','Handoff for the next manager','Unfinished work, restocking, or follow-up needed']];
+const RP_BUCKET='report-photos';
+let rp=null, rpStore=null, rpPhotos=[], rpSaving=false, rpRows=[], rpOpen=[], rpResolving=null, rpSeq=0;
+const rpKey=()=>`ab.rpdraft.${me.id}.${store}`;
+const rpFresh=()=>{const b=bizNow();return {id:uuid(),date:b.date,shift:b.shift,summary:'',has:{},text:{}}};
+const rpSaveDraft=()=>{if(me&&store&&rp)ls.set(rpKey(),rp)};
+const slugOf=s=>s==='Baton Rouge'?'baton-rouge':'prairieville';
+const pressed=(sel,b)=>$$(sel+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+
+function rpEnsure(){
+  const ok=!!store&&can('reports.submit')&&myStores().includes(store);
+  $('#rpPick').hidden=!can('reports.submit')||!!store;
+  $('#rpForm').hidden=!ok||!$('#rpDone').hidden;
+  if(!ok)return;
+  if(rpStore!==store||!rp){rpStore=store;const d=ls.get(rpKey());rp=d&&d.id?d:rpFresh();rpPhotos.forEach(p=>URL.revokeObjectURL(p.url));rpPhotos=[];rpPaint()}
+}
+function rpPaint(){
+  const b=bizNow(), today=local().date;
+  if(rp.date<addDays(today,-1))rp.date=b.date;
+  $('#rpDate').value=rp.date; $('#rpDate').max=today; $('#rpDate').min=addDays(today,-1);
+  $('#rpDateHint').textContent=rp.date!==today?`${prettyDate(rp.date)} · use this for a shift that ended after midnight.`:`Today, ${prettyDate(today)}. If your shift ended after midnight, pick yesterday.`;
+  $('#rpManager').textContent=profile.full_name||me.email;
+  $('#rpShift').innerHTML=['AM','PM'].map(s=>`<button type="button" data-v="${s}" aria-pressed="${rp.shift===s}">${s}</button>`).join('');
+  $('#rpSummary').value=rp.summary;
+  $('#rpSections').innerHTML=RP_SECTIONS.map(([k,n,ph])=>`<div class="item" id="rps-${k}"><div class="name">${esc(n)}</div>
+    <div class="seg" role="group" aria-label="${esc(n)}" data-sec="${k}"><button type="button" data-v="none" aria-pressed="${rp.has[k]===false}">None</button><button type="button" data-v="add" aria-pressed="${rp.has[k]===true}">Add details</button></div>
+    <div class="rpbody" ${rp.has[k]?'':'hidden'}><textarea data-text="${k}" maxlength="2000" placeholder="${esc(ph)}">${esc(rp.text[k]||'')}</textarea></div>
+    <div class="err" hidden>Tap None, or add details.</div></div>`).join('');
+  rpThumbs();
+}
+function rpThumbs(){
+  $('#rpThumbs').innerHTML=rpPhotos.map((p,i)=>`<figure><img src="${p.url}" alt="Photo ${i+1}"><button type="button" data-rm="${i}" aria-label="Remove photo ${i+1}">×</button></figure>`).join('');
+}
+$('#rpForm').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||!rp||rpSaving)return;
+  const g=b.parentElement;
+  if(g.id==='rpShift'){rp.shift=b.dataset.v;pressed('#rpShift',b);$('#rpShiftErr').hidden=true;rpSaveDraft();return}
+  if(b.dataset.rm!=null){const [p]=rpPhotos.splice(+b.dataset.rm,1);URL.revokeObjectURL(p.url);rpThumbs();return}
+  const k=g.dataset&&g.dataset.sec; if(!k)return;
+  rp.has[k]=b.dataset.v==='add'; pressed(`[data-sec="${k}"]`,b);
+  const it=$('#rps-'+k); it.classList.remove('missing'); it.querySelector('.err').hidden=true;
+  it.querySelector('.rpbody').hidden=!rp.has[k]; if(rp.has[k])it.querySelector('textarea').focus();
+  rpSaveDraft();
+});
+$('#rpForm').addEventListener('input',e=>{
+  const k=e.target.dataset&&e.target.dataset.text;
+  if(k&&rp){rp.text[k]=e.target.value;const it=$('#rps-'+k);it.classList.remove('missing');it.querySelector('.err').hidden=true;rpSaveDraft()}
+});
+$('#rpSummary').addEventListener('input',e=>{rp.summary=e.target.value;$('#rpSumErr').hidden=true;rpSaveDraft()});
+$('#rpDate').addEventListener('change',e=>{if(e.target.value&&rp){rp.date=e.target.value;$('#rpDateErr').hidden=true;rpSaveDraft();rpPaint()}});
+$('#rpPhotoIn').addEventListener('change',e=>{
+  for(const f of e.target.files){if(rpPhotos.length>=6)break;rpPhotos.push({file:f,url:URL.createObjectURL(f)})}
+  e.target.value=''; rpThumbs();
+  if(rpPhotos.length>=6)banner($('#rpFail'),'Up to 6 photos per report.','info');
+});
+function rpValidate(){
+  let first=null; const miss=el=>{first=first||el};
+  const today=local().date;
+  if(!rp.date||rp.date>today||rp.date<addDays(today,-1)){$('#rpDateErr').hidden=false;miss($('#rpDate'))}
+  if(!['AM','PM'].includes(rp.shift)){$('#rpShiftErr').hidden=false;miss($('#rpShift'))}
+  if(!rp.summary.trim()){$('#rpSumErr').hidden=false;miss($('#rpSummary'))}
+  for(const [k] of RP_SECTIONS){
+    if(rp.has[k]===false)continue;
+    if(rp.has[k]&&(rp.text[k]||'').trim())continue;
+    const it=$('#rps-'+k); it.classList.add('missing'); it.querySelector('.err').hidden=false; miss(it);
+  }
+  if(first){first.scrollIntoView({block:'center'});if(first.focus)first.focus({preventScroll:true});return false}
+  return true;
+}
+$('#rpSave').addEventListener('click',async()=>{
+  if(rpSaving||!rp)return;
+  $('#rpFail').hidden=true;
+  if(!rpValidate())return;
+  rpSaving=true; const btn=$('#rpSave'); btn.disabled=true; btn.textContent='Saving…';
+  try{
+    const paths=[];
+    for(const [i,p] of rpPhotos.entries()){
+      if(!p.path){
+        btn.textContent=`Uploading photo ${i+1} of ${rpPhotos.length}…`;
+        const small=await shrink(p.file);
+        const path=`${slugOf(store)}/${rp.date}/${rp.id}/${i+1}.jpg`;
+        const {error}=await withTimeout(sb.storage.from(RP_BUCKET).upload(path,small?small.blob:p.file,{contentType:small?small.type:(p.file.type||'image/jpeg'),upsert:false}),60000);
+        if(error&&!/exists|duplicate/i.test(error.message||''))throw error;
+        p.path=path;
+      }
+      paths.push(p.path);
+    }
+    btn.textContent='Saving…';
+    const row={id:rp.id,store,business_date:rp.date,shift:rp.shift,summary:rp.summary.trim(),photo_paths:paths};
+    for(const [k] of RP_SECTIONS)row[k]=rp.has[k]?rp.text[k].trim():null;
+    const {error}=await withTimeout(sb.from('shift_reports').insert(row),20000);
+    if(error&&error.code!=='23505')throw error; // 23505 = an earlier try already saved it
+    ls.del(rpKey());
+    $('#rpDoneText').textContent=`${store} · ${prettyDate(row.business_date)} · ${row.shift} shift · ${profile.full_name||me.email}${row.handoff?' · handoff left for the next manager':''}`;
+    $('#rpForm').hidden=true; $('#rpDone').hidden=false; window.scrollTo(0,0);
+    rpPhotos.forEach(p=>URL.revokeObjectURL(p.url)); rpPhotos=[]; rp=null;
+    loadReports();
+  }catch(err){
+    banner($('#rpFail'),`Not submitted (${friendly(err)}). Everything you entered is still here. Tap Submit Shift Report to try again.`,'bad');
+    $('#rpFail').scrollIntoView({block:'center'});
+  }finally{
+    rpSaving=false; btn.disabled=false; btn.textContent='Submit Shift Report';
+  }
+});
+$('#rpAnother').addEventListener('click',()=>{$('#rpDone').hidden=true;rpStore=null;rpEnsure();window.scrollTo(0,0)});
+
+// Review: filter by store, date and shift
+function rpFilterInit(){
+  const sel=$('#rpfStore'), cur=sel.value, mine=myStores();
+  sel.innerHTML=(mine.length>1?'<option value="">Both stores</option>':'')+mine.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  if([...sel.options].some(o=>o.value===cur))sel.value=cur;
+  $('#rpfDate').max=local().date;
+}
+async function loadReports(){
+  if(!(can('reports.submit')||can('reports.review')))return;
+  rpFilterInit();
+  const seq=++rpSeq, fs=$('#rpfStore').value, fd=$('#rpfDate').value, fsh=$('#rpfShift').value;
+  let q=sb.from('shift_reports').select('*');
+  if(fs)q=q.eq('store',fs); if(fd)q=q.eq('business_date',fd); if(fsh)q=q.eq('shift',fsh);
+  let o=sb.from('shift_reports').select('*').eq('needs_action',true).is('resolved_at',null);
+  if(fs)o=o.eq('store',fs);
+  const [a,b]=await Promise.all([o.order('created_at',{ascending:false}).limit(50),
+    q.order('business_date',{ascending:false}).order('created_at',{ascending:false}).limit(fd?100:40)]);
+  if(seq!==rpSeq)return;
+  if(a.error||b.error){$('#rpList').innerHTML=`<p class="empty">Couldn't load reports (${esc(friendly(a.error||b.error))}).</p>`;return}
+  rpOpen=a.data||[]; rpRows=b.data||[]; renderReports();
+}
+function rpCard(r,open){
+  const secs=RP_SECTIONS.map(([k,n])=>`<dt>${esc(n.split(' ')[0])}</dt><dd>${r[k]?esc(r[k]):'<span class="hint">None</span>'}</dd>`).join('');
+  return `<article class="entry" style="--store:${COLORS[r.store]}">
+    <div class="meta"><span class="storetag ${r.store==='Baton Rouge'?'br':'pv'}">${esc(r.store)}</span><span>${prettyDate(r.business_date)} · ${r.shift} shift</span></div>
+    <h3>${esc(r.submitted_name)}</h3>
+    <div class="meta"><span>Submitted ${when(r.created_at)}</span>${r.needs_action&&!r.resolved_at?'<span class="chip act">Handoff open</span>':''}</div>
+    <p class="note">${esc(r.summary)}</p>
+    <dl>${secs}</dl>
+    ${(r.photo_paths||[]).length?`<button type="button" class="link" data-photos="${r.id}">Show ${r.photo_paths.length} photo${r.photo_paths.length>1?'s':''}</button><div class="photos" id="rpp-${r.id}"></div>`:''}
+    ${r.resolved_at?`<p class="hint" style="margin-top:8px">Handoff handled by ${esc(r.resolved_name)} ${when(r.resolved_at)}${r.resolve_note?`: ${esc(r.resolve_note)}`:''}</p>`:''}
+    ${open?(rpResolving===r.id?`<label class="f" for="rpRes">What was done? (optional)</label><textarea id="rpRes" maxlength="1000"></textarea>
+      <div class="row2" style="margin-top:8px"><button type="button" class="ghost" data-cancel="1">Cancel</button><button type="button" class="primary" style="min-height:48px;font-size:16px" data-resolve="${r.id}">Confirm handled</button></div>`
+      :`<div style="margin-top:8px"><button type="button" class="ghost" data-start="${r.id}">Mark handoff handled</button></div>`):''}
+  </article>`;
+}
+function renderReports(){
+  const n=rpOpen.length, badge=$('#rpCount'); badge.hidden=!n; badge.textContent=n;
+  $('#rpOpenH').hidden=!n;
+  $('#rpOpen').innerHTML=rpOpen.map(r=>rpCard(r,true)).join('');
+  const filtered=$('#rpfDate').value||$('#rpfShift').value;
+  $('#rpList').innerHTML=rpRows.length?rpRows.map(r=>rpCard(r,false)).join(''):`<p class="empty">No reports${filtered?' match these filters':' yet'}.</p>`;
+}
+['#rpfStore','#rpfDate','#rpfShift'].forEach(s=>$(s).addEventListener('change',loadReports));
+$('#rpfClear').addEventListener('click',()=>{$('#rpfDate').value='';$('#rpfShift').value='';loadReports()});
+$('#rpLists').addEventListener('click',async e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  if(b.dataset.start){rpResolving=b.dataset.start;renderReports();$('#rpRes')?.focus();return}
+  if(b.dataset.cancel){rpResolving=null;renderReports();return}
+  if(b.dataset.resolve){
+    if(b.disabled)return; b.disabled=true; b.textContent='Saving…';
+    const {error}=await withTimeout(sb.rpc('resolve_shift_report',{p_id:b.dataset.resolve,p_note:($('#rpRes')?.value||'').trim()}),20000).catch(err=>({error:err}));
+    if(error){b.disabled=false;b.textContent='Confirm handled';banner($('#globalMsg'),`Couldn't mark it handled (${friendly(error)}). Try again.`,'bad');return}
+    rpResolving=null; banner($('#globalMsg'),'Handoff marked handled.','good'); loadReports(); return;
+  }
+  if(b.dataset.photos){
+    const r=[...rpOpen,...rpRows].find(x=>x.id===b.dataset.photos); if(!r)return;
+    b.textContent='Loading photos…';
+    const {data,error}=await sb.storage.from(RP_BUCKET).createSignedUrls(r.photo_paths,3600);
+    if(error){b.textContent=`Couldn't load photos (${friendly(error)})`;return}
+    b.remove(); $('#rpp-'+r.id).innerHTML=(data||[]).filter(x=>x.signedUrl).map((x,i)=>`<a href="${esc(x.signedUrl)}" target="_blank" rel="noopener"><img src="${esc(x.signedUrl)}" alt="Report photo ${i+1}"></a>`).join('');
+  }
+});
 // ---------- store + tabs ----------
 function setStore(s){
   if(profile&&!myStores().includes(s))s=myStores()[0]||null;
@@ -579,6 +797,7 @@ function setStore(s){
   $('#pickStore').hidden=has; $('#noList').hidden=!has||ok;
   $('#prepForm').hidden=!(has&&ok)||!$('#doneView').hidden||!can('prep.record');
   if(tab==='saved')loadEntries();
+  if(tab==='reports'&&profile)rpEnsure();
 }
 function setTab(t){
   const first=[...$$('.tabs [data-tab]')].find(b=>!b.hidden);
@@ -586,14 +805,13 @@ function setTab(t){
   tab=t; if(!location.hash||/^#[a-z]+$/.test(location.hash))try{history.replaceState(null,'','#'+t)}catch{}
   $$('.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit';
-  $('#view-news').hidden=t!=='news'; $('#view-msgs').hidden=t!=='msgs';
-  if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit();
+  $('#view-news').hidden=t!=='news'; $('#view-reports').hidden=t!=='reports'; $('#view-msgs').hidden=t!=='msgs';
+  if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='reports'){rpEnsure();loadReports()}
   if(t==='news'){markSeen('news');renderNews();loadNews()}
   if(t==='msgs'){$('#chatLog').dataset.init='';renderMsgs();loadMsgs()}
 }
 $$('#storeBtns button').forEach(b=>b.addEventListener('click',()=>setStore(b.dataset.store)));
 $$('.tabs [data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
-$('#reportLink').addEventListener('click',()=>banner($('#globalMsg'),'The shift report is the next piece being built. This button will open it.','info'));
 
 // ---------- prep form ----------
 const segHTML=(key,opts)=>`<div class="seg" role="group" data-key="${key}">${opts.map(o=>`<button type="button" data-v="${o}" aria-pressed="false">${o}</button>`).join('')}</div>`;
