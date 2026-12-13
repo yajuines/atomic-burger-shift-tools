@@ -90,3 +90,9 @@ Homebase stays the place the schedule is made; this app only shows it.
 
 People are matched by email: staff must use the same email in Homebase and in this app.
 Crew see their own shifts; Shift Managers and up see their stores' schedule.
+
+## Assigned tasks
+
+Run `tasks.sql` in the Supabase SQL Editor. Owners, GMs and Lead Managers get an
+"Assign a task" button in Tasks: to one person, a role at a store, or the whole store;
+once or repeating; optionally with a required photo. Everyone sees only their own tasks.

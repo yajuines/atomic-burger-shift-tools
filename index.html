@@ -164,6 +164,13 @@ footer#foot{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .welcard li svg{width:26px;height:26px;flex:none;color:var(--brand-r)}.welcard li b{display:block}
 .weldots{display:flex;gap:8px;justify-content:center;margin:16px 0}.weldots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.weldots i.on{background:var(--brand-r)}
 .welbtns{display:flex;gap:12px;align-items:center}.welbtns .primary{flex:1}.welbtns .link{min-height:48px;padding:0 10px}
+.tkcard{border:1.5px solid var(--line);border-radius:14px;padding:14px;margin:0 0 10px;background:var(--bg)}
+.tkcard.overdue{border-color:var(--out)}.tkcard.done{opacity:.75}.tkcard b{font-size:17px}.tkcard small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.tkcard .tkd{margin:8px 0 0;font-size:15px;white-space:pre-wrap}.tkcard .tkact{display:flex;gap:8px;margin-top:12px;align-items:center}.tkcard .tkact .primary{min-height:52px;font-size:17px}
+.tkcard .tkact .ghost{flex:none}.tkflag{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:2px 6px;margin-right:6px;background:var(--out);color:#fff;vertical-align:middle}
+.tkok{color:var(--ok);font-weight:700;margin-top:10px}.tkphotoname{font-size:14px;color:var(--mute)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.days button{min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-weight:700;padding:0}
+.days button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .homestar{display:block;width:100%;text-align:start;border:0;border-radius:14px;padding:14px 16px;margin:0 0 14px;background:linear-gradient(135deg,var(--brand-y),#ffe27a);color:#1a1817;font-weight:600}
 .homestar b{display:block;font-size:18px}
 .givestar{font-size:14px}
@@ -286,8 +293,39 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
     </div>
     <div id="view-tasks" hidden>
       <h2 class="sech" id="taskHead">Today</h2>
-      <p class="hint">Updated as things get done. Tap one to go there.</p>
-      <div id="taskList"></div>
+      <div id="tkMineWrap" hidden><h3 class="sech" style="margin-top:4px">Assigned to you</h3><div id="tkMine"></div></div>
+      <div id="tkAutoWrap"><h3 class="sech" id="tkAutoHead" style="margin-top:4px" hidden>Also on your list</h3>
+      <p class="hint" id="tkAutoHint">Updated as things get done. Tap one to go there.</p>
+      <div id="taskList"></div></div>
+      <section id="tkAssignWrap" hidden style="margin-top:22px">
+        <div class="banner good" id="tkOk" hidden></div>
+        <button type="button" class="primary" id="tkNew">＋ Assign a task</button>
+        <form id="tkForm" class="card" hidden novalidate>
+          <h2 style="margin-top:0">Assign a task</h2>
+          <label class="f" for="tkStore">Store</label><select id="tkStore"></select>
+          <label class="f" for="tkTitle">Task</label><input id="tkTitle" maxlength="120" placeholder="e.g. Deep clean the shake machine">
+          <div class="err" id="tkTitleErr" hidden>Type what needs to be done.</div>
+          <label class="f" for="tkDetails">Details (optional)</label><textarea id="tkDetails" rows="2" maxlength="1000" placeholder="Anything they need to know"></textarea>
+          <label class="f">Assign to</label>
+          <div class="seg" id="tkType"><button type="button" data-v="person" aria-pressed="true">A person</button><button type="button" data-v="role" aria-pressed="false">A role</button><button type="button" data-v="store" aria-pressed="false">Whole store</button></div>
+          <div id="tkPersonWrap"><label class="f" for="tkPerson">Who</label><select id="tkPerson"></select><div class="err" id="tkPersonErr" hidden>Pick someone.</div></div>
+          <div id="tkRoleWrap" hidden><label class="f" for="tkRole">Which role</label><select id="tkRole"><option value="crew">Crew</option><option value="shift_manager">Shift Managers</option><option value="lead_manager">Lead Managers</option></select>
+            <p class="hint">Whoever in that role does it first marks it done.</p></div>
+          <label class="f">How often</label>
+          <div class="seg" id="tkRepeat"><button type="button" data-v="once" aria-pressed="true">Once</button><button type="button" data-v="daily" aria-pressed="false">Daily</button><button type="button" data-v="weekdays" aria-pressed="false">Some days</button><button type="button" data-v="weekly" aria-pressed="false">Weekly</button></div>
+          <div id="tkDaysWrap" hidden><label class="f">Which days</label><div class="days" id="tkDays"></div><div class="err" id="tkDaysErr" hidden>Pick at least one day.</div></div>
+          <label class="f" for="tkDate" id="tkDateLbl">Due date</label><input type="date" id="tkDate">
+          <label class="f" for="tkTime">Due by (optional)</label><input type="time" id="tkTime">
+          <label class="check"><input type="checkbox" id="tkPhoto"> Require a photo when it’s done</label>
+          <div class="banner bad" id="tkFail" hidden></div>
+          <button type="submit" class="primary" id="tkSave">Assign task</button>
+          <button type="button" class="link" id="tkCancel" style="width:100%;margin-top:8px">Cancel</button>
+        </form>
+        <h2 class="sech" style="margin-top:24px">Store tasks</h2>
+        <div class="row2"><div><label class="f" for="tkfStore">Store</label><select id="tkfStore"></select></div><div><label class="f" for="tkfDate">Day</label><input type="date" id="tkfDate"></div></div>
+        <p class="hint" id="tkSum"></p>
+        <div id="tkAll"></div>
+      </section>
     </div>
     <div id="view-more" hidden>
       <div class="mehead" id="meHead"></div>
@@ -668,7 +706,7 @@ $('#npGo').addEventListener('click',async()=>{
   try{const {error}=await sb.auth.updateUser({password:pw});if(error)throw error;recovering=false;banner($('#globalMsg'),'Password saved.','good');route()}
   catch(err){banner(B,friendly(err),'bad')} finally{$('#npGo').disabled=false}
 });
-$('#signOut').addEventListener('click',async()=>{stopComms();await dropPush();['#wofStore','#rpfStore','#sfStore','#sfEmp'].forEach(x=>$(x).innerHTML='');$$('.tabs .badge').forEach(b=>{b.hidden=true;b.textContent=''});stars=[];starTargets=[];star=null;shiftsMine=[];shiftsStore=[];shStatus=null;$('#shStore').innerHTML='';$('#homeShift').hidden=true;$('#welcome').hidden=true;$('#sfMonth').value='';$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='home';route()});
+$('#signOut').addEventListener('click',async()=>{stopComms();await dropPush();['#wofStore','#rpfStore','#sfStore','#sfEmp'].forEach(x=>$(x).innerHTML='');$$('.tabs .badge').forEach(b=>{b.hidden=true;b.textContent=''});stars=[];starTargets=[];star=null;shiftsMine=[];shiftsStore=[];shStatus=null;tkMine=[];tkAll=[];tkPeople=[];tkState={};$('#tkfStore').innerHTML='';$('#tkStore').innerHTML='';$('#tkfDate').value='';$('#tkForm').hidden=true;$('#tkNew').hidden=false;$('#tkOk').hidden=true;$('#shStore').innerHTML='';$('#homeShift').hidden=true;$('#welcome').hidden=true;$('#sfMonth').value='';$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='home';route()});
 $('#checkAgain').addEventListener('click',()=>route(true));
 
 sb.auth.onAuthStateChange((ev,session)=>{
@@ -1225,11 +1263,14 @@ async function loadTasks(){
   const [a,b]=await Promise.all(jobs.map(j=>j?j.then(r=>r,()=>({error:true})):Promise.resolve(null)));
   if(seq!==tSeq)return;
   tdata={prep:a&&!a.error?a.data||[]:null,report:b&&!b.error?b.data||[]:null};
+  await loadMyTasks(seq);
+  if(seq!==tSeq)return;
   renderTasks(); if(tab==='home')renderHome(); syncNav();
 }
 function taskList(){
   if(!profile||!me)return [];
   const out=[], b=bizNow(), sh=b.shift;
+  (typeof tkMine!=='undefined'?tkMine:[]).forEach(t=>out.push({label:t.title,sub:tkSub(t),done:!!t.done_id,tab:'tasks',assigned:true,overdue:t.overdue}));
   if(tdata.prep&&store){const done=tdata.prep.some(x=>x.shift===sh);out.push({label:`Record ${sh} prep`,sub:store,done,tab:'prep'})}
   if(tdata.report&&store){const done=tdata.report.some(x=>x.shift===sh);out.push({label:`Submit the ${sh} shift report`,sub:'Before you leave',done,tab:'reports'})}
   const ho=(typeof rpOpen!=='undefined'?rpOpen:[]).filter(r=>!store||r.store===store).length;
@@ -1252,7 +1293,10 @@ const taskRow=x=>`<button type="button" class="task ${x.done?'done':''}" data-go
 function renderTasks(){
   const list=taskList(), open=list.filter(x=>!x.done).length;
   $('#taskHead').textContent=open?`${open} thing${open>1?'s':''} to do today`:'You’re all set for today';
-  $('#taskList').innerHTML=list.length?list.map(taskRow).join(''):'<p class="empty">Nothing on your list right now. Nice work!</p>';
+  const auto=list.filter(x=>!x.assigned);
+  $('#taskList').innerHTML=auto.length?auto.map(taskRow).join(''):(tkMine.length?'':'<p class="empty">Nothing on your list right now. Nice work!</p>');
+  $('#tkAutoHead').hidden=!(tkMine.length&&auto.length); $('#tkAutoHint').hidden=!auto.length;
+  renderMyTasks();
   if(tab==='home')renderHome();
 }
 function renderHome(){
@@ -1345,6 +1389,121 @@ $('#shRefresh').addEventListener('click',async()=>{
   const b=$('#shRefresh'); if(b.disabled)return; b.disabled=true; b.textContent='Checking Homebase…';
   await sb.rpc('request_shift_sync').then(()=>{},()=>{});
   setTimeout(async()=>{await loadShifts(false);b.disabled=false;b.textContent='Refresh from Homebase'},8000);
+});
+// ---------- Assigned tasks ----------
+const TK_BUCKET='task-photos', DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], DAYL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const ROLE_PL={crew:'Crew',shift_manager:'Shift Managers',lead_manager:'Lead Managers',gm:'General Managers'};
+let tkMine=[], tkAll=[], tkPeople=[], tkState={}, tkForm=null, tkSaving=false, tkAllSeq=0;
+const tkWho=t=>t.assign_type==='person'?(t.assignee_name||'Someone'):t.assign_type==='role'?`${ROLE_PL[t.assignee_role]||t.assignee_role} · ${t.store}`:`Everyone · ${t.store}`;
+const tkWhen=t=>t.repeat==='once'?`Due ${prettyDate(t.start_date)}`:t.repeat==='daily'?'Every day':t.repeat==='weekly'?`Every ${DAYL[new Date(t.start_date+'T12:00').getDay()]}`:(t.weekdays||[]).map(d=>DAYN[d]).join(', ');
+const tkTime=t=>t.due_time?'by '+new Date('2000-01-01T'+t.due_time).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';
+function tkSub(t){return [t.overdue?'Overdue':t.repeat==='once'?'Due '+(t.start_date===bizNow().date?'today':prettyDate(t.start_date)):'Today',tkTime(t),t.store,t.assign_type!=='person'?tkWho(t).split(' · ')[0]:''].filter(Boolean).join(' · ')}
+async function loadMyTasks(seq){
+  if(!profile||profile.status!=='active')return;
+  const r=await sb.rpc('tasks_for',{p_date:bizNow().date,p_all:false}).then(x=>x,()=>({error:true}));
+  if(seq!==undefined&&seq!==tSeq)return;
+  if(!r.error)tkMine=r.data||[];
+}
+function renderMyTasks(){
+  $('#tkMineWrap').hidden=!tkMine.length;
+  $('#tkMine').innerHTML=tkMine.map(t=>{const st=tkState[t.id]||{}, done=!!t.done_id;
+    return `<div class="tkcard${t.overdue&&!done?' overdue':''}${done?' done':''}" data-tk="${t.id}">
+      <b>${t.overdue&&!done?'<span class="tkflag">OVERDUE</span>':''}${esc(t.title)}</b><small>${esc(tkSub(t))}${t.created_name?' · from '+esc(t.created_name):''}</small>
+      ${t.details?`<p class="tkd">${esc(t.details)}</p>`:''}
+      ${done?`<div class="tkok">✓ Done by ${esc(t.done_name||'someone')} at ${esc(prettyTime(t.done_at))}</div>${t.done_name===profile.full_name?`<button type="button" class="link" data-tkundo="${t.done_id}">Undo</button>`:''}`
+      :`<div class="tkact">${t.needs_photo||st.file?`<label class="ghost" style="display:flex;align-items:center">📷 ${st.file?'Change':'Add'} photo<input type="file" accept="image/*" capture="environment" data-tkfile="${t.id}" hidden></label>`:''}<button type="button" class="primary" data-tkgo="${t.id}"${st.busy?' disabled':''}>${st.busy?'Saving…':'Done'}</button></div>
+        ${st.file?`<div class="tkphotoname">Photo ready: ${esc(st.file.name||'photo')}</div>`:t.needs_photo?'<div class="tkphotoname">A photo is required for this one.</div>':''}
+        <div class="err" ${st.err?'':'hidden'}>${esc(st.err||'')}</div>`}</div>`}).join('');
+}
+$('#tkMine').addEventListener('change',e=>{const i=e.target.closest('[data-tkfile]');if(!i||!i.files[0])return;const id=i.dataset.tkfile;tkState[id]={...(tkState[id]||{}),file:i.files[0],err:''};renderMyTasks()});
+$('#tkMine').addEventListener('click',async e=>{
+  const u=e.target.closest('[data-tkundo]');
+  if(u){u.disabled=true;const r=await sb.rpc('undo_task',{p_done:u.dataset.tkundo}).then(x=>x,()=>({error:{}}));if(!r.error){await loadMyTasks();renderTasks();syncNav()}else u.disabled=false;return}
+  const b=e.target.closest('[data-tkgo]'); if(!b)return;
+  const t=tkMine.find(x=>x.id===b.dataset.tkgo); if(!t)return;
+  const st=tkState[t.id]=tkState[t.id]||{}; if(st.busy)return;
+  if(t.needs_photo&&!st.file){st.err='Add a photo first.';renderMyTasks();return}
+  st.busy=true; st.err=''; st.doneId=st.doneId||uuid(); renderMyTasks();
+  try{
+    let path=null;
+    if(st.file){
+      path=st.path||`${slugOf(t.store)}/${t.id}/${t.for_date}-${st.doneId}.jpg`;
+      if(!st.path){const small=await shrink(st.file);
+        const {error}=await withTimeout(sb.storage.from(TK_BUCKET).upload(path,small?small.blob:st.file,{contentType:small?small.type:(st.file.type||'image/jpeg'),upsert:false}),60000);
+        if(error&&!/exists|duplicate/i.test(error.message||''))throw error; st.path=path}
+    }
+    const {error}=await withTimeout(sb.rpc('complete_task',{p_id:st.doneId,p_task:t.id,p_date:t.for_date,p_photo:path,p_note:''}),20000);
+    if(error)throw error;
+    delete tkState[t.id]; await loadMyTasks(); renderTasks(); syncNav(); if(can('tasks.assign'))loadAllTasks();
+  }catch(err){st.busy=false;st.err='Not saved. '+(err&&err.message&&!/fetch|network|timed out/i.test(err.message)?err.message:'Check your connection and try again.');renderMyTasks()}
+});
+// assigning
+const segVal=id=>$(`#${id} [aria-pressed=true]`)?.dataset.v;
+function segSet(id,v){$$(`#${id} button`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+$('#tkDays').innerHTML=DAYN.map((d,i)=>`<button type="button" data-d="${i}" aria-pressed="false">${d[0]}${d[1]}</button>`).join('');
+function tkPaint(){
+  const ty=segVal('tkType'), rp=segVal('tkRepeat');
+  $('#tkPersonWrap').hidden=ty!=='person'; $('#tkRoleWrap').hidden=ty!=='role'; $('#tkDaysWrap').hidden=rp!=='weekdays';
+  $('#tkDateLbl').textContent=rp==='once'?'Due date':'Starting';
+  const st=$('#tkStore').value, cur=$('#tkPerson').value;
+  $('#tkPerson').innerHTML=opts([['','Pick someone'],...tkPeople.filter(p=>p.id!==me.id&&(p.stores||[]).includes(st)).map(p=>[p.id,`${p.full_name} · ${ROLE_NAMES[p.role]||p.role}`])],cur);
+}
+['tkType','tkRepeat'].forEach(id=>$('#'+id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;segSet(id,b.dataset.v);tkPaint()}));
+$('#tkDays').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');$('#tkDaysErr').hidden=true});
+$('#tkStore').addEventListener('change',tkPaint);
+$('#tkNew').addEventListener('click',async()=>{
+  $('#tkOk').hidden=true; $('#tkNew').hidden=true; $('#tkForm').hidden=false; tkForm={id:uuid()};
+  const st=myStores(); $('#tkStore').innerHTML=opts(st.map(x=>[x,x]),st.includes(store)?store:st[0]);
+  $('#tkDate').value=bizNow().date; $('#tkDate').min=bizNow().date;
+  const r=await sb.rpc('task_people').then(x=>x,()=>({error:true})); if(!r.error)tkPeople=r.data||[]; tkPaint(); $('#tkTitle').focus();
+});
+function tkReset(){['#tkTitle','#tkDetails','#tkTime'].forEach(x=>$(x).value='');$('#tkPhoto').checked=false;segSet('tkType','person');segSet('tkRepeat','once');$$('#tkDays button').forEach(b=>b.setAttribute('aria-pressed','false'));$('#tkFail').hidden=true;['#tkTitleErr','#tkPersonErr','#tkDaysErr'].forEach(x=>$(x).hidden=true)}
+$('#tkCancel').addEventListener('click',()=>{$('#tkForm').hidden=true;$('#tkNew').hidden=false;tkReset();tkForm=null});
+$('#tkForm').addEventListener('submit',async e=>{
+  e.preventDefault(); if(tkSaving||!tkForm)return;
+  const ty=segVal('tkType'), rp=segVal('tkRepeat'), days=$$('#tkDays [aria-pressed=true]').map(b=>+b.dataset.d);
+  let bad=false; const need=(c,el)=>{$(el).hidden=!c;if(c&&!bad){bad=true;$(el).scrollIntoView({block:'center'})}};
+  need(!$('#tkTitle').value.trim(),'#tkTitleErr'); need(ty==='person'&&!$('#tkPerson').value,'#tkPersonErr'); need(rp==='weekdays'&&!days.length,'#tkDaysErr');
+  if(bad)return;
+  tkSaving=true; const btn=$('#tkSave'); btn.disabled=true; btn.textContent='Saving…'; $('#tkFail').hidden=true;
+  const who=ty==='person'?($('#tkPerson').selectedOptions[0]?.textContent||'').split(' · ')[0]:ty==='role'?ROLE_PL[$('#tkRole').value]:'everyone';
+  try{
+    const {error}=await withTimeout(sb.rpc('create_task',{p_id:tkForm.id,p_store:$('#tkStore').value,p_title:$('#tkTitle').value.trim(),p_details:$('#tkDetails').value.trim(),
+      p_type:ty,p_assignee:ty==='person'?$('#tkPerson').value:null,p_role:ty==='role'?$('#tkRole').value:null,p_repeat:rp,p_weekdays:days,
+      p_start:$('#tkDate').value||bizNow().date,p_due_time:$('#tkTime').value||null,p_needs_photo:$('#tkPhoto').checked}),20000);
+    if(error)throw error;
+    banner($('#tkOk'),`✓ Task assigned to ${who} at ${$('#tkStore').value}.`,'good');
+    $('#tkForm').hidden=true; $('#tkNew').hidden=false; tkReset(); tkForm=null; window.scrollTo(0,$('#tkAssignWrap').offsetTop-80);
+    loadAllTasks(); loadTasks();
+  }catch(err){banner($('#tkFail'),'Not saved. '+(err&&err.message&&!/fetch|network|timed out/i.test(err.message)?err.message:'Check your connection and try again. Your entry is still here.'),'bad')}
+  finally{tkSaving=false;btn.disabled=false;btn.textContent='Assign task'}
+});
+// store overview
+async function loadAllTasks(){
+  if(!can('tasks.assign'))return;
+  const st=myStores(); if($('#tkfStore').options.length!==st.length)$('#tkfStore').innerHTML=opts(st.map(x=>[x,x]),st.includes(store)?store:st[0]);
+  if(!$('#tkfDate').value)$('#tkfDate').value=bizNow().date;
+  const seq=++tkAllSeq, r=await sb.rpc('tasks_for',{p_date:$('#tkfDate').value,p_all:true}).then(x=>x,()=>({error:true}));
+  if(seq!==tkAllSeq)return; if(!r.error)tkAll=r.data||[]; renderAllTasks();
+}
+function renderAllTasks(){
+  const rows=tkAll.filter(t=>t.store===$('#tkfStore').value), done=rows.filter(t=>t.done_id).length, od=rows.filter(t=>t.overdue&&!t.done_id).length;
+  $('#tkSum').textContent=rows.length?`${done} of ${rows.length} done${od?` · ${od} overdue`:''}`:'';
+  $('#tkAll').innerHTML=rows.length?rows.map(t=>`<div class="tkcard${t.overdue&&!t.done_id?' overdue':''}" data-tka="${t.id}">
+    <b>${t.overdue&&!t.done_id?'<span class="tkflag">OVERDUE</span>':''}${esc(t.title)}</b><small>${esc(tkWho(t))} · ${esc(tkWhen(t))}${tkTime(t)?' · '+esc(tkTime(t)):''}${t.needs_photo?' · 📷 photo':''}</small>
+    ${t.done_id?`<div class="tkok">✓ Done by ${esc(t.done_name)} at ${esc(prettyTime(t.done_at))}</div>${t.photo_path?`<button type="button" class="link" data-tkpic="${esc(t.photo_path)}">See photo</button>`:''}`:`<small style="margin-top:8px">${t.overdue?'Not done yet':'Not done yet'}</small>`}
+    <div class="tkact">${t.done_id?`<button type="button" class="ghost" data-tkundo2="${t.done_id}">Mark not done</button>`:''}<button type="button" class="ghost" data-tkstop="${t.id}">${t.repeat==='once'?'Remove':'Stop repeating'}</button></div></div>`).join('')
+    :'<p class="empty">No tasks for this store that day.</p>';
+}
+$('#tkfStore').addEventListener('change',renderAllTasks); $('#tkfDate').addEventListener('change',loadAllTasks);
+$('#tkAll').addEventListener('click',async e=>{
+  const pic=e.target.closest('[data-tkpic]');
+  if(pic){const {data:dl}=await sb.storage.from(TK_BUCKET).createSignedUrls([pic.dataset.tkpic],3600).then(x=>x,()=>({}));const data=dl&&dl[0];if(data?.signedUrl){pic.outerHTML=`<img src="${esc(data.signedUrl)}" alt="Task photo" style="width:100%;border-radius:10px;margin-top:8px">`}else pic.textContent='Couldn’t load the photo';return}
+  const u=e.target.closest('[data-tkundo2]'); if(u){u.disabled=true;await sb.rpc('undo_task',{p_done:u.dataset.tkundo2}).then(x=>x,()=>0);loadAllTasks();loadTasks();return}
+  const b=e.target.closest('[data-tkstop]'); if(!b)return;
+  if(b.dataset.armed!=='1'){const was=b.textContent;b.dataset.armed='1';b.textContent='Tap again to confirm';setTimeout(()=>{if(b.isConnected&&!b.disabled){b.dataset.armed='';b.textContent=was}},4000);return}
+  b.disabled=true; const r=await sb.rpc('stop_task',{p_task:b.dataset.tkstop}).then(x=>x,()=>({error:{}}));
+  if(r.error){b.disabled=false;b.textContent='Couldn’t remove. Try again.'}else{loadAllTasks();loadTasks()}
 });
 // ---------- First-time welcome ----------
 let welI=0, welPages=[];
@@ -1485,6 +1644,7 @@ function setTab(t){
   if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='home'){renderHome();loadTasks()} if(t==='tasks'){renderTasks();loadTasks()} if(t==='more')renderMore(); if(t==='stars'){renderStars();ls.set(starSeenKey(),new Date().toISOString());$('#starCount').hidden=true;loadStars()} syncNav(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!can('workorders.submit')||!$('#woForm').hidden;loadWorkOrders()}
   if(t==='news'){markSeen('news');renderNews();loadNews()}
   if(t==='schedule'){renderSchedule();loadShifts(true)}
+  if(t==='tasks'){$('#tkAssignWrap').hidden=!can('tasks.assign');if(can('tasks.assign'))loadAllTasks()}
   if(t==='msgs'){$('#chatLog').dataset.init='';renderMsgs();loadMsgs()}
 }
 $$('#storeBtns button').forEach(b=>b.addEventListener('click',()=>setStore(b.dataset.store)));
