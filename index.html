@@ -60,6 +60,9 @@ textarea{min-height:90px;resize:vertical}
 .pfin{margin-top:8px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}.pfin textarea{min-height:60px}
 .pfsum{font-size:16px;line-height:1.45}.tmperson{width:100%;display:flex;align-items:center;gap:10px;text-align:left;min-height:56px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;margin-bottom:8px}
 .tmperson b{flex:1}.shout{border-top:1px solid var(--line);padding:8px 0;font-size:15px}.shout:first-of-type{border-top:0}
+.snapsec{border-top:1px solid var(--line);padding:10px 0 4px}.snapsec:first-child{border-top:0;padding-top:0}
+.snapsec h4{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}.snapsec h4 .link{font-size:14px}
+.snapli{font-size:15px;padding:3px 0}.snapli small{color:var(--muted,#6b645d)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
 .seg button{min-height:48px;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;font-weight:700;padding:0 4px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -342,6 +345,10 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
         <h2 id="hiText">Hi!</h2>
         <p id="hiDate"></p>
         <p class="line" id="hiLine"></p>
+      </section>
+      <section class="card" id="snapCard" hidden>
+        <h3 class="sech" style="margin:0 0 8px">Store snapshot <span class="storetag" id="snapStore"></span></h3>
+        <div id="snapBody"></div>
       </section>
       <section class="card" id="phoneCard" hidden>
         <h3 class="sech" style="margin-top:0">Add your phone number</h3>
@@ -805,7 +812,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-13.231338';
+const APP_VERSION='2026-12-13.231813';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1671,7 +1678,7 @@ async function loadShifts(kick){
   if(a&&!a.error)shiftsMine=a.data||[];
   shiftsStore=b&&!b.error?b.data||[]:[];
   shStatus=c&&!c.error?c.data:null;
-  renderHomeShift(); renderHomeCrew(); if(tab==='schedule')renderSchedule();
+  renderHomeShift(); renderHomeCrew(); if(tab==='schedule')renderSchedule(); if(tab==='home'&&typeof renderSnap==='function')renderSnap();
 }
 function renderHomeShift(){
   const el=$('#homeShift'), x=shiftsMine[0];
@@ -2117,7 +2124,7 @@ document.addEventListener('click',e=>{
   starOpen({employee:b.dataset.star,store:b.dataset.sstore||'',report:b.dataset.sreport||null,wo:b.dataset.swo||null,label:b.dataset.slabel||''});
 },true);
 // ---------- store + tabs ----------
-function setStore(s){setTimeout(()=>{if(typeof loadStoreProgress==='function'&&profile)loadStoreProgress();if(profile&&tab==='team'&&typeof tmLoad==='function')tmLoad();if(profile&&typeof renderHomeCrew==='function'){renderHomeCrew();if(tab==='schedule')renderSchedule();if(tab==='msgs'&&typeof renderMsgs==='function'){if(typeof mcStore!=='undefined'&&mcStore&&mcStore!==store)mcStore=null;renderMsgs()}}},0);
+function setStore(s){setTimeout(()=>{if(typeof loadStoreProgress==='function'&&profile)loadStoreProgress();if(profile&&tab==='team'&&typeof tmLoad==='function')tmLoad();if(profile&&typeof renderHomeCrew==='function'){renderHomeCrew();if(tab==='home'&&typeof renderSnap==='function')renderSnap();if(tab==='schedule')renderSchedule();if(tab==='msgs'&&typeof renderMsgs==='function'){if(typeof mcStore!=='undefined'&&mcStore&&mcStore!==store)mcStore=null;renderMsgs()}}},0);
   if(profile&&!myStores().includes(s))s=myStores()[0]||null;
   store=STORES.includes(s)?s:null; ls.set('ab.store',store);
   document.documentElement.style.setProperty('--store',COLORS[store]||'#1a1817'); document.documentElement.style.setProperty('--store-ink',INKS[store]||'#fff');
@@ -2142,7 +2149,7 @@ function setTab(t){
   if(t==='news'){markSeen('news');renderNews();loadNews()}
   if(t==='schedule'){renderSchedule();loadShifts(true)}
   if(t==='forms'){fmShowList();loadForms()}
-  if(t==='perf')pfLoadMine(); if(t==='team')tmLoad(); if(t==='home'){loadShouts();tmFlagCount()}
+  if(t==='perf')pfLoadMine(); if(t==='team')tmLoad(); if(t==='home'){loadShouts();tmFlagCount();renderSnap()}
   if(t==='tasks'){$('#tkAssignWrap').hidden=!can('tasks.assign');if(can('tasks.assign'))loadAllTasks()}
   if(t==='msgs'){$('#chatLog').dataset.init='';renderMsgs();loadMsgs()}
 }
@@ -2848,6 +2855,41 @@ $('#tmStations').addEventListener('click',e=>{
     pfRun(ev.target,box,()=>sb.rpc('save_station',{p_id:x.id,p_store:store,p_side:pfSegVal(box,'side')||'FOH',p_name:n,p_opening:box.querySelector('[data-o]').checked,p_closing:box.querySelector('[data-c]').checked,p_active:x.id?box.querySelector('[data-a]').checked:true}),'Station saved.',tmStationsLoad)};
 });
 // Home shout-outs
+
+// ---------- Store snapshot (Owner and GM) ----------
+let snapSeq=0;
+async function renderSnap(){
+  const el=$('#snapCard'); if(!el)return;
+  if(!profile||profile.status!=='active'||!['owner','gm'].includes(profile.role)||!store){el.hidden=true;return}
+  el.hidden=false; const st=store, seq=++snapSeq;
+  $('#snapStore').textContent=st; $('#snapStore').className='storetag '+stCls(st);
+  // who's on now
+  const now=new Date(), on=(typeof shiftsStore!=='undefined'?shiftsStore:[]).filter(x=>x.store===st&&!x.is_open&&new Date(x.start_at)<=now&&new Date(x.end_at)>now);
+  const onHtml=on.length?on.map(x=>`<div class="snapli"><b>${esc(x.employee_name||'Someone')}</b> <small>${x.role?esc(x.role)+' · ':''}until ${esc(prettyTime(x.end_at))}</small></div>`).join('')
+    :`<div class="snapli"><small>No one on the Homebase schedule right now.</small></div>`;
+  // missed messages
+  const mc=can('mgrchat.use')&&typeof mcUnread==='function'?mcUnread(st):0, dm=+($('#msgCount').hidden?0:$('#msgCount').textContent)||0, nw=+($('#newsCount').hidden?0:$('#newsCount').textContent)||0;
+  const miss=[mc?`${mc} in the ${esc(st)} managers’ chat`:'',dm?`${dm} unread message${dm>1?'s':''} (all stores)`:'',nw?`${nw} new announcement${nw>1?'s':''}`:''].filter(Boolean);
+  const missHtml=miss.length?miss.map(x=>`<div class="snapli">💬 ${x}</div>`).join(''):`<div class="snapli"><small>You’re all caught up.</small></div>`;
+  const paint=todo=>{ if(seq!==snapSeq)return;
+    $('#snapBody').innerHTML=`<div class="snapsec"><h4>Still to do today ${todo.left!=null?`<span class="ob ${todo.left?'mid':'ok'}">${todo.left?todo.left+' left':'All done ✓'}</span>`:''}</h4>${todo.html}</div>
+      <div class="snapsec"><h4>On shift now <span class="ob ${on.length?'ok':'na'}">${on.length}</span></h4>${onHtml}</div>
+      <div class="snapsec"><h4>Missed messages ${miss.length?'':'<span class="ob ok">0</span>'}<button type="button" class="link" data-snapgo="msgs">Open Messages</button></h4>${missHtml}</div>`;
+  };
+  paint({left:null,html:'<div class="snapli"><small>Loading…</small></div>'});
+  let todo;
+  const r=await sb.rpc('close_review',{p_store:st,p_date:null}).then(x=>x,()=>({error:true}));
+  if(!r.error&&r.data){
+    const left=r.data.filter(x=>!x.done_id&&!x.exc_kind);
+    const who=x=>x.assign_type==='person'?x.assignee_name:x.assign_type==='role'?(ROLE_PL[x.assignee_role]||'Role'):'Whole store';
+    todo={left:left.length,html:left.length?left.slice(0,8).map(x=>`<div class="snapli">${x.overdue?'⚠️':'▫️'} <b>${esc(x.title)}</b> <small>${esc(who(x))}${x.due_time?' · due '+esc(pfTime(x.due_time)):''}${x.overdue?' · overdue':''}</small></div>`).join('')+(left.length>8?`<div class="snapli"><small>+${left.length-8} more</small></div>`:'')+`<div class="snapli"><button type="button" class="link" data-snapgo="team">Open close-out review</button></div>`
+      :`<div class="snapli"><small>${r.data.length?`All ${r.data.length} of today’s tasks are done or handled.`:'No tasks due today.'}</small></div>`};
+  }else if(spData&&spData.store===st){const l=spData.today_total-spData.today_done;todo={left:l,html:`<div class="snapli"><small>${spData.today_total?`${spData.today_done} of ${spData.today_total} tasks done today.`:'No tasks due today.'}</small></div>`}}
+  else todo={left:null,html:'<div class="snapli"><small>Couldn’t load today’s tasks.</small></div>'};
+  paint(todo);
+}
+$('#snapCard').addEventListener('click',e=>{const b=e.target.closest('[data-snapgo]');if(!b)return;if(b.dataset.snapgo==='team'){tm.sub='close';tm.emp=null;$('#tmDate').value=pfToday()}setTab(b.dataset.snapgo);window.scrollTo(0,0)});
+
 async function loadShouts(){
   const el=$('#homeShout'); if(!el||!profile||profile.status!=='active')return;
   const {data}=await sb.rpc('team_shoutouts'); const rows=data||[];
