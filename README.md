@@ -149,3 +149,7 @@ Run `rpduty.sql` once (after `homebase.sql` and `reports.sql`). From the Homebas
 store is that day's AM manager if their shift starts before 2 PM, and the PM manager if it ends at 8 PM or later.
 Only they get "Submit the AM/PM shift report" on their to-do list, and one phone reminder 30 minutes before their shift
 ends if that report isn't in yet. Anyone with shift report access can still submit one.
+
+## Announcement reactions and read receipts
+Run `anncx.sql` once. Everyone can react (👍 ❤️ 🔥 😂 👀) and sees counts. Opening News marks announcements as read.
+The poster and managers who can post at that store see "Seen by X of Y" and tap it for who has and hasn't read it.

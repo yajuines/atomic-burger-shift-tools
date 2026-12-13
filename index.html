@@ -63,6 +63,9 @@ textarea{min-height:90px;resize:vertical}
 .snapsec{border-top:1px solid var(--line);padding:10px 0 4px}.snapsec:first-child{border-top:0;padding-top:0}
 .snapsec h4{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}.snapsec h4 .link{font-size:14px}
 .snapli{font-size:15px;padding:3px 0}.snapli small{color:var(--muted,#6b645d)}
+.rx{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.rx button{min-height:40px;min-width:52px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);font-size:16px;padding:0 10px}
+.rx button[aria-pressed=true]{border-color:var(--ink);background:#fff1c2;font-weight:800}.rx button small{font-size:13px;margin-left:3px}
+.seenbtn{margin-top:8px;font-size:14px}.seenlist{margin-top:6px;font-size:14px}.seenlist div{padding:3px 0}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
 .seg button{min-height:48px;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;font-weight:700;padding:0 4px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -812,7 +815,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-13.233319';
+const APP_VERSION='2026-12-13.233523';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -2150,7 +2153,7 @@ function setTab(t){
   $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit';
   $('#view-news').hidden=t!=='news'; $('#view-home').hidden=t!=='home'; $('#view-tasks').hidden=t!=='tasks'; $('#view-more').hidden=t!=='more'; $('#view-stars').hidden=t!=='stars'; $('#view-schedule').hidden=t!=='schedule'; $('#view-forms').hidden=t!=='forms'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs'; $('#view-perf').hidden=t!=='perf'; $('#view-team').hidden=t!=='team';
   if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='home'){renderHome();loadTasks()} if(t==='tasks'){renderTasks();loadTasks()} if(t==='more')renderMore(); if(t==='stars'){renderStars();ls.set(starSeenKey(),new Date().toISOString());$('#starCount').hidden=true;loadStars()} syncNav(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!can('workorders.submit')||!$('#woForm').hidden;loadWorkOrders()}
-  if(t==='news'){markSeen('news');renderNews();loadNews()}
+  if(t==='news'){markSeen('news');renderNews();loadNews();if(newsExtrasOn)markNewsRead()}
   if(t==='schedule'){renderSchedule();loadShifts(true)}
   if(t==='forms'){fmShowList();loadForms()}
   if(t==='perf')pfLoadMine(); if(t==='team')tmLoad(); if(t==='home'){loadShouts();tmFlagCount();renderSnap()}
@@ -2322,6 +2325,29 @@ async function loadNews(){
   const {data,error}=await sb.from('announcements').select('*').order('created_at',{ascending:false}).limit(50);
   if(error){$('#newsList').innerHTML=`<p class="empty">Couldn't load announcements (${esc(friendly(error))}).</p>`;return}
   news=data||[]; renderNews(); if(tab==='home')renderHome();
+  loadNewsExtras();
+}
+const RX=['👍','❤️','🔥','😂','👀'];
+var newsExtrasOn=false, rxCounts={}, rxMine=new Set(), seenCounts={}, rxBusy=new Set();
+async function loadNewsExtras(){
+  const [c,m,r]=await Promise.all([sb.rpc('announcement_reaction_counts'),sb.from('announcement_reactions').select('announcement_id,emoji').eq('user_id',me.id),
+    can('announcements.post')?sb.rpc('announcement_read_counts'):Promise.resolve({data:[]})].map(p=>p.then(x=>x,()=>({error:true}))));
+  if(c.error&&m.error)return;   // anncx.sql not run yet
+  rxCounts={}; (c.data||[]).forEach(x=>{(rxCounts[x.announcement_id]=rxCounts[x.announcement_id]||{})[x.emoji]=x.n});
+  rxMine=new Set((m.data||[]).map(x=>x.announcement_id+'|'+x.emoji));
+  seenCounts={}; (r.data||[]).forEach(x=>seenCounts[x.announcement_id]=x);
+  newsExtrasOn=true; renderNews();
+  if(tab==='news')markNewsRead();
+}
+
+function markNewsRead(){const ids=news.filter(a=>a.author_id!==me.id).map(a=>a.id);if(ids.length)sb.rpc('mark_announcements_read',{p_ids:ids}).then(()=>{},()=>{})}
+function newsExtras(a){
+  if(!newsExtrasOn)return '';
+  const c=rxCounts[a.id]||{};
+  const bar=`<div class="rx" role="group" aria-label="Reactions">${RX.map(e=>{const on=rxMine.has(a.id+'|'+e),n=c[e]||0;return `<button type="button" data-rx="${esc(a.id)}" data-e="${e}" aria-pressed="${on}" aria-label="${e} ${n}">${e}${n?`<small>${n}</small>`:''}</button>`}).join('')}</div>`;
+  const sc=seenCounts[a.id];
+  const seen=sc?`<div><button type="button" class="link seenbtn" data-seen="${esc(a.id)}">👁 Seen by ${sc.read_count} of ${sc.audience}</button><div class="seenlist" id="seen-${esc(a.id)}" hidden></div></div>`:'';
+  return bar+seen;
 }
 function renderNews(){
   const s=seen('news'); const unread=news.filter(a=>a.created_at>s&&a.author_id!==me.id).length;
@@ -2335,6 +2361,7 @@ function renderNews(){
   $('#newsList').innerHTML=news.length?news.map(a=>`<article class="entry" style="border-left-color:${a.store?COLORS[a.store]:'var(--acc)'}">
     <div class="meta"><span class="storetag ${stCls(a.store)}">${esc(a.store||'Whole company')}</span><span>${esc(when(a.created_at))} · ${esc(a.author_name||'Manager')}</span>${a.created_at>s&&a.author_id!==me.id?'<span class="chip act">New</span>':''}</div>
     <h3>${esc(a.title)}</h3>${a.body?`<p class="note">${esc(a.body)}</p>`:''}
+    ${newsExtras(a)}
     ${(can('announcements.post')&&(isAdmin()||a.author_id===me.id))?`<button type="button" class="link" data-del="${esc(a.id)}">Delete</button>`:''}
   </article>`).join(''):'<p class="empty">No announcements yet.</p>';
 }
@@ -2353,6 +2380,22 @@ $('#nPost').addEventListener('click',async()=>{
   finally{posting=false;$('#nPost').disabled=false;$('#nPost').textContent='Post announcement'}
 });
 $('#newsList').addEventListener('click',async e=>{
+  const rb=e.target.closest('[data-rx]');
+  if(rb){const id=rb.dataset.rx, em=rb.dataset.e, k=id+'|'+em; if(rxBusy.has(k))return; rxBusy.add(k);
+    const on=rxMine.has(k), c=(rxCounts[id]=rxCounts[id]||{});
+    if(on){rxMine.delete(k);c[em]=Math.max(0,(c[em]||1)-1)}else{rxMine.add(k);c[em]=(c[em]||0)+1} renderNews();   // show it right away
+    const {error}=on?await sb.from('announcement_reactions').delete().eq('announcement_id',id).eq('user_id',me.id).eq('emoji',em)
+                    :await sb.from('announcement_reactions').insert({announcement_id:id,user_id:me.id,emoji:em});
+    if(error&&error.code!=='23505'){if(on){rxMine.add(k);c[em]++}else{rxMine.delete(k);c[em]--} renderNews()}
+    rxBusy.delete(k); return}
+  const sb2=e.target.closest('[data-seen]');
+  if(sb2){const box=$('#seen-'+CSS.escape(sb2.dataset.seen)); if(!box)return; if(!box.hidden){box.hidden=true;return}
+    box.hidden=false; box.innerHTML='Loading…';
+    const {data,error}=await sb.rpc('announcement_readers',{p_id:sb2.dataset.seen});
+    if(error){box.textContent='Couldn’t load ('+friendly(error)+').';return}
+    const not=(data||[]).filter(x=>!x.read_at), yes=(data||[]).filter(x=>x.read_at);
+    box.innerHTML=`<div><b>Not read yet (${not.length})</b></div>${not.map(x=>`<div>▫️ ${esc(x.full_name)} <small>${esc(ROLE_NAMES[x.role]||'')}</small></div>`).join('')||'<div><small>Everyone has read it.</small></div>'}<div style="margin-top:6px"><b>Read (${yes.length})</b></div>${yes.map(x=>`<div>✓ ${esc(x.full_name)} <small>${esc(when(x.read_at))}</small></div>`).join('')}`;
+    return}
   const b=e.target.closest('[data-del]'); if(!b)return;
   if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Tap again to delete';return}
   const {error}=await sb.from('announcements').delete().eq('id',b.dataset.del);
