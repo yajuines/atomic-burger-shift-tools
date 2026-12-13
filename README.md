@@ -1,4 +1,4 @@
-# Atomic Burger shift tools
+# Atomic Burger Team
 
 A phone-first site where crew record prep for the Baton Rouge and Prairieville stores. Crew create their own logins, and a manager approves each person before they can save entries or see reports and photos.
 
