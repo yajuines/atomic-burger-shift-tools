@@ -746,7 +746,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-13.204248';
+const APP_VERSION='2026-12-13.205217';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -875,7 +875,7 @@ $('#npGo').addEventListener('click',async()=>{
   try{const {error}=await sb.auth.updateUser({password:pw});if(error)throw error;recovering=false;banner($('#globalMsg'),'Password saved.','good');route()}
   catch(err){banner(B,friendly(err),'bad')} finally{$('#npGo').disabled=false}
 });
-$('#signOut').addEventListener('click',async()=>{stopComms();await dropPush();['#wofStore','#rpfStore','#sfStore','#sfEmp'].forEach(x=>$(x).innerHTML='');$$('.tabs .badge').forEach(b=>{b.hidden=true;b.textContent=''});stars=[];starTargets=[];star=null;shiftsMine=[];shiftsStore=[];shStatus=null;tkMine=[];tkAll=[];tkPeople=[];tkState={};spData=null;$('#spWrap').hidden=true;$('#spHome').hidden=true;fmMine=[];fmSent=[];fmOpen=null;['#fmSent','#fmTodo','#fmDone','#fmResBody','#fmQs','#tkAll','#tkMine','#shDays','#shMine','#mcLog','#mcList'].forEach(x=>{const e=$(x);if(e)e.innerHTML=''});$('#fmBuild').hidden=true;$('#fmNew').hidden=false;$('#fmOk').hidden=true;$('#tkfStore').innerHTML='';$('#tkStore').innerHTML='';$('#tkfDate').value='';$('#tkForm').hidden=true;$('#tkNew').hidden=false;$('#tkOk').hidden=true;$('#shStore').innerHTML='';$('#homeShift').hidden=true;$('#homeCrew').hidden=true;avMap={};avAt=0;avOpen=false;$('#homeCrewBody').innerHTML='';$('#welcome').hidden=true;$('#phoneEdit').hidden=true;$('#phoneCard').hidden=true;$('#sfMonth').value='';$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='home';route()});
+$('#signOut').addEventListener('click',async()=>{stopComms();await dropPush();['#wofStore','#rpfStore','#sfStore','#sfEmp'].forEach(x=>$(x).innerHTML='');$$('.tabs .badge').forEach(b=>{b.hidden=true;b.textContent=''});stars=[];starTargets=[];star=null;shiftsMine=[];shiftsStore=[];shStatus=null;tkMine=[];tkAll=[];tkPeople=[];tkState={};spData=null;$('#spWrap').hidden=true;$('#spHome').hidden=true;fmMine=[];fmSent=[];fmOpen=null;['#fmSent','#fmTodo','#fmDone','#fmResBody','#fmQs','#tkAll','#tkMine','#shDays','#shMine','#mcLog','#mcList'].forEach(x=>{const e=$(x);if(e)e.innerHTML=''});$('#fmBuild').hidden=true;$('#fmNew').hidden=false;$('#fmOk').hidden=true;$('#tkfStore').innerHTML='';$('#tkStore').innerHTML='';$('#tkfDate').value='';$('#tkForm').hidden=true;$('#tkNew').hidden=false;$('#tkOk').hidden=true;$('#shStore').innerHTML='';$('#homeShift').hidden=true;$('#homeCrew').hidden=true;if('clearAppBadge' in navigator)navigator.clearAppBadge().catch(()=>{});badgeLast=-1;if('caches' in window)caches.delete('ab-badge').catch(()=>{});avMap={};avAt=0;avOpen=false;$('#homeCrewBody').innerHTML='';$('#welcome').hidden=true;$('#phoneEdit').hidden=true;$('#phoneCard').hidden=true;$('#sfMonth').value='';$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='home';route()});
 $('#checkAgain').addEventListener('click',()=>route(true));
 
 sb.auth.onAuthStateChange((ev,session)=>{
@@ -1442,7 +1442,17 @@ function syncNav(){
   dot('tasks',taskList().some(x=>!x.done&&x.urgent!==false));
   dot('more',Object.values(MORE_BADGE).some(shown));
   $('#moreBack').hidden=MAIN_TABS.includes(tab)||tab==='more';
-  renderSide();
+  renderSide(); setBadge();
+}
+// Number on the app icon: unread news + unread messages + tasks still to do today.
+let badgeLast=-1;
+function setBadge(){
+  if(!('setAppBadge' in navigator)||!profile)return;
+  const num=sel=>shown(sel)?(parseInt($(sel).textContent,10)||0):0;
+  const n=num('#newsCount')+num('#msgCount')+taskList().filter(x=>!x.done).length;
+  if(n===badgeLast)return; badgeLast=n;
+  (n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{});
+  if('caches' in window)caches.open('ab-badge').then(c=>c.put('./__badge',new Response(String(n)))).catch(()=>{});
 }
 let tdata={prep:null,report:null}, tSeq=0;
 async function loadTasks(){
