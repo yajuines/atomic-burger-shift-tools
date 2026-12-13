@@ -126,3 +126,10 @@ and run it again.
 
 Run `avatars.sql` in the Supabase SQL Editor. Everyone sets their own photo from More (tap the circle by
 their name). Approved staff see coworkers' photos in People, Working today and chats.
+
+## Invite by email
+Run `invites.sql` once in the Supabase SQL editor. Owners and GMs then see **✉️ Invite by email** at the top of People:
+enter the email, role and store(s), tap **Create invite**, then **Open email to send** (opens your own mail app with the
+message and link filled in) or **Share or copy link** to text it. The person must sign up through that link with that
+exact email; they then start with the chosen role and stores, and are approved right away if that box was ticked.
+Links expire after 30 days, and you can cancel an invite from the "Waiting to join" list.

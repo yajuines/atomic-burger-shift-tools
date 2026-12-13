@@ -713,6 +713,28 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
     </div>
 
     <div id="view-people" hidden>
+      <div id="invWrap" hidden style="margin-bottom:14px">
+        <button type="button" class="ghost" id="invOpen" style="width:100%">✉️ Invite by email</button>
+        <section class="card" id="invForm" hidden>
+          <h2>Invite someone</h2>
+          <p class="hint">They get a link. When they create their account with this email, they start with the role and stores you pick here.</p>
+          <label class="f" for="invEmail">Their email</label>
+          <input type="email" id="invEmail" inputmode="email" autocomplete="off" maxlength="200" placeholder="name@example.com">
+          <label class="f" id="invRoleLbl">Role</label>
+          <div class="seg" role="group" aria-labelledby="invRoleLbl" id="invRole"></div>
+          <div id="invStoreWrap"><label class="f" id="invStoreLbl">Store(s)</label>
+          <div class="seg" role="group" aria-labelledby="invStoreLbl" id="invStores"></div></div>
+          <label class="check" style="margin-top:12px"><input type="checkbox" id="invAuto" checked> Approve automatically when they sign up</label>
+          <div id="invMsg" class="banner" hidden role="alert" style="margin-top:12px"></div>
+          <div style="margin-top:14px"><button type="button" class="primary" id="invSend">Create invite</button></div>
+          <div id="invDone" hidden style="margin-top:12px">
+            <a class="ghost" id="invMail" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit;margin-bottom:8px">Open email to send</a>
+            <button type="button" class="ghost" id="invShare" style="width:100%">Share or copy link (for a text)</button>
+          </div>
+          <p style="text-align:center;margin-top:6px"><button type="button" class="link" id="invClose">Close</button></p>
+        </section>
+        <div id="invList"></div>
+      </div>
       <p class="hint" id="peopleHint"></p>
       <div id="peopleList"></div>
     </div>
@@ -746,7 +768,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-13.205217';
+const APP_VERSION='2026-12-13.210435';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -821,7 +843,7 @@ function avRepaint(){
 }
 
 // ---------- auth ----------
-let mode='in', signupStore=null;
+let mode='in', signupStore=null, inviteCode=null;
 function setMode(m){
   mode=m; $$('#authMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m));
   $('#upFields').hidden=m!=='up'; $('#pwWrap').hidden=m==='forgot'; $('#pwHint').hidden=m!=='up';
@@ -833,6 +855,16 @@ function setMode(m){
 $('#authMode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.v)});
 $('#aStore').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;signupStore=b.dataset.v;$$('#aStore button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('#forgot').addEventListener('click',()=>setMode(mode==='forgot'?'in':'forgot'));
+{ // opened from an invite link: ?invite=<code>&e=<email>&s=<store>
+  const q=new URLSearchParams(location.search), code=q.get('invite');
+  if(code&&/^[0-9a-f-]{36}$/i.test(code)){
+    inviteCode=code; setMode('up');
+    if(q.get('e'))$('#aEmail').value=q.get('e');
+    const st=q.get('s'); if(STORES.includes(st)){signupStore=st;$$('#aStore button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===st))}
+    banner($('#authBanner'),"You've been invited to the Atomic Burger Team app. Fill in your name, phone and a password to create your account. Keep the email as it is.",'good');
+    history.replaceState(null,'',location.pathname+location.hash);
+  }
+}
 $('#authGo').addEventListener('click',async()=>{
   const btn=$('#authGo'); if(btn.disabled)return;
   const email=$('#aEmail').value.trim(), pw=$('#aPw').value, name=$('#aName').value.trim(), B=$('#authBanner');
@@ -850,7 +882,7 @@ $('#authGo').addEventListener('click',async()=>{
       const {error}=await withTimeout(sb.auth.signInWithPassword({email,password:pw}),20000);
       if(error)throw error;
     }else if(mode==='up'){
-      const {data,error}=await withTimeout(sb.auth.signUp({email,password:pw,options:{data:{full_name:name,home_store:signupStore,phone:$('#aPhone').value.trim()},emailRedirectTo:location.origin+location.pathname}}),20000);
+      const {data,error}=await withTimeout(sb.auth.signUp({email,password:pw,options:{data:{full_name:name,home_store:signupStore,phone:$('#aPhone').value.trim(),...(inviteCode?{invite:inviteCode}:{})},emailRedirectTo:location.origin+location.pathname}}),20000);
       if(error)throw error;
       if(!data.session){banner(B,'Check your email for a link to confirm your account, then sign in.','good');setMode('in');$('#authBanner').hidden=false}
     }else{
@@ -2465,7 +2497,64 @@ const STATUS_NAMES={pending:'Waiting for approval',active:'Active',suspended:'Su
 const assignableRoles=()=>profile.role==='owner'?ROLE_ORDER:ROLE_ORDER.filter(r=>!['owner','gm'].includes(r));
 const canEdit=p=>p.id!==me.id&&can('people.manage')&&(profile.role==='owner'||!['owner','gm'].includes(p.role));
 
+let invRole=null, invStores=[], invBusy=false, invId=null, invLink='';
+function invRoles(){const r=ROLE_ORDER.indexOf(profile.role);return ROLE_ORDER.filter((x,i)=>i>r&&x!=='owner')}
+function invStoreChoices(){return ['owner','gm'].includes(profile.role)?STORES:STORES.filter(x=>(profile.stores||[]).includes(x))}
+function invReset(){
+  invRole=null; invStores=[]; invId=uuid(); $('#invEmail').value=''; $('#invAuto').checked=true;
+  $('#invMsg').hidden=true; $('#invDone').hidden=true; $('#invSend').hidden=false; $('#invSend').disabled=false;
+  $('#invRole').innerHTML=invRoles().map(r=>`<button type="button" data-v="${r}" aria-pressed="false">${esc(ROLE_NAMES[r])}</button>`).join('');
+  const ch=invStoreChoices(); if(ch.length===1)invStores=[ch[0]];
+  $('#invStores').innerHTML=ch.map(x=>`<button type="button" data-v="${esc(x)}" aria-pressed="${invStores.includes(x)}">${esc(x)}</button>`).join('');
+  $('#invStoreWrap').hidden=false;
+}
+$('#invOpen').addEventListener('click',()=>{invReset();$('#invForm').hidden=false;$('#invOpen').hidden=true;$('#invEmail').focus()});
+$('#invClose').addEventListener('click',()=>{$('#invForm').hidden=true;$('#invOpen').hidden=false});
+$('#invRole').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||invBusy)return;invRole=b.dataset.v;$$('#invRole button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#invStoreWrap').hidden=invRole==='gm'});
+$('#invStores').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||invBusy)return;const v=b.dataset.v;invStores=invStores.includes(v)?invStores.filter(x=>x!==v):[...invStores,v];b.setAttribute('aria-pressed',invStores.includes(v))});
+$('#invSend').addEventListener('click',async()=>{
+  if(invBusy)return; const M=$('#invMsg'), email=$('#invEmail').value.trim().toLowerCase();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email))return banner(M,'Enter their email address.','bad');
+  if(!invRole)return banner(M,'Pick a role.','bad');
+  const stores=invRole==='gm'?[]:invStores;
+  if(invRole!=='gm'&&!stores.length)return banner(M,'Pick at least one store.','bad');
+  invBusy=true; const btn=$('#invSend'); btn.disabled=true; btn.textContent='Saving…';
+  try{
+    const {error}=await withTimeout(sb.rpc('create_invite',{p_id:invId,p_email:email,p_role:invRole,p_stores:stores,p_auto:$('#invAuto').checked}),20000);
+    if(error)throw error;
+    const home=stores[0]||'';
+    invLink=location.origin+location.pathname+'?invite='+invId+'&e='+encodeURIComponent(email)+(home?'&s='+encodeURIComponent(home):'');
+    const where=invRole==='gm'?'all stores':stores.join(', ');
+    const body=`Hi,\n\nYou're invited to join the Atomic Burger Team app as ${ROLE_NAMES[invRole]} (${where}).\n\nTap this link on your phone, then create your account using this email address (${email}):\n${invLink}\n\nThe link works for 30 days. After you sign in, you can add the app to your home screen.\n\n${profile.full_name||''}`;
+    $('#invMail').href='mailto:'+encodeURIComponent(email)+'?subject='+encodeURIComponent('Join the Atomic Burger Team app')+'&body='+encodeURIComponent(body);
+    banner(M,`Invite saved for ${email}. Now send it: tap Open email, or share the link by text.`,'good');
+    btn.hidden=true; $('#invDone').hidden=false; loadInvites();
+  }catch(err){banner(M,"Couldn't save the invite: "+friendly(err)+' Your entries are kept. Try again.','bad')}
+  finally{invBusy=false; btn.disabled=false; btn.textContent='Create invite'}
+});
+$('#invShare').addEventListener('click',async()=>{
+  const text="You're invited to the Atomic Burger Team app. Create your account with this link: "+invLink;
+  try{ if(navigator.share){await navigator.share({title:'Atomic Burger Team',text});return} }catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(invLink);banner($('#invMsg'),'Link copied. Paste it into a text.','good')}
+  catch(e){banner($('#invMsg'),'Copy this link: '+invLink,'good')}
+});
+async function loadInvites(){
+  if(!can('people.manage')){$('#invWrap').hidden=true;return}
+  $('#invWrap').hidden=false;
+  const {data,error}=await sb.rpc('list_invites');
+  if(error){$('#invList').innerHTML='';return}
+  const open=(data||[]).filter(i=>!i.used_at&&!i.canceled&&!i.expired);
+  $('#invList').innerHTML=open.length?`<h3 style="margin:14px 0 6px;font-size:15px">Waiting to join (${open.length})</h3>`+open.map(i=>`<div class="card" style="padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:10px"><div style="flex:1;min-width:0"><b style="word-break:break-all">${esc(i.email)}</b><div class="hint" style="margin:2px 0 0">${esc(ROLE_NAMES[i.role]||i.role)} · ${esc(i.role==='gm'?'All stores':(i.stores||[]).join(', '))} · invited ${esc(new Date(i.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/Chicago'}))}</div></div><button type="button" class="ghost" data-invcancel="${esc(i.id)}" style="flex:none">Cancel</button></div>`).join(''):'';
+}
+$('#invList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-invcancel]'); if(!b)return;
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap to confirm';return}
+  b.disabled=true; const {error}=await sb.rpc('cancel_invite',{p_id:b.dataset.invcancel});
+  if(error){b.disabled=false;b.textContent='Cancel';b.dataset.sure='';return}
+  loadInvites();
+});
 async function loadPeople(){
+  loadInvites();
   const [{data,error},{data:cat},{data:rd}]=await Promise.all([
     sb.from('profiles').select('*').order('created_at',{ascending:false}),
     sb.from('permissions').select('*').order('sort'),
