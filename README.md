@@ -17,15 +17,24 @@ A phone-first site where crew record prep for the Baton Rouge and Prairieville s
 6. After that, approve everyone else from the **Crew** tab on the site.
 
 ## Who can see what
-Run `roles.sql` after `schema.sql` to turn on roles, announcements and messages.
+Run `roles.sql`, then `rbac.sql`, after `schema.sql`. All rules are enforced by the database.
 
-| | Crew | Team leader | Manager |
-|---|---|---|---|
-| Record prep | Own store | Own store | Both stores |
-| See prep entries and photos | Own store, today and yesterday | Own store, all history | Both stores |
-| Announcements | Read (own store and all-store posts) | Read, and post to own store | Read and post to either or both stores |
-| Messages | Private conversation with managers | Private conversation with managers | Read and reply to everyone |
-| Approve new crew | No | Own store | Yes |
-| Change roles, stores, access | No | No | Yes |
+| Default permission | Owner | General Manager | Lead Manager | Shift Manager | Crew |
+|---|---|---|---|---|---|
+| Stores | Both | Both | Assigned | Assigned | Assigned |
+| Record prep | Yes | Yes | Yes | Yes | No |
+| See prep entries | All history | All history | All history | Today and yesterday | No |
+| Delete prep entries | Yes | Yes | No | No | No |
+| Read announcements | Yes | Yes | Yes | Yes | Yes |
+| Post announcements | Yes | Yes | No | No | No |
+| Send requests and concerns | Yes | Yes | Yes | Yes | Yes |
+| Read and answer everyone's messages | Yes | Yes | No | No | No |
+| See staff at their stores | Yes | Yes | Yes | No | No |
+| Approve, suspend, deactivate staff | Yes | Yes (not Owners or GMs) | No | No | No |
+| Change roles, stores, permissions | Yes | Yes (not Owners or GMs) | No | No | No |
+| Audit log | Yes | No | No | No | No |
 
-Saved entries and messages can't be edited after the fact. Not signed in, or waiting for approval: nothing is visible.
+- Owners and GMs can allow or block single permissions for any person they manage (People > Edit > Custom permissions). Nobody can grant a permission they don't have.
+- Nobody can change their own access. Only an Owner can create or change Owner and GM accounts.
+- Suspending or deactivating someone cuts off everything immediately.
+- Every access change and every deleted report is recorded in the audit log, with who did it and when.

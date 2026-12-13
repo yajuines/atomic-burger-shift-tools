@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#1a1817,#f4eee9);--mute:light-dark(#5e5751,#b3a9a1);--line:light-dark(#e4dcd6,#3a302b);--card:light-dark(#faf6f3,#1d1613);--acc:#ff4a1c;--ok:light-dark(#11734b,#5fd39b);--low:light-dark(#9a5b00,#ffc062);--out:light-dark(#b3261e,#ff8a80)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#1a1817,#f4eee9);--mute:light-dark(#5e5751,#b3a9a1);--line:light-dark(#e4dcd6,#3a302b);--card:light-dark(#faf6f3,#1d1613);--acc:#cc4428;--brand-r:#cc4428;--brand-y:#f2ce14;--ok:light-dark(#11734b,#5fd39b);--low:light-dark(#9a5b00,#ffc062);--out:light-dark(#b3261e,#ff8a80)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
@@ -18,9 +18,10 @@ button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
-header{background:var(--store,#1a1817);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 0;transition:background .2s}
+header{background:var(--brand-r);border-bottom:4px solid var(--brand-y);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 0;transition:background .2s}
 header .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 header h1{font-size:34px}
+.hb{display:flex;gap:10px;align-items:center}.hlogo{width:44px;height:44px;border-radius:50%;background:#fff;flex:none}
 header .brand{font-size:13px;opacity:.85}
 header .who{font-size:13px;text-align:right;opacity:.9}
 header .who button{background:transparent;border:1.5px solid rgba(255,255,255,.6);color:#fff;border-radius:8px;min-height:36px;padding:0 10px;margin-top:4px;font-size:13px;font-weight:600}
@@ -32,9 +33,9 @@ header .who button{background:transparent;border:1.5px solid rgba(255,255,255,.6
 .tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:600}
 .tabs [aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tabs .soon{border-style:dashed;color:var(--mute)}
-.badge{display:inline-block;background:var(--acc);color:#fff;border-radius:999px;font-size:12px;padding:0 7px;margin-left:6px}
-.storetag{display:inline-block;background:var(--store);color:#fff;font-weight:700;border-radius:6px;padding:1px 8px;font-size:14px}
-.storetag.br{background:#c2410c}.storetag.pv{background:#0d7680}
+.badge{display:inline-block;background:var(--brand-y);color:#1a1817;font-weight:700;border-radius:999px;font-size:12px;padding:0 7px;margin-left:6px}
+.storetag{display:inline-block;background:var(--store,#1a1817);color:var(--store-ink,#fff);font-weight:700;border-radius:6px;padding:1px 8px;font-size:14px}
+.storetag.br{background:#cc4428;color:#fff}.storetag.pv{background:#f2ce14;color:#1a1817}.storetag.co{background:var(--ink);color:var(--bg)}
 section.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
 section.card h2{font-size:24px;margin-bottom:4px}
 .hint{color:var(--mute);font-size:14px;margin:0 0 10px}
@@ -99,6 +100,11 @@ textarea{min-height:90px;resize:vertical}
 .bubble .bt{white-space:pre-wrap;overflow-wrap:anywhere}.bubble .bm{font-size:12px;opacity:.7;margin-top:2px}
 .conv{display:grid;gap:2px;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 8px}
 .conv .pn{font-weight:700}.conv .pe{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.permrow{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.permrow .pe{color:var(--mute);font-size:13px}
+.editor{width:100%;border-top:1px dashed var(--line);margin-top:8px;padding-top:4px}
+.checks{display:flex;gap:16px;flex-wrap:wrap}
+details.perms{margin-top:12px}details.perms summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
 footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area-inset-bottom))}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -108,7 +114,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
 <header id="hdr">
   <div class="wrap">
     <div class="top">
-      <div><div class="brand">Atomic Burger shift tools</div><h1 id="storeTitle">Sign in</h1></div>
+      <div class="hb"><img src="logo.png" alt="" width="44" height="44" class="hlogo"><div><div class="brand">Atomic Burger shift tools</div><h1 id="storeTitle">Sign in</h1></div></div>
       <div class="who" id="whoBox" hidden><div id="whoName"></div><button type="button" id="signOut">Sign out</button></div>
     </div>
     <div class="stores" role="group" aria-label="Store" id="storeBtns" hidden>
@@ -167,20 +173,21 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
 
   <!-- WAITING FOR APPROVAL -->
   <div id="v-pending" class="auth" hidden>
-    <h2>Waiting for approval</h2>
-    <p>Your account is set up. A manager needs to approve it before you can record prep or see reports.</p>
-    <p class="hint">Tell your manager you signed up, then check again.</p>
+    <h2 id="pendTitle">Waiting for approval</h2>
+    <p id="pendText">Your account is set up. A manager needs to approve it before you can use the app.</p>
+    <p class="hint" id="pendHint">Tell your manager you signed up, then check again.</p>
     <button type="button" class="primary" id="checkAgain">Check again</button>
   </div>
 
   <!-- APP -->
   <div id="v-app" hidden>
     <nav class="tabs" aria-label="Sections">
-      <button type="button" data-tab="prep" aria-current="page">Prep tracker</button>
-      <button type="button" data-tab="saved">Saved entries</button>
-      <button type="button" data-tab="news">News<span class="badge" id="newsCount" hidden></span></button>
-      <button type="button" data-tab="msgs">Messages<span class="badge" id="msgCount" hidden></span></button>
-      <button type="button" data-tab="crew" id="crewTab" hidden>Crew<span class="badge" id="pendingCount" hidden></span></button>
+      <button type="button" data-tab="prep" aria-current="page" hidden>Prep tracker</button>
+      <button type="button" data-tab="saved" hidden>Saved entries</button>
+      <button type="button" data-tab="news" hidden>News<span class="badge" id="newsCount" hidden></span></button>
+      <button type="button" data-tab="msgs" hidden>Messages<span class="badge" id="msgCount" hidden></span></button>
+      <button type="button" data-tab="people" hidden>People<span class="badge" id="pendingCount" hidden></span></button>
+      <button type="button" data-tab="audit" hidden>Audit log</button>
       <button type="button" class="soon" id="reportLink">Shift report · soon</button>
     </nav>
 
@@ -271,10 +278,16 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
       </div>
     </div>
 
-    <div id="view-crew" hidden>
-      <section class="card"><h2>Waiting for approval</h2><div id="crewPending"></div></section>
-      <section class="card"><h2>Approved</h2><p class="hint" id="crewHint"></p><div id="crewApproved"></div></section>
+    <div id="view-people" hidden>
+      <p class="hint" id="peopleHint"></p>
+      <div id="peopleList"></div>
     </div>
+
+    <div id="view-audit" hidden>
+      <p class="hint">Every change to someone's role, stores, status or permissions, and every deleted report, with who did it and when.</p>
+      <div id="auditList"></div>
+    </div>
+  </div>
   </div>
 
   <footer id="foot" hidden>Only approved Atomic Burger staff can see entries, photos, announcements and messages.</footer>
@@ -291,7 +304,7 @@ const LISTS={
   shake:[['chocChips','Chocolate chips'],['oreos','Oreos'],['strawberry','Strawberry mix'],['marshmallows','Marshmallows'],['chocolate','Chocolate']].map(([k,n])=>({k,n,opts:['OK','Low','Out']}))
 };
 const STORES=['Baton Rouge','Prairieville'], PREP_STORES=['Prairieville'];
-const COLORS={'Prairieville':'#0d7680','Baton Rouge':'#c2410c'};
+const COLORS={'Prairieville':'#f2ce14','Baton Rouge':'#cc4428'}, INKS={'Prairieville':'#1a1817','Baton Rouge':'#fff'};
 const BUCKET='prep-photos';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -381,7 +394,7 @@ $('#npGo').addEventListener('click',async()=>{
   try{const {error}=await sb.auth.updateUser({password:pw});if(error)throw error;recovering=false;banner($('#globalMsg'),'Password saved.','good');route()}
   catch(err){banner(B,friendly(err),'bad')} finally{$('#npGo').disabled=false}
 });
-$('#signOut').addEventListener('click',async()=>{stopComms();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='prep';route()});
+$('#signOut').addEventListener('click',async()=>{stopComms();perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='prep';route()});
 $('#checkAgain').addEventListener('click',()=>route(true));
 
 sb.auth.onAuthStateChange((ev,session)=>{
@@ -400,45 +413,59 @@ async function route(force){
     profile=data;
   }
   $('#whoName').textContent=profile?.full_name||me.email;
-  if(!profile||!profile.approved){show('pending');return}
+  if(!profile||profile.status!=='active'){
+    const st=profile?.status;
+    $('#pendTitle').textContent=st==='suspended'?'Access paused':st==='deactivated'?'Access turned off':'Waiting for approval';
+    $('#pendText').textContent=st==='suspended'?'Your account is suspended. Talk to your General Manager.':st==='deactivated'?'This account no longer has access.':'Your account is set up. A manager needs to approve it before you can use the app.';
+    $('#pendHint').hidden=!!st&&st!=='pending'; show('pending');return}
+  const {data:pl,error:pe}=await sb.rpc('my_permissions');
+  if(pe){banner($('#globalMsg'),`Can't load your permissions (${friendly(pe)}). Reload to try again.`,'bad');show('pending');return}
+  perms=new Set(pl||[]);
   $('#globalMsg').hidden=$('#globalMsg').classList.contains('bad')?true:$('#globalMsg').hidden;
   show('app');
   $('#subName').textContent=profile.full_name||me.email;
-  const lead=isLead();
-  $('#crewTab').hidden=!lead;
-  if(lead)loadCrew();
-  $$('#storeBtns button').forEach(b=>b.disabled=!isMgr()&&b.dataset.store!==profile.home_store);
-  const yest=addDays(bizNow().date,-1);
-  if(profile.role==='crew')$('#fDate').min=yest; else $('#fDate').removeAttribute('min');
-  if(!isMgr()&&!profile.home_store)banner($('#globalMsg'),'Ask a manager to set your store.','info');
+  const TAB_PERM={prep:['prep.record'],saved:['prep.view'],news:['announcements.read'],msgs:['messages.send','messages.read_all'],people:['people.view','people.manage'],audit:['audit.view']};
+  $$('.tabs [data-tab]').forEach(b=>b.hidden=!(TAB_PERM[b.dataset.tab]||[]).some(can));
+  $('#reportLink').hidden=!can('prep.record');
+  if(can('people.manage'))loadPeople();
+  $$('#storeBtns button').forEach(b=>b.disabled=!myStores().includes(b.dataset.store));
+  if(!can('prep.view_history'))$('#fDate').min=addDays(bizNow().date,-1); else $('#fDate').removeAttribute('min');
+  if(!myStores().length)banner($('#globalMsg'),'You don\u2019t have a store assigned yet. Ask your General Manager.','info');
   if(!form)initForm();
-  setStore(isMgr()?(store||ls.get('ab.store')||profile.home_store||null):profile.home_store);
+  const saved=ls.get('ab.store');
+  setStore(myStores().includes(store)?store:myStores().includes(saved)?saved:myStores().includes(profile.home_store)?profile.home_store:myStores()[0]||null);
   setTab(tab);
   startComms();
 }
 
-const isMgr=()=>profile?.role==='manager', isLead=()=>['manager','lead'].includes(profile?.role);
-const ROLE_NAMES={crew:'Crew',lead:'Team leader',manager:'Manager'};
+let perms=new Set();
+const can=p=>perms.has(p);
+const isMgr=()=>can('messages.read_all');
+const isAdmin=()=>['owner','gm'].includes(profile?.role);
+const myStores=()=>isAdmin()?STORES:(profile?.stores||[]).filter(x=>STORES.includes(x));
+const ROLE_ORDER=['owner','gm','lead_manager','shift_manager','crew'];
+const ROLE_NAMES={owner:'Owner',gm:'General Manager',lead_manager:'Lead Manager',shift_manager:'Shift Manager',crew:'Crew'};
 // ---------- store + tabs ----------
 function setStore(s){
-  if(profile&&!isMgr())s=profile.home_store;
+  if(profile&&!myStores().includes(s))s=myStores()[0]||null;
   store=STORES.includes(s)?s:null; ls.set('ab.store',store);
-  document.documentElement.style.setProperty('--store',COLORS[store]||'#1a1817');
+  document.documentElement.style.setProperty('--store',COLORS[store]||'#1a1817'); document.documentElement.style.setProperty('--store-ink',INKS[store]||'#fff');
   $('#storeTitle').textContent=store||'Choose a store';
   $$('#storeBtns button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.store===store));
   $$('[data-storename]').forEach(e=>e.textContent=store||'');
   const has=!!store, ok=PREP_STORES.includes(store);
   $('#pickStore').hidden=has; $('#noList').hidden=!has||ok;
-  $('#prepForm').hidden=!(has&&ok)||!$('#doneView').hidden;
+  $('#prepForm').hidden=!(has&&ok)||!$('#doneView').hidden||!can('prep.record');
   if(tab==='saved')loadEntries();
 }
 function setTab(t){
-  if(t==='crew'&&!isLead())t='prep';
+  const first=[...$$('.tabs [data-tab]')].find(b=>!b.hidden);
+  const btn=$(`.tabs [data-tab="${t}"]`); if(!btn||btn.hidden)t=first?first.dataset.tab:'news';
   tab=t;
   $$('.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-crew').hidden=t!=='crew';
+  $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-audit').hidden=t!=='audit';
   $('#view-news').hidden=t!=='news'; $('#view-msgs').hidden=t!=='msgs';
-  if(t==='saved')loadEntries(); if(t==='crew')loadCrew();
+  if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='audit')loadAudit();
   if(t==='news'){markSeen('news');renderNews();loadNews()}
   if(t==='msgs'){$('#chatLog').dataset.init='';renderMsgs();loadMsgs()}
 }
@@ -590,17 +617,17 @@ const markSeen=k=>ls.set(seenKey(k),new Date().toISOString());
 const when=ts=>{const d=new Date(ts), t=local(d).date, today=local().date;return (t===today?'Today':prettyDate(t))+' '+prettyTime(ts)};
 
 function startComms(){
-  loadNews(); loadMsgs();
+  if(can('announcements.read'))loadNews(); if(can('messages.send')||can('messages.read_all'))loadMsgs();
   if(!live&&sb.channel){
     live=sb.channel('ab-live')
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},()=>loadMsgs())
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'announcements'},()=>loadNews())
       .subscribe();
   }
-  if(!pollTimer)pollTimer=setInterval(()=>{if(document.visibilityState==='visible'){loadNews();loadMsgs()}},60000);
+  if(!pollTimer)pollTimer=setInterval(()=>{if(document.visibilityState==='visible')route(true)},60000);
 }
 function stopComms(){if(live&&sb.removeChannel)sb.removeChannel(live);live=null;clearInterval(pollTimer);pollTimer=null;news=[];msgs=[];openPerson=null}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&profile?.approved){loadNews();loadMsgs()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&profile?.status==='active'){route(true)}});
 
 // News
 async function loadNews(){
@@ -611,16 +638,16 @@ async function loadNews(){
 function renderNews(){
   const s=seen('news'); const unread=news.filter(a=>a.created_at>s&&a.author_id!==me.id).length;
   $('#newsCount').textContent=unread; $('#newsCount').hidden=!unread||tab==='news';
-  const canPost=isLead();
+  const canPost=can('announcements.post');
   $('#newsCompose').hidden=!canPost;
   if(canPost&&!$('#nStore').dataset.ready){
-    $('#nStore').innerHTML=isMgr()?opts([['','Both stores'],...STORES.map(x=>[x,x])],''):opts([[profile.home_store||'',profile.home_store||'Your store']],profile.home_store||'');
-    $('#nStore').disabled=!isMgr(); $('#nStore').dataset.ready='1';
+    $('#nStore').innerHTML=opts([...(isAdmin()?[['','Whole company']]:[]),...myStores().map(x=>[x,x])],'');
+    $('#nStore').dataset.ready='1';
   }
   $('#newsList').innerHTML=news.length?news.map(a=>`<article class="entry" style="border-left-color:${a.store?COLORS[a.store]:'var(--acc)'}">
-    <div class="meta"><span class="storetag ${a.store==='Baton Rouge'?'br':a.store==='Prairieville'?'pv':''}" style="${a.store?'':'background:var(--acc)'}">${esc(a.store||'Both stores')}</span><span>${esc(when(a.created_at))} · ${esc(a.author_name||'Manager')}</span>${a.created_at>s&&a.author_id!==me.id?'<span class="chip act">New</span>':''}</div>
+    <div class="meta"><span class="storetag ${a.store==='Baton Rouge'?'br':a.store==='Prairieville'?'pv':'co'}">${esc(a.store||'Whole company')}</span><span>${esc(when(a.created_at))} · ${esc(a.author_name||'Manager')}</span>${a.created_at>s&&a.author_id!==me.id?'<span class="chip act">New</span>':''}</div>
     <h3>${esc(a.title)}</h3>${a.body?`<p class="note">${esc(a.body)}</p>`:''}
-    ${(isMgr()||a.author_id===me.id)?`<button type="button" class="link" data-del="${esc(a.id)}">Delete</button>`:''}
+    ${(can('announcements.post')&&(isAdmin()||a.author_id===me.id))?`<button type="button" class="link" data-del="${esc(a.id)}">Delete</button>`:''}
   </article>`).join(''):'<p class="empty">No announcements yet.</p>';
 }
 $('#nPost').addEventListener('click',async()=>{
@@ -629,7 +656,7 @@ $('#nPost').addEventListener('click',async()=>{
   if(!title)return banner(B,'Add a title.','bad');
   posting=true; $('#nPost').disabled=true; $('#nPost').textContent='Posting…';
   try{
-    const store=isMgr()?($('#nStore').value||null):profile.home_store;
+    const store=$('#nStore').value||null;
     const {error}=await withTimeout(sb.from('announcements').insert({id:$('#nPost').dataset.id||($('#nPost').dataset.id=uuid()),title,body,store}),20000);
     if(error&&error.code!=='23505')throw error;
     $('#nTitle').value='';$('#nBody').value='';delete $('#nPost').dataset.id;
@@ -651,7 +678,7 @@ async function loadMsgs(){
   const {data,error}=await q.order('created_at',{ascending:true}).limit(1000);
   if(error){$('#chatLog').innerHTML=`<p class="empty">Couldn't load messages (${esc(friendly(error))}).</p>`;return}
   msgs=data||[];
-  if(isMgr()){const {data:ps}=await sb.from('profiles').select('id,full_name,home_store,role');people=Object.fromEntries((ps||[]).map(p=>[p.id,p]))}
+  if(isMgr()){const {data:ps}=await sb.from('profiles').select('id,full_name,home_store,stores,role');people=Object.fromEntries((ps||[]).map(p=>[p.id,p]))}
   renderMsgs();
 }
 function unreadFor(pid){
@@ -669,15 +696,15 @@ function renderMsgs(){
   if(mgr&&!openPerson){
     const last=id=>msgs.filter(m=>m.person_id===id).at(-1);
     const sorted=ids.sort((a,b)=>last(b).created_at.localeCompare(last(a).created_at));
-    $('#convList').innerHTML=`<p class="hint">Each person's messages go to all managers.</p>`+(sorted.length?sorted.map(id=>{const p=people[id]||{},l=last(id),u=unreadFor(id);
-      return `<button type="button" class="conv" data-pid="${esc(id)}"><span class="pn">${esc(p.full_name||l.sender_name||'Someone')}${u?`<span class="badge">${u}</span>`:''}</span><span class="pe">${esc(p.home_store||'')} · ${esc(when(l.created_at))}</span><span class="pe">${esc(l.body.slice(0,80))}</span></button>`}).join(''):'<p class="empty">No messages yet.</p>');
+    $('#convList').innerHTML=`<p class="hint">Each person's requests and concerns go to everyone who can answer them.</p>`+(sorted.length?sorted.map(id=>{const p=people[id]||{},l=last(id),u=unreadFor(id);
+      return `<button type="button" class="conv" data-pid="${esc(id)}"><span class="pn">${esc(p.full_name||l.sender_name||'Someone')}${u?`<span class="badge">${u}</span>`:''}</span><span class="pe">${esc(ROLE_NAMES[p.role]||'')} · ${esc((p.stores||[]).join(', '))} · ${esc(when(l.created_at))}</span><span class="pe">${esc(l.body.slice(0,80))}</span></button>`}).join(''):'<p class="empty">No messages yet.</p>');
     return;
   }
-  $('#chatTitle').textContent=mgr?(people[pid]?.full_name||'Conversation'):'Message your managers';
+  $('#chatTitle').textContent=mgr?(people[pid]?.full_name||'Conversation'):'Message management';
   const thread=msgs.filter(m=>m.person_id===pid);
   const log=$('#chatLog'), atBottom=log.scrollHeight-log.scrollTop-log.clientHeight<40;
   log.innerHTML=thread.length?thread.map(m=>{const mine=m.sender_id===me.id;
-    return `<div class="bubble ${mine?'mine':''}"><div class="bt">${esc(m.body)}</div><div class="bm">${mine?'You':esc(m.sender_name||'Manager')} · ${esc(when(m.created_at))}</div></div>`}).join(''):`<p class="empty">${mgr?'No messages yet.':'Questions, problems, call-outs: send them here and a manager will see them.'}</p>`;
+    return `<div class="bubble ${mine?'mine':''}"><div class="bt">${esc(m.body)}</div><div class="bm">${mine?'You':esc(m.sender_name||'Manager')} · ${esc(when(m.created_at))}</div></div>`}).join(''):`<p class="empty">${mgr?'No messages yet.':'Requests, concerns, call-outs: send them here and management will see them.'}</p>`;
   if(atBottom||!log.dataset.init){log.scrollTop=log.scrollHeight;log.dataset.init='1'}
 }
 $('#convList').addEventListener('click',e=>{const b=e.target.closest('[data-pid]');if(!b)return;openPerson=b.dataset.pid;$('#chatLog').dataset.init='';renderMsgs()});
@@ -695,41 +722,92 @@ $('#mSend').addEventListener('click',async()=>{
 });
 $('#mBody').addEventListener('input',()=>{$('#mBanner').hidden=true});
 
-// ---------- crew (managers and team leaders) ----------
+// ---------- people (role-based access) ----------
 const opts=(list,cur)=>list.map(([v,l])=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`).join('');
-async function loadCrew(){
-  const {data,error}=await sb.from('profiles').select('*').order('created_at',{ascending:false});
-  if(error){$('#crewPending').innerHTML=`<p class="empty">Couldn't load people (${esc(friendly(error))}).</p>`;return}
-  const pend=data.filter(p=>!p.approved&&(isMgr()||(p.role==='crew'&&p.home_store===profile.home_store))), ok=data.filter(p=>p.approved);
-  $('#pendingCount').textContent=pend.length; $('#pendingCount').hidden=!pend.length;
-  const who=p=>`<div><div class="pn">${esc(p.full_name||'(no name)')} · ${esc(ROLE_NAMES[p.role]||p.role)}</div><div class="pe">${esc(p.email||'')}${p.home_store?' · '+esc(p.home_store):' · no store set'}</div></div>`;
-  $('#crewPending').innerHTML=pend.length?pend.map(p=>`<div class="person">${who(p)}<div class="acts"><button type="button" class="ghost" data-act="approve" data-id="${esc(p.id)}">Approve</button></div></div>`).join(''):'<p class="hint">Nobody is waiting.</p>';
-  $('#crewApproved').innerHTML=ok.map(p=>{
-    if(!isMgr()||p.id===me.id)return `<div class="person">${who(p)}${p.id===me.id?'<span class="hint">You</span>':''}</div>`;
-    return `<div class="person">${who(p)}<div class="acts" style="width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
-      <select data-field="role" data-id="${esc(p.id)}" aria-label="Role for ${esc(p.full_name)}">${opts(Object.entries(ROLE_NAMES),p.role)}</select>
-      <select data-field="home_store" data-id="${esc(p.id)}" aria-label="Store for ${esc(p.full_name)}">${opts([['','No store'],...STORES.map(x=>[x,x])],p.home_store||'')}</select>
-      <button type="button" class="ghost" data-act="remove" data-id="${esc(p.id)}" style="grid-column:1/-1">Remove access</button></div></div>`}).join('');
-  $('#crewHint').textContent=isMgr()?'Pick each person’s role and store. Crew see their store’s entries from today and yesterday. Assistant managers see all of their store’s history and can approve new crew there. Managers see both stores and manage everyone.':`You can approve new crew for ${profile.home_store||'your store'}. Ask a manager to change roles or stores.`;
+let staff=[], catalog=[], roleDefaults={}, editing=null;
+const STATUS_NAMES={pending:'Waiting for approval',active:'Active',suspended:'Suspended',deactivated:'Deactivated'};
+const assignableRoles=()=>profile.role==='owner'?ROLE_ORDER:ROLE_ORDER.filter(r=>!['owner','gm'].includes(r));
+const canEdit=p=>p.id!==me.id&&can('people.manage')&&(profile.role==='owner'||!['owner','gm'].includes(p.role));
+
+async function loadPeople(){
+  const [{data,error},{data:cat},{data:rd}]=await Promise.all([
+    sb.from('profiles').select('*').order('created_at',{ascending:false}),
+    sb.from('permissions').select('*').order('sort'),
+    sb.from('role_permissions').select('*')]);
+  if(error){$('#peopleList').innerHTML=`<p class="empty">Couldn't load people (${esc(friendly(error))}).</p>`;return}
+  staff=data||[]; catalog=cat||[]; roleDefaults={};
+  (rd||[]).forEach(x=>(roleDefaults[x.role]=roleDefaults[x.role]||new Set()).add(x.perm));
+  renderPeople();
 }
-$('#view-crew').addEventListener('change',async e=>{
-  const sel=e.target.closest('select[data-field]'); if(!sel)return;
-  sel.disabled=true;
-  const {error}=await sb.from('profiles').update({[sel.dataset.field]:sel.value||null}).eq('id',sel.dataset.id);
-  if(error)banner($('#globalMsg'),`Couldn't update (${friendly(error)}).`,'bad');
-  else banner($('#globalMsg'),'Saved.','good');
-  loadCrew();
+function renderPeople(){
+  const pend=staff.filter(p=>p.status==='pending'&&can('people.manage'));
+  $('#pendingCount').textContent=pend.length; $('#pendingCount').hidden=!pend.length;
+  const storesOf=p=>['owner','gm'].includes(p.role)?'Both stores':(p.stores||[]).join(', ')||'No store yet';
+  const card=p=>`<div class="person" id="p-${esc(p.id)}">
+      <div><div class="pn">${esc(p.full_name||'(no name)')}${p.id===me.id?' (you)':''}</div>
+      <div class="pe">${esc(ROLE_NAMES[p.role]||p.role)} · ${esc(storesOf(p))}${p.status!=='active'?` · <strong>${esc(STATUS_NAMES[p.status]||p.status)}</strong>`:''}</div>
+      <div class="pe">${esc(p.email||'')}${(p.perm_grants||[]).length||(p.perm_denies||[]).length?' · custom permissions':''}</div></div>
+      ${canEdit(p)?`<div class="acts"><button type="button" class="ghost" data-edit="${esc(p.id)}">${p.status==='pending'?'Review':'Edit'}</button></div>`:''}
+      ${editing===p.id?editorHTML(p):''}
+    </div>`;
+  const groups=[['Waiting for approval',pend],['Active',staff.filter(p=>p.status==='active')],['Suspended or deactivated',staff.filter(p=>['suspended','deactivated'].includes(p.status))]];
+  $('#peopleList').innerHTML=groups.filter(([,l])=>l.length).map(([h,l])=>`<section class="card"><h2>${esc(h)}</h2>${l.map(card).join('')}</section>`).join('')||'<p class="empty">No one yet.</p>';
+  $('#peopleHint').textContent=can('people.manage')
+    ?(profile.role==='owner'?'You can change anyone except yourself. Every change is recorded in the audit log.':'You can manage Lead Managers, Shift Managers and Crew. Only an Owner can change Owner or General Manager accounts. Every change is recorded.')
+    :'You can see the staff at your store. Ask a General Manager to change anyone’s access.';
+}
+function editorHTML(p){
+  const roleOpts=assignableRoles().map(r=>[r,ROLE_NAMES[r]]);
+  const defaultsFor=r=>roleDefaults[r]||new Set();
+  const permRows=can('roles.assign')?catalog.map(c=>{
+    const st=(p.perm_grants||[]).includes(c.perm)?'allow':(p.perm_denies||[]).includes(c.perm)?'block':'';
+    const dflt=defaultsFor(p.role).has(c.perm);
+    const grantable=can(c.perm);
+    return `<div class="permrow"><span>${esc(c.label)}<span class="pe"> · role default: ${dflt?'yes':'no'}</span></span>
+      <select data-perm="${esc(c.perm)}" aria-label="${esc(c.label)}">${opts([['','Role default'],...(grantable?[['allow','Always allow']]:[]),['block','Block']],st)}</select></div>`}).join(''):'';
+  return `<div class="editor" data-for="${esc(p.id)}">
+    ${can('roles.assign')?`<label class="f">Role</label><select data-f="role">${opts(roleOpts,p.status==='pending'&&p.role==='crew'?'crew':p.role)}</select>
+    <label class="f">Stores</label><div class="checks">${STORES.map(s=>`<label class="check"><input type="checkbox" data-store="${esc(s)}"${(p.stores||[]).includes(s)||(!p.stores?.length&&p.home_store===s)?' checked':''}> ${esc(s)}</label>`).join('')}</div>
+    <p class="hint">Owners and General Managers always cover both stores.</p>`:''}
+    <label class="f">Status</label><select data-f="status">${opts([['active','Active'],['suspended','Suspended (temporary)'],['deactivated','Deactivated (no longer employed)'],...(p.status==='pending'?[['pending','Waiting for approval']]:[])],p.status==='pending'?'active':p.status)}</select>
+    ${permRows?`<details class="perms"><summary>Custom permissions</summary><p class="hint">Change single permissions for this person on top of their role.</p>${permRows}</details>`:''}
+    <div class="banner" hidden role="alert"></div>
+    <div class="row2" style="margin-top:12px"><button type="button" class="ghost" data-cancel>Cancel</button><button type="button" class="primary" data-save style="min-height:48px;font-size:16px">${p.status==='pending'?'Approve':'Save'}</button></div>
+  </div>`;
+}
+$('#peopleList').addEventListener('click',async e=>{
+  const ed=e.target.closest('[data-edit]'); if(ed){editing=editing===ed.dataset.edit?null:ed.dataset.edit;renderPeople();$('#p-'+editing)?.scrollIntoView({block:'start'});return}
+  if(e.target.closest('[data-cancel]')){editing=null;renderPeople();return}
+  const sv=e.target.closest('[data-save]'); if(!sv||sv.disabled)return;
+  const box=sv.closest('.editor'), id=box.dataset.for, p=staff.find(x=>x.id===id), B=box.querySelector('.banner');
+  const get=f=>box.querySelector(`[data-f=${f}]`)?.value;
+  const role=can('roles.assign')?get('role'):null;
+  const stores=can('roles.assign')?[...box.querySelectorAll('[data-store]')].filter(x=>x.checked).map(x=>x.dataset.store):null;
+  const status=get('status');
+  if(stores&&!['owner','gm'].includes(role)&&status==='active'&&!stores.length){banner(B,'Pick at least one store.','bad');return}
+  if(['deactivated','suspended'].includes(status)&&status!==p.status&&sv.dataset.confirm!=='1'){sv.dataset.confirm='1';sv.textContent=status==='deactivated'?'Tap again to deactivate':'Tap again to suspend';return}
+  const sel=[...box.querySelectorAll('[data-perm]')];
+  const grants=can('roles.assign')?sel.filter(x=>x.value==='allow').map(x=>x.dataset.perm):null;
+  const denies=can('roles.assign')?sel.filter(x=>x.value==='block').map(x=>x.dataset.perm):null;
+  sv.disabled=true; sv.textContent='Saving…';
+  const {error}=await sb.rpc('update_person',{target:id,new_role:role,new_stores:stores,new_status:status,new_grants:grants,new_denies:denies});
+  if(error){sv.disabled=false;sv.textContent='Save';banner(B,friendly(error),'bad');return}
+  editing=null; banner($('#globalMsg'),`Saved ${p.full_name||'changes'}.`,'good'); loadPeople();
 });
-$('#view-crew').addEventListener('click',async e=>{
-  const b=e.target.closest('button[data-act]'); if(!b||b.disabled)return;
-  if(b.dataset.act==='remove'&&b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Tap again to remove';return}
-  b.disabled=true;
-  const {error}=b.dataset.act==='approve'
-    ? await sb.rpc('approve_crew',{target:b.dataset.id})
-    : await sb.from('profiles').update({approved:false,role:'crew'}).eq('id',b.dataset.id);
-  if(error)banner($('#globalMsg'),`Couldn't update (${friendly(error)}).`,'bad');
-  loadCrew();
-});
+
+// ---------- audit log (owner) ----------
+async function loadAudit(){
+  const {data,error}=await sb.from('audit_log').select('*').order('at',{ascending:false}).limit(200);
+  if(error){$('#auditList').innerHTML=`<p class="empty">Couldn't load the audit log (${esc(friendly(error))}).</p>`;return}
+  const fmt=v=>Array.isArray(v)?(v.length?v.join(', '):'none'):String(v??'none');
+  const nice=(k,v)=>k==='role'?(ROLE_NAMES[v]||v):k==='status'?(STATUS_NAMES[v]||v):fmt(v);
+  $('#auditList').innerHTML=(data||[]).length?data.map(a=>{
+    const d=a.details||{};
+    const lines=a.action==='access changed'?Object.entries(d).map(([k,[from,to]])=>`<dt>${esc(k)}</dt><dd>${esc(nice(k,from))} → ${esc(nice(k,to))}</dd>`).join('')
+      :`<dt>What</dt><dd>${esc(d.title||d.store||'')} ${esc(d.business_date||'')} ${esc(d.shift||'')}</dd>`;
+    return `<article class="entry" style="border-left-color:var(--brand-y)"><div class="meta"><span>${esc(when(a.at))}</span><strong>${esc(a.actor_name||'System')}</strong></div>
+      <h3 style="font-size:19px">${esc(a.action)}${a.target_name?' · '+esc(a.target_name):''}</h3><dl>${lines}</dl></article>`}).join(''):'<p class="empty">Nothing recorded yet.</p>';
+}
 }
 }
 </script>
