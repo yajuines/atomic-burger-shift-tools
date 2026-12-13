@@ -29,8 +29,8 @@ header h1{font-size:34px}
 header .brand{font-size:13px;opacity:.85}
 header .who{font-size:13px;text-align:right;opacity:.9}
 header .who button{background:transparent;border:1.5px solid rgba(255,255,255,.6);color:#fff;border-radius:8px;min-height:36px;padding:0 10px;margin-top:4px;font-size:13px;font-weight:600}
-.stores{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0}
-.stores button{min-height:52px;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:12px 12px 0 0;font-weight:700;font-size:17px;border-bottom:0}
+.stores{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:14px 0 0}
+.stores button{min-height:52px;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:12px 12px 0 0;font-weight:700;font-size:16px;border-bottom:0;padding:0 4px;line-height:1.15}
 .stores button:disabled{opacity:.35;cursor:not-allowed}
 .stores button[aria-pressed=true]{background:var(--bg);color:var(--ink);border-color:var(--bg)}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0}
@@ -39,7 +39,7 @@ header .who button{background:transparent;border:1.5px solid rgba(255,255,255,.6
 .tabs .soon{border-style:dashed;color:var(--mute)}
 .badge{display:inline-block;background:var(--brand-y);color:#1a1817;font-weight:700;border-radius:999px;font-size:12px;padding:0 7px;margin-left:6px}
 .storetag{display:inline-block;background:var(--store,#1a1817);color:var(--store-ink,#fff);font-weight:700;border-radius:6px;padding:1px 8px;font-size:14px}
-.storetag.br{background:#cc4428;color:#fff}.storetag.pv{background:#f2ce14;color:#1a1817}.storetag.co{background:var(--ink);color:var(--bg)}
+.storetag.br{background:#cc4428;color:#fff}.storetag.pv{background:#f2ce14;color:#1a1817}.storetag.co{background:var(--ink);color:var(--bg)}.storetag.vt{background:#1d3f8f;color:#fff}
 section.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
 section.card h2{font-size:24px;margin-bottom:4px}
 .hint{color:var(--mute);font-size:14px;margin:0 0 10px}
@@ -221,6 +221,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
     <div class="stores" role="group" aria-label="Store" id="storeBtns" hidden>
       <button type="button" data-store="Baton Rouge" aria-pressed="false">Baton Rouge</button>
       <button type="button" data-store="Prairieville" aria-pressed="false">Prairieville</button>
+      <button type="button" data-store="Veterans" aria-pressed="false">Veterans</button>
     </div>
     <div style="height:14px" id="hdrPad"></div>
   </div>
@@ -249,7 +250,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
       <label class="f" for="aPhone">Phone number</label>
       <input type="tel" id="aPhone" autocomplete="tel" inputmode="tel" placeholder="(225) 555-1234">
       <label class="f" id="aStoreLbl">Your store</label>
-      <div class="seg" role="group" aria-labelledby="aStoreLbl" id="aStore"><button type="button" data-v="Baton Rouge" aria-pressed="false">Baton Rouge</button><button type="button" data-v="Prairieville" aria-pressed="false">Prairieville</button></div>
+      <div class="seg" role="group" aria-labelledby="aStoreLbl" id="aStore"><button type="button" data-v="Baton Rouge" aria-pressed="false">Baton Rouge</button><button type="button" data-v="Prairieville" aria-pressed="false">Prairieville</button><button type="button" data-v="Veterans" aria-pressed="false">Veterans</button></div>
     </div>
     <div id="emailWrap">
       <label class="f" for="aEmail">Email</label>
@@ -697,8 +698,9 @@ const LISTS={
   pm:['Tomatoes','Pickles','Onions','Mayo'].map(n=>({k:n.toLowerCase(),n,opts:['OK','Low','Out']})),
   shake:[['chocChips','Chocolate chips'],['oreos','Oreos'],['strawberry','Strawberry mix'],['marshmallows','Marshmallows'],['chocolate','Chocolate']].map(([k,n])=>({k,n,opts:['OK','Low','Out']}))
 };
-const STORES=['Baton Rouge','Prairieville'], PREP_STORES=['Prairieville'];
-const COLORS={'Prairieville':'#f2ce14','Baton Rouge':'#cc4428'}, INKS={'Prairieville':'#1a1817','Baton Rouge':'#fff'};
+const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
+const stCls=s=>s==='Baton Rouge'?'br':s==='Prairieville'?'pv':s==='Veterans'?'vt':'co';
+const COLORS={'Prairieville':'#f2ce14','Baton Rouge':'#cc4428','Veterans':'#1d3f8f'}, INKS={'Prairieville':'#1a1817','Baton Rouge':'#fff','Veterans':'#fff'};
 const BUCKET='prep-photos';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1054,7 +1056,7 @@ $('#rpAnother').addEventListener('click',()=>{$('#rpDone').hidden=true;rpStore=n
 // Review: filter by store, date and shift
 function rpFilterInit(){
   const sel=$('#rpfStore'), cur=sel.value, mine=myStores();
-  sel.innerHTML=(mine.length>1?'<option value="">Both stores</option>':'')+mine.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  sel.innerHTML=(mine.length>1?'<option value="">All stores</option>':'')+mine.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
   if([...sel.options].some(o=>o.value===cur))sel.value=cur;
   $('#rpfDate').max=local().date;
 }
@@ -1075,7 +1077,7 @@ async function loadReports(){
 function rpCard(r,open){
   const secs=RP_SECTIONS.map(([k,n])=>`<dt>${esc(n.split(' ')[0])}</dt><dd>${r[k]?esc(r[k]):'<span class="hint">None</span>'}</dd>`).join('');
   return `<article class="entry" data-rid="${r.id}" style="--store:${COLORS[r.store]}">
-    <div class="meta"><span class="storetag ${r.store==='Baton Rouge'?'br':'pv'}">${esc(r.store)}</span><span>${prettyDate(r.business_date)} · ${r.shift} shift</span></div>
+    <div class="meta"><span class="storetag ${stCls(r.store)}">${esc(r.store)}</span><span>${prettyDate(r.business_date)} · ${r.shift} shift</span></div>
     <h3>${esc(r.submitted_name)}</h3>
     <div class="meta"><span>Submitted ${when(r.created_at)}</span>${r.needs_action&&!r.resolved_at?'<span class="chip act">Handoff open</span>':''}</div>
     <p class="note">${esc(r.summary)}</p>
@@ -1212,7 +1214,7 @@ $('#woSave').addEventListener('click',async()=>{
 // Queue
 function woFilterInit(){
   const sel=$('#wofStore'), cur=sel.value, mine=myStores();
-  sel.innerHTML=(mine.length>1?'<option value="">Both stores</option>':'')+mine.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  sel.innerHTML=(mine.length>1?'<option value="">All stores</option>':'')+mine.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
   if([...sel.options].some(o=>o.value===cur))sel.value=cur;
   if(!$('#wofCat').options.length){
     $('#wofCat').innerHTML='<option value="">All categories</option>'+WO_CATS.map(c=>`<option>${esc(c)}</option>`).join('');
@@ -1241,7 +1243,7 @@ function woCard(w){
   const ups=woUpdates[w.id]||[], mgr=can('workorders.manage');
   return `<article class="entry wo ${w.priority==='Urgent'&&w.status!=='Resolved'?'urgent':''}" id="wo-${w.id}" style="--store:${COLORS[w.store]}">
     ${w.priority==='Urgent'&&w.status!=='Resolved'?'<div class="urgentbar">URGENT</div>':''}
-    <div class="meta"><span class="storetag ${w.store==='Baton Rouge'?'br':'pv'}">${esc(w.store)}</span><b>#${w.number}</b><span>${esc(w.category)}</span></div>
+    <div class="meta"><span class="storetag ${stCls(w.store)}">${esc(w.store)}</span><b>#${w.number}</b><span>${esc(w.category)}</span></div>
     <h3>${esc(w.title)}</h3>
     <div class="chips"><span class="chip pri-${w.priority.replace(/\W/g,'')}">${esc(w.priority)}</span><span class="chip st-${w.status.replace(/\W/g,'')}">${esc(w.status)}</span></div>
     <p class="note">${esc(w.details)}</p>
@@ -1366,7 +1368,7 @@ function taskList(){
   if(tdata.report&&store){const done=tdata.report.some(x=>x.shift===sh);out.push({label:`Submit the ${sh} shift report`,sub:'Before you leave',done,tab:'reports'})}
   const ho=(typeof rpOpen!=='undefined'?rpOpen:[]).filter(r=>!store||r.store===store).length;
   if(ho)out.push({label:`Follow up on ${ho} handoff${ho>1?'s':''}`,sub:'From earlier shift reports',tab:'reports'});
-  if(can('workorders.manage')){const n=(typeof woRows!=='undefined'?woRows:[]).filter(w=>w.status==='Submitted').length;if(n)out.push({label:`Review ${n} new work order${n>1?'s':''}`,sub:(woRows.some(w=>w.status==='Submitted'&&w.priority==='Urgent')?'Includes urgent':'Both stores'),tab:'workorders'})}
+  if(can('workorders.manage')){const n=(typeof woRows!=='undefined'?woRows:[]).filter(w=>w.status==='Submitted').length;if(n)out.push({label:`Review ${n} new work order${n>1?'s':''}`,sub:(woRows.some(w=>w.status==='Submitted'&&w.priority==='Urgent')?'Includes urgent':'All your stores'),tab:'workorders'})}
   const myWu=(typeof wuRows!=='undefined'?wuRows:[]);
   const ack=myWu.filter(w=>w.employee_id===me.id&&w.status==='issued').length;
   if(ack)out.push({label:`Read and acknowledge ${ack>1?ack+' write-ups':'a write-up'}`,sub:'',tab:'writeups'});
@@ -1472,7 +1474,7 @@ function renderHomeCrew(){
   const sts=myStores();
   $('#homeCrewBody').innerHTML=sts.map(st=>{
     const rows=list.filter(x=>x.store===st), on=rows.filter(x=>!x.is_open&&new Date(x.start_at)<=now&&new Date(x.end_at)>now).length;
-    return `<div class="shday"><span class="storetag ${st==='Baton Rouge'?'br':'pv'}">${esc(st)}</span> ${rows.filter(x=>!x.is_open).length} scheduled${on?` · ${on} on now`:''}</div>`+
+    return `<div class="shday"><span class="storetag ${stCls(st)}">${esc(st)}</span> ${rows.filter(x=>!x.is_open).length} scheduled${on?` · ${on} on now`:''}</div>`+
       (rows.length?rows.map(x=>{const live=!x.is_open&&new Date(x.start_at)<=now&&new Date(x.end_at)>now, past=new Date(x.end_at)<=now;
         return `<div class="shrow${x.is_open?' open':''}${live?' live':''}${past?' past':''}"><span><b>${esc(x.is_open?'Open shift':(x.employee_name||'Someone'))}</b><small>${x.role?esc(x.role):''}${live?`${x.role?' · ':''}On now`:''}${past?`${x.role?' · ':''}Done`:''}${x.is_open?`${x.role?' · ':''}Not picked up yet`:''}</small></span><span class="t">${esc(shSpan(x))}</span></div>`}).join('')
       :'<p class="hint" style="margin:0 0 8px">No one on the Homebase schedule today.</p>');
@@ -1789,7 +1791,7 @@ function welBuild(){
   const mgr=can('reports.submit')||can('prep.record');
   const li=(k,t,d)=>`<li>${svg(k)}<span><b>${t}</b>${d}</span></li>`;
   welPages=[
-    `<div class="wico" aria-hidden="true">🍔</div><h2 id="welT">Welcome to Atomic Burger Team</h2><p>This is our team app for Baton Rouge and Prairieville. Your schedule, announcements, messages and today’s to-dos are all in one place, right on your phone.</p><p>Take 30 seconds to see how it works.</p>`,
+    `<div class="wico" aria-hidden="true">🍔</div><h2 id="welT">Welcome to Atomic Burger Team</h2><p>This is our team app for Baton Rouge, Prairieville and Veterans. Your schedule, announcements, messages and today’s to-dos are all in one place, right on your phone.</p><p>Take 30 seconds to see how it works.</p>`,
     `<h2 id="welT">Getting around</h2><p>Use the bar at the bottom of the screen:</p><ul>${li('home','Home','Your greeting, your next shift and what’s on for today.')}${li('news','News','Announcements and updates from management.')}${li('msgs','Messages','Message the managers privately. Questions, requests or concerns.')}${li('tasks','Tasks','What needs doing today. Tap one to go straight there.')}${li('more','More','Everything else, like your schedule and Gold Stars.')}</ul>`,
     mgr?`<h2 id="welT">During your shift</h2><ul>${can('prep.record')?li('prep','Record prep','Fill in the prep tracker each AM and PM.'):''}${can('reports.submit')?li('reports','Shift report','Submit it before you leave, including anything the next manager needs to handle.'):''}${can('workorders.submit')?li('workorders','Work orders','Broken equipment or running low? Send a work order right away.'):''}${li('schedule','Schedule','See who’s working at your store, straight from Homebase.')}</ul>`
        :`<h2 id="welT">What you can do here</h2><ul>${li('schedule','Check your schedule','Your upcoming shifts, straight from Homebase.')}${li('news','Stay in the loop','Read announcements so you never miss an update.')}${li('msgs','Reach a manager','Send a message any time you need something.')}${li('stars','Earn Gold Stars','Managers recognize great work. Your stars show up here.')}</ul>`,
@@ -1841,7 +1843,7 @@ function renderStars(){
   // cross-store view
   const fs=$('#sfStore'), fe=$('#sfEmp'), fm=$('#sfMonth');
   const curS=fs.value, curE=fe.value;
-  fs.innerHTML='<option value="">Both stores</option>'+myStores().map(x=>`<option>${esc(x)}</option>`).join(''); fs.value=[...fs.options].some(o=>o.value===curS)?curS:'';
+  fs.innerHTML='<option value="">All stores</option>'+myStores().map(x=>`<option>${esc(x)}</option>`).join(''); fs.value=[...fs.options].some(o=>o.value===curS)?curS:'';
   const names=[...new Map(stars.map(s=>[s.employee_id,s.employee_name])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
   fe.innerHTML='<option value="">Everyone</option>'+names.map(([id,n])=>`<option value="${esc(id)}">${esc(n)}</option>`).join(''); fe.value=names.some(([id])=>id===curE)?curE:'';
   if(!fm.value)fm.value=m; fm.max=m;
@@ -2052,7 +2054,7 @@ function renderList(urls){
     const flags=Array.isArray(r.flags)?r.flags:[];
     const ph=(r.photo_paths||[]).map(p=>urls[p]).filter(u=>/^https:\/\//.test(u||''));
     return `<article class="entry">
-      <div class="meta"><span class="storetag ${r.store==='Baton Rouge'?'br':'pv'}">${esc(r.store)}</span><span>${esc(prettyDate(r.business_date))}</span><strong>${esc(r.shift)} shift</strong><span>saved ${esc(prettyTime(r.created_at))} by ${esc(r.submitted_name||'someone')}</span></div>
+      <div class="meta"><span class="storetag ${stCls(r.store)}">${esc(r.store)}</span><span>${esc(prettyDate(r.business_date))}</span><strong>${esc(r.shift)} shift</strong><span>saved ${esc(prettyTime(r.created_at))} by ${esc(r.submitted_name||'someone')}</span></div>
       <h3>AB sauce: ${esc(r.ab_sauce_bottles)} bottles</h3>
       ${(flags.length||r.needs_action)?`<div class="chips">${r.needs_action?'<span class="chip act">Next manager: act</span>':''}${flags.map(f=>`<span class="chip ${esc((String(f).split(': ')[1]||'').split(' ')[0])}">${esc(f)}</span>`).join('')}</div>`:''}
       <details><summary>All items</summary><dl>${kv(r.am_lettuce,LISTS.am)}${kv(r.pm_checks,LISTS.pm)}${kv(r.shake,LISTS.shake)}</dl></details>
@@ -2101,7 +2103,7 @@ function renderNews(){
     $('#nStore').dataset.ready='1';
   }
   $('#newsList').innerHTML=news.length?news.map(a=>`<article class="entry" style="border-left-color:${a.store?COLORS[a.store]:'var(--acc)'}">
-    <div class="meta"><span class="storetag ${a.store==='Baton Rouge'?'br':a.store==='Prairieville'?'pv':'co'}">${esc(a.store||'Whole company')}</span><span>${esc(when(a.created_at))} · ${esc(a.author_name||'Manager')}</span>${a.created_at>s&&a.author_id!==me.id?'<span class="chip act">New</span>':''}</div>
+    <div class="meta"><span class="storetag ${stCls(a.store)}">${esc(a.store||'Whole company')}</span><span>${esc(when(a.created_at))} · ${esc(a.author_name||'Manager')}</span>${a.created_at>s&&a.author_id!==me.id?'<span class="chip act">New</span>':''}</div>
     <h3>${esc(a.title)}</h3>${a.body?`<p class="note">${esc(a.body)}</p>`:''}
     ${(can('announcements.post')&&(isAdmin()||a.author_id===me.id))?`<button type="button" class="link" data-del="${esc(a.id)}">Delete</button>`:''}
   </article>`).join(''):'<p class="empty">No announcements yet.</p>';
@@ -2238,7 +2240,7 @@ async function loadWriteups(){
 function wuCard(w,mine){
   const lvl=w.level?`<span class="chip Out">${esc(w.level)}</span>`:'';
   return `<article class="entry" style="border-left-color:${w.store==='Baton Rouge'?'#cc4428':'#f2ce14'}">
-    <div class="meta"><span class="storetag ${w.store==='Baton Rouge'?'br':'pv'}">${esc(w.store)}</span><span>${esc(prettyDate(w.incident_date))}</span><strong>${esc(WU_STATUS[w.status]||w.status)}</strong></div>
+    <div class="meta"><span class="storetag ${stCls(w.store)}">${esc(w.store)}</span><span>${esc(prettyDate(w.incident_date))}</span><strong>${esc(WU_STATUS[w.status]||w.status)}</strong></div>
     <h3 style="font-size:20px">${mine?esc(w.category):esc(w.employee_name)+' · '+esc(w.category)}</h3>
     <div class="chips">${lvl}</div>
     <p class="note">${esc(w.description)}</p>
@@ -2333,7 +2335,7 @@ async function loadPeople(){
 function renderPeople(){
   const pend=staff.filter(p=>p.status==='pending'&&can('people.manage'));
   $('#pendingCount').textContent=pend.length; $('#pendingCount').hidden=!pend.length;
-  const storesOf=p=>['owner','gm'].includes(p.role)?'Both stores':(p.stores||[]).join(', ')||'No store yet';
+  const storesOf=p=>['owner','gm'].includes(p.role)?'All stores':(p.stores||[]).join(', ')||'No store yet';
   const card=p=>`<div class="person" id="p-${esc(p.id)}">
       <div><div class="pn">${esc(p.full_name||'(no name)')}${p.id===me.id?' (you)':''}</div>
       <div class="pe">${esc(ROLE_NAMES[p.role]||p.role)} · ${esc(storesOf(p))}${p.status!=='active'?` · <strong>${esc(STATUS_NAMES[p.status]||p.status)}</strong>`:''}</div>
@@ -2360,7 +2362,7 @@ function editorHTML(p){
   return `<div class="editor" data-for="${esc(p.id)}">
     ${can('roles.assign')?`<label class="f">Role</label><select data-f="role">${opts(roleOpts,p.status==='pending'&&p.role==='crew'?'crew':p.role)}</select>
     <label class="f">Stores</label><div class="checks">${STORES.map(s=>`<label class="check"><input type="checkbox" data-store="${esc(s)}"${(p.stores||[]).includes(s)||(!p.stores?.length&&p.home_store===s)?' checked':''}> ${esc(s)}</label>`).join('')}</div>
-    <p class="hint">Owners and General Managers always cover both stores.</p>`:''}
+    <p class="hint">Owners and General Managers always cover every store.</p>`:''}
     <label class="f">Status</label><select data-f="status">${opts([['active','Active'],['suspended','Suspended (temporary)'],['deactivated','Deactivated (no longer employed)'],...(p.status==='pending'?[['pending','Waiting for approval']]:[])],p.status==='pending'?'active':p.status)}</select>
     ${permRows?`<details class="perms"><summary>Custom permissions</summary><p class="hint">Change single permissions for this person on top of their role.</p>${permRows}</details>`:''}
     <div class="banner" hidden role="alert"></div>

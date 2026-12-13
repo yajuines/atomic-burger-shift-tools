@@ -28,7 +28,7 @@ begin
     new.id,
     left(coalesce(new.raw_user_meta_data->>'full_name', ''), 80),
     new.email,
-    case when new.raw_user_meta_data->>'home_store' in ('Baton Rouge','Prairieville')
+    case when new.raw_user_meta_data->>'home_store' in ('Baton Rouge','Prairieville','Veterans')
          then new.raw_user_meta_data->>'home_store' end,
     public.format_phone(new.raw_user_meta_data->>'phone')
   )

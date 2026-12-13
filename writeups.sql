@@ -23,7 +23,7 @@ create table if not exists public.writeups (
   id uuid primary key,                         -- made by the phone, so a double tap can't save twice
   employee_id uuid not null references public.profiles(id),
   employee_name text not null default '',
-  store text not null check (store in ('Baton Rouge','Prairieville')),
+  store text not null check (store in ('Baton Rouge','Prairieville','Veterans')),
   incident_date date not null,
   category text not null check (category in ('Attendance or tardiness','Performance','Conduct','Policy violation','Food safety','Other')),
   level text check (level in ('Verbal warning','Written warning','Final warning','Suspension')),
@@ -46,7 +46,7 @@ $$;
 create or replace function public.writeup_targets()
 returns table (id uuid, full_name text, role text, stores text[])
 language sql stable security definer set search_path = public as $$
-  select p.id, p.full_name, p.role, case when p.role in ('owner','gm') then array['Baton Rouge','Prairieville'] else p.stores end
+  select p.id, p.full_name, p.role, case when p.role in ('owner','gm') then array['Baton Rouge','Prairieville','Veterans'] else p.stores end
   from public.profiles p, public.profiles me
   where me.id = auth.uid() and me.status = 'active' and p.status = 'active' and p.id <> me.id
     and (public.has_perm('writeups.document') or public.has_perm('writeups.recommend') or public.has_perm('writeups.issue'))

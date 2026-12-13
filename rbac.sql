@@ -30,7 +30,7 @@ alter table public.profiles drop constraint if exists profiles_status_check;
 alter table public.profiles add constraint profiles_status_check check (status in ('pending','active','suspended','deactivated'));
 alter table public.profiles add constraint profiles_role_check check (role in ('owner','gm','lead_manager','shift_manager','crew'));
 alter table public.profiles drop constraint if exists profiles_stores_check;
-alter table public.profiles add constraint profiles_stores_check check (stores <@ array['Baton Rouge','Prairieville']);
+alter table public.profiles add constraint profiles_stores_check check (stores <@ array['Baton Rouge','Prairieville','Veterans']);
 
 -- Keep the old "approved" flag in step with status.
 create or replace function public.sync_approved()
@@ -127,7 +127,7 @@ $$;
 -- Owner and GM cover both stores; everyone else only their assigned stores.
 create or replace function public.my_stores()
 returns text[] language sql stable security definer set search_path = public as $$
-  select case when public.is_admin() then array['Baton Rouge','Prairieville']
+  select case when public.is_admin() then array['Baton Rouge','Prairieville','Veterans']
               else coalesce((select stores from public.profiles where id = auth.uid() and status = 'active'), '{}') end;
 $$;
 

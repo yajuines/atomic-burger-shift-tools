@@ -115,3 +115,9 @@ Run `forms.sql` in the Supabase SQL Editor. Owners and GMs send them from More â
 to everyone, a store, a role at a store, or chosen people, with an optional deadline
 (a reminder goes out about 24 hours before). Staff see only what was sent to them.
 Anonymous surveys never show who said what.
+
+## Veterans store
+
+If your database was set up before Veterans was added, run `stores.sql` once in the Supabase SQL Editor
+(after the other files). To show Veterans shifts from Homebase, put its location ID in step 4 of that file
+and run it again.

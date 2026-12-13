@@ -18,7 +18,7 @@ on conflict do nothing;
 create table if not exists public.work_orders (
   id uuid primary key,                           -- made by the phone, so a double tap can't save twice
   number bigint generated always as identity unique,  -- the work order number people see
-  store text not null check (store in ('Baton Rouge','Prairieville')),
+  store text not null check (store in ('Baton Rouge','Prairieville','Veterans')),
   created_by uuid not null default auth.uid(),
   created_name text not null default '',
   created_at timestamptz not null default now(),

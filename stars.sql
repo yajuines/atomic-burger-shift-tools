@@ -15,7 +15,7 @@ create table if not exists public.gold_stars (
   id uuid primary key,                          -- made by the phone, so a double tap can't award twice
   employee_id uuid not null references public.profiles(id),
   employee_name text not null default '',
-  store text not null check (store in ('Baton Rouge','Prairieville')),
+  store text not null check (store in ('Baton Rouge','Prairieville','Veterans')),
   reason text not null check (length(btrim(reason)) between 1 and 300),
   awarded_by uuid not null,
   awarded_name text not null default '',
@@ -37,7 +37,7 @@ grant select on public.gold_stars to authenticated;
 -- People you can give a star to: active staff at your stores, not yourself.
 create or replace function public.star_targets()
 returns table (id uuid, full_name text, role text, stores text[]) language sql stable security definer set search_path = public as $$
-  select p.id, p.full_name, p.role, case when p.role in ('owner','gm') then array['Baton Rouge','Prairieville'] else p.stores end
+  select p.id, p.full_name, p.role, case when p.role in ('owner','gm') then array['Baton Rouge','Prairieville','Veterans'] else p.stores end
   from public.profiles p
   where public.has_perm('stars.award') and p.status = 'active' and p.id <> auth.uid()
     and (p.role in ('owner','gm') or p.stores && public.my_stores())

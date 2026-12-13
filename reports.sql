@@ -18,7 +18,7 @@ on conflict do nothing;
 
 create table if not exists public.shift_reports (
   id uuid primary key,                         -- made by the phone, so a double tap can't save twice
-  store text not null check (store in ('Baton Rouge','Prairieville')),
+  store text not null check (store in ('Baton Rouge','Prairieville','Veterans')),
   business_date date not null,
   shift text not null check (shift in ('AM','PM')),
   submitted_by uuid not null default auth.uid(),

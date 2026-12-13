@@ -16,7 +16,7 @@ on conflict do nothing;
 
 -- Which Homebase location is which store. Server-only.
 create table if not exists public.homebase_locations (
-  store text primary key check (store in ('Baton Rouge','Prairieville')),
+  store text primary key check (store in ('Baton Rouge','Prairieville','Veterans')),
   location_uuid uuid not null
 );
 alter table public.homebase_locations enable row level security;
@@ -29,7 +29,7 @@ on conflict (store) do update set location_uuid = excluded.location_uuid;
 -- Copied from Homebase by the sync. Only the sync writes here.
 create table if not exists public.shifts (
   id bigint primary key,                    -- Homebase's shift id
-  store text not null check (store in ('Baton Rouge','Prairieville')),
+  store text not null check (store in ('Baton Rouge','Prairieville','Veterans')),
   hb_user_id bigint,
   user_id uuid references public.profiles(id) on delete set null,  -- matched by email
   employee_name text not null default '',

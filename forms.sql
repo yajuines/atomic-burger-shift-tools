@@ -18,7 +18,7 @@ create table if not exists public.forms (
   description text not null default '' check (length(description) <= 2000),
   questions jsonb not null,                    -- [{id, type, label, required, options[]}]
   audience text not null check (audience in ('everyone','store','role','people')),
-  store text check (store in ('Baton Rouge','Prairieville')),
+  store text check (store in ('Baton Rouge','Prairieville','Veterans')),
   role text check (role in ('crew','shift_manager','lead_manager','gm')),
   people uuid[] not null default '{}',
   deadline timestamptz,

@@ -13,7 +13,7 @@ on conflict do nothing;
 
 create table if not exists public.manager_notes (
   id uuid primary key,                         -- made by the phone, so a double tap can't post twice
-  store text not null check (store in ('Baton Rouge','Prairieville')),
+  store text not null check (store in ('Baton Rouge','Prairieville','Veterans')),
   author_id uuid not null default auth.uid(),
   author_name text not null default '',
   body text not null check (length(btrim(body)) between 1 and 2000),

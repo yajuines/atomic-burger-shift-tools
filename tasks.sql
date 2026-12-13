@@ -16,7 +16,7 @@ on conflict do nothing;
 
 create table if not exists public.task_defs (
   id uuid primary key,                         -- made by the phone, so a double tap can't save twice
-  store text not null check (store in ('Baton Rouge','Prairieville')),
+  store text not null check (store in ('Baton Rouge','Prairieville','Veterans')),
   title text not null check (length(btrim(title)) between 1 and 120),
   details text not null default '' check (length(details) <= 1000),
   assign_type text not null check (assign_type in ('person','role','store')),
@@ -106,7 +106,7 @@ grant execute on function public.tasks_for(date, boolean) to authenticated;
 create or replace function public.task_people()
 returns table (id uuid, full_name text, role text, stores text[])
 language sql stable security definer set search_path = public as $$
-  select p.id, p.full_name, p.role, case when p.role in ('owner','gm') then array['Baton Rouge','Prairieville'] else p.stores end
+  select p.id, p.full_name, p.role, case when p.role in ('owner','gm') then array['Baton Rouge','Prairieville','Veterans'] else p.stores end
   from public.profiles p
   where public.has_perm('tasks.assign') and p.status = 'active'
     and (p.role in ('owner','gm') or p.stores && public.my_stores())

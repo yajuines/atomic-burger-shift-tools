@@ -29,7 +29,7 @@ $$;
 
 create or replace function public.store_slug(s text)
 returns text language sql immutable as $$
-  select case s when 'Baton Rouge' then 'baton-rouge' when 'Prairieville' then 'prairieville' end;
+  select case s when 'Baton Rouge' then 'baton-rouge' when 'Prairieville' then 'prairieville' when 'Veterans' then 'veterans' end;
 $$;
 
 -- ---------- People ----------
@@ -98,7 +98,7 @@ create policy "approved view prep photos" on storage.objects for select to authe
 -- ---------- Announcements ----------
 create table if not exists public.announcements (
   id uuid primary key default gen_random_uuid(),
-  store text check (store in ('Baton Rouge','Prairieville')),  -- empty = both stores
+  store text check (store in ('Baton Rouge','Prairieville','Veterans')),  -- empty = both stores
   title text not null check (length(title) between 1 and 120),
   body text not null default '' check (length(body) <= 4000),
   author_id uuid not null default auth.uid() references auth.users(id),

@@ -58,7 +58,7 @@ revoke execute on function public.perf_push(uuid[],text,text,text,text) from pub
 -- ---------- Training stations ----------
 create table if not exists public.stations (
   id uuid primary key default gen_random_uuid(),
-  store text not null check (store in ('Baton Rouge','Prairieville')),
+  store text not null check (store in ('Baton Rouge','Prairieville','Veterans')),
   side text not null check (side in ('FOH','BOH')),
   name text not null check (length(btrim(name)) between 1 and 60),
   has_opening boolean not null default true,
@@ -69,7 +69,7 @@ create table if not exists public.stations (
 );
 insert into public.stations (store, side, name, sort)
 select s.store, x.side, x.name, x.sort
-from (values ('Baton Rouge'), ('Prairieville')) s(store),
+from (values ('Baton Rouge'), ('Prairieville'), ('Veterans')) s(store),
      (values ('FOH','Front Counter/POS',1), ('FOH','Drive-Thru',2), ('FOH','Shakes & Drinks',3), ('FOH','FOH Prep & Stocking',4),
              ('BOH','Grill',5), ('BOH','Fries',6), ('BOH','Burger Builds',7), ('BOH','BOH Prep & Stocking',8)) x(side, name, sort)
 on conflict (store, name) do nothing;
@@ -89,7 +89,7 @@ create table if not exists public.training (
 -- ---------- Quality checks ----------
 create table if not exists public.quality_checks (
   id uuid primary key,                          -- made by the phone, so a double tap can't save twice
-  store text not null check (store in ('Baton Rouge','Prairieville')),
+  store text not null check (store in ('Baton Rouge','Prairieville','Veterans')),
   employee_id uuid not null references public.profiles(id) on delete cascade,
   employee_name text not null default '',
   check_type text not null check (check_type in ('opening','prep','close','order')),
@@ -113,7 +113,7 @@ create index if not exists quality_checks_emp on public.quality_checks (employee
 -- ---------- Observations (what a manager saw: strong work, or something to improve) ----------
 create table if not exists public.observations (
   id uuid primary key,
-  store text not null check (store in ('Baton Rouge','Prairieville')),
+  store text not null check (store in ('Baton Rouge','Prairieville','Veterans')),
   employee_id uuid not null references public.profiles(id) on delete cascade,
   employee_name text not null default '',
   category text not null check (category in ('tasks','quality','teamwork','training')),
@@ -502,7 +502,7 @@ end $$;
 create or replace function public.perf_people()
 returns table (id uuid, full_name text, role text, stores text[], open_flags int)
 language sql stable security definer set search_path = public as $$
-  select p.id, p.full_name, p.role, case when p.role in ('owner','gm') then array['Baton Rouge','Prairieville'] else p.stores end,
+  select p.id, p.full_name, p.role, case when p.role in ('owner','gm') then array['Baton Rouge','Prairieville','Veterans'] else p.stores end,
          (select count(*) from public.record_flags f where f.employee_id = p.id and f.status = 'open')::int
   from public.profiles p
   where p.status = 'active' and public.perf_can(p.id)

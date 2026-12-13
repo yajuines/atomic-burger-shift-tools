@@ -7,7 +7,7 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   full_name text not null default '',
   email text,
-  home_store text check (home_store in ('Baton Rouge','Prairieville')),
+  home_store text check (home_store in ('Baton Rouge','Prairieville','Veterans')),
   role text not null default 'crew' check (role in ('crew','manager')),
   approved boolean not null default false,
   created_at timestamptz not null default now()
@@ -23,7 +23,7 @@ begin
     new.id,
     left(coalesce(new.raw_user_meta_data->>'full_name', ''), 80),
     new.email,
-    case when new.raw_user_meta_data->>'home_store' in ('Baton Rouge','Prairieville')
+    case when new.raw_user_meta_data->>'home_store' in ('Baton Rouge','Prairieville','Veterans')
          then new.raw_user_meta_data->>'home_store' end
   )
   on conflict (id) do nothing;
@@ -57,7 +57,7 @@ create policy "managers update" on public.profiles for update to authenticated
 -- ---------- Prep entries ----------
 create table if not exists public.prep_entries (
   id uuid primary key,                       -- made by the phone, so a double tap can't save twice
-  store text not null check (store in ('Baton Rouge','Prairieville')),
+  store text not null check (store in ('Baton Rouge','Prairieville','Veterans')),
   business_date date not null,
   shift text not null check (shift in ('AM','PM')),
   submitted_by uuid not null default auth.uid() references auth.users(id),
