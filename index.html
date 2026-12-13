@@ -156,7 +156,7 @@ footer#foot{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .homeshift svg{width:28px;height:28px;flex:none;color:var(--brand-r)}.homeshift small{display:block;color:var(--mute);font-size:14px;margin-top:2px}.homeshift.now{border-left-color:var(--ok)}
 .shday{margin:18px 0 6px;font-size:15px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
 .shrow{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;margin:0 0 8px;background:var(--bg)}
-.shrow b{display:block}.shrow small{color:var(--mute)}.shrow .t{font-weight:700;white-space:nowrap;text-align:end}.shrow.mine{border-color:var(--brand-r)}.shrow.open{border-style:dashed}
+.shrow b{display:block}.shrow small{color:var(--mute)}.shrow .t{font-weight:700;white-space:nowrap;text-align:end}.shrow.mine{border-color:var(--brand-r)}.shrow.open{border-style:dashed}.shrow.live{border-left:6px solid var(--ok)}.shrow.past{opacity:.6}
 .wel{position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 .welcard{background:var(--bg);color:var(--ink);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:24px 20px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
 .welcard h2{margin:6px 0 8px;font-size:24px}.welcard p{font-size:17px;line-height:1.45;margin:0 0 12px}.welcard .wico{font-size:44px;line-height:1}
@@ -299,6 +299,10 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
         <button type="button" class="primary" id="phHomeSave" style="margin-top:10px">Save number</button>
       </section>
       <button type="button" class="homeshift" id="homeShift" data-go="schedule" hidden></button>
+      <section class="card" id="homeCrew" hidden>
+        <div class="hrow"><h3 class="sech" style="margin:0">Working today</h3><button type="button" class="link" data-go="schedule">Schedule</button></div>
+        <div id="homeCrewBody"></div>
+      </section>
       <button type="button" class="homestar" id="homeStar" data-go="stars" hidden></button>
       <section class="card" id="spHome" hidden><h3 class="sech" style="margin-top:0" id="spHomeHead">Store progress</h3><div id="spHomeBody"></div></section>
       <section class="card">
@@ -788,7 +792,7 @@ $('#npGo').addEventListener('click',async()=>{
   try{const {error}=await sb.auth.updateUser({password:pw});if(error)throw error;recovering=false;banner($('#globalMsg'),'Password saved.','good');route()}
   catch(err){banner(B,friendly(err),'bad')} finally{$('#npGo').disabled=false}
 });
-$('#signOut').addEventListener('click',async()=>{stopComms();await dropPush();['#wofStore','#rpfStore','#sfStore','#sfEmp'].forEach(x=>$(x).innerHTML='');$$('.tabs .badge').forEach(b=>{b.hidden=true;b.textContent=''});stars=[];starTargets=[];star=null;shiftsMine=[];shiftsStore=[];shStatus=null;tkMine=[];tkAll=[];tkPeople=[];tkState={};spData=null;$('#spWrap').hidden=true;$('#spHome').hidden=true;fmMine=[];fmSent=[];fmOpen=null;['#fmSent','#fmTodo','#fmDone','#fmResBody','#fmQs','#tkAll','#tkMine','#shDays','#shMine','#mcLog','#mcList'].forEach(x=>{const e=$(x);if(e)e.innerHTML=''});$('#fmBuild').hidden=true;$('#fmNew').hidden=false;$('#fmOk').hidden=true;$('#tkfStore').innerHTML='';$('#tkStore').innerHTML='';$('#tkfDate').value='';$('#tkForm').hidden=true;$('#tkNew').hidden=false;$('#tkOk').hidden=true;$('#shStore').innerHTML='';$('#homeShift').hidden=true;$('#welcome').hidden=true;$('#phoneEdit').hidden=true;$('#phoneCard').hidden=true;$('#sfMonth').value='';$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='home';route()});
+$('#signOut').addEventListener('click',async()=>{stopComms();await dropPush();['#wofStore','#rpfStore','#sfStore','#sfEmp'].forEach(x=>$(x).innerHTML='');$$('.tabs .badge').forEach(b=>{b.hidden=true;b.textContent=''});stars=[];starTargets=[];star=null;shiftsMine=[];shiftsStore=[];shStatus=null;tkMine=[];tkAll=[];tkPeople=[];tkState={};spData=null;$('#spWrap').hidden=true;$('#spHome').hidden=true;fmMine=[];fmSent=[];fmOpen=null;['#fmSent','#fmTodo','#fmDone','#fmResBody','#fmQs','#tkAll','#tkMine','#shDays','#shMine','#mcLog','#mcList'].forEach(x=>{const e=$(x);if(e)e.innerHTML=''});$('#fmBuild').hidden=true;$('#fmNew').hidden=false;$('#fmOk').hidden=true;$('#tkfStore').innerHTML='';$('#tkStore').innerHTML='';$('#tkfDate').value='';$('#tkForm').hidden=true;$('#tkNew').hidden=false;$('#tkOk').hidden=true;$('#shStore').innerHTML='';$('#homeShift').hidden=true;$('#homeCrew').hidden=true;$('#homeCrewBody').innerHTML='';$('#welcome').hidden=true;$('#phoneEdit').hidden=true;$('#phoneCard').hidden=true;$('#sfMonth').value='';$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='home';route()});
 $('#checkAgain').addEventListener('click',()=>route(true));
 
 sb.auth.onAuthStateChange((ev,session)=>{
@@ -1388,7 +1392,7 @@ function renderTasks(){
 }
 function renderHome(){
   if(!profile)return;
-  $('#phoneCard').hidden=!!profile.phone||profile.status!=='active';
+  $('#phoneCard').hidden=!!profile.phone||profile.status!=='active'; renderHomeCrew();
   const l=local(), h=l.hour, first=(profile.full_name||'').split(' ')[0]||'there';
   $('#hiText').textContent=`${h<12&&h>=CUTOFF?'Good morning':h<17&&h>=12?'Good afternoon':'Good evening'}, ${first}!`;
   $('#hiDate').textContent=new Date().toLocaleDateString('en-US',{timeZone:TZ,weekday:'long',month:'long',day:'numeric'})+(store?` · ${store}`:'');
@@ -1443,13 +1447,13 @@ async function loadShifts(kick){
   }
   const [a,b,c]=await Promise.all([
     safe(sb.from('shifts').select('*').eq('user_id',me.id).gte('end_at',nowIso).order('start_at').limit(40)),
-    safe(can('schedule.view')?sb.from('shifts').select('*').gte('end_at',nowIso).order('start_at').limit(1000):null),
+    safe(can('schedule.view')?sb.from('shifts').select('*').gte('end_at',new Date(Date.now()-24*36e5).toISOString()).order('start_at').limit(1000):null),
     safe(sb.rpc('shift_sync_status'))]);
   if(seq!==shSeq)return;
   if(a&&!a.error)shiftsMine=a.data||[];
   shiftsStore=b&&!b.error?b.data||[]:[];
   shStatus=c&&!c.error?c.data:null;
-  renderHomeShift(); if(tab==='schedule')renderSchedule();
+  renderHomeShift(); renderHomeCrew(); if(tab==='schedule')renderSchedule();
 }
 function renderHomeShift(){
   const el=$('#homeShift'), x=shiftsMine[0];
@@ -1459,6 +1463,22 @@ function renderHomeShift(){
   el.innerHTML=`${svg('schedule')}<span><b>${on?`You’re on until ${prettyTime(x.end_at)}`:`Your next shift: ${esc(shDayLabel(x.start_at))}`}</b><small>${on?esc(x.store):esc(shSpan(x)+' · '+x.store)}${x.role?' · '+esc(x.role):''}</small></span>`;
   el.hidden=false;
 }
+// Who's working today at each of my stores (business day: 4 AM to 4 AM).
+const shBiz=ts=>local(new Date(new Date(ts).getTime()-CUTOFF*36e5)).date;
+function renderHomeCrew(){
+  const el=$('#homeCrew'); if(!el)return;
+  if(!can('schedule.view')||!profile||profile.status!=='active'){el.hidden=true;return}
+  const today=bizNow().date, now=new Date(), list=shiftsStore.filter(x=>shBiz(x.start_at)===today);
+  const sts=myStores();
+  $('#homeCrewBody').innerHTML=sts.map(st=>{
+    const rows=list.filter(x=>x.store===st), on=rows.filter(x=>!x.is_open&&new Date(x.start_at)<=now&&new Date(x.end_at)>now).length;
+    return `<div class="shday"><span class="storetag ${st==='Baton Rouge'?'br':'pv'}">${esc(st)}</span> ${rows.filter(x=>!x.is_open).length} scheduled${on?` · ${on} on now`:''}</div>`+
+      (rows.length?rows.map(x=>{const live=!x.is_open&&new Date(x.start_at)<=now&&new Date(x.end_at)>now, past=new Date(x.end_at)<=now;
+        return `<div class="shrow${x.is_open?' open':''}${live?' live':''}${past?' past':''}"><span><b>${esc(x.is_open?'Open shift':(x.employee_name||'Someone'))}</b><small>${x.role?esc(x.role):''}${live?`${x.role?' · ':''}On now`:''}${past?`${x.role?' · ':''}Done`:''}${x.is_open?`${x.role?' · ':''}Not picked up yet`:''}</small></span><span class="t">${esc(shSpan(x))}</span></div>`}).join('')
+      :'<p class="hint" style="margin:0 0 8px">No one on the Homebase schedule today.</p>');
+  }).join('');
+  el.hidden=false;
+}
 function renderSchedule(){
   $('#shMine').innerHTML=shiftsMine.length?shiftsMine.map(x=>`<div class="shrow mine"><span><b>${esc(shDayLabel(x.start_at))}</b><small>${esc(x.store)}${x.role?' · '+esc(x.role):''}</small></span><span class="t">${esc(shSpan(x))}</span></div>`).join('')
     :`<p class="empty">No upcoming shifts${shStatus&&shStatus.synced_at?'':' yet'}.${can('schedule.view')?'':' If you’re on the Homebase schedule, make sure Homebase has the same email you use here.'}</p>`;
@@ -1466,7 +1486,7 @@ function renderSchedule(){
   if(!wrap.hidden){
     const sel=$('#shStore'), st=myStores();
     if(sel.options.length!==st.length)sel.innerHTML=opts(st.map(x=>[x,x]),st.includes(store)?store:st[0]);
-    const rows=shiftsStore.filter(x=>x.store===sel.value), days=[...new Set(rows.map(x=>local(new Date(x.start_at)).date))];
+    const nowD=new Date(), rows=shiftsStore.filter(x=>x.store===sel.value&&new Date(x.end_at)>=nowD), days=[...new Set(rows.map(x=>local(new Date(x.start_at)).date))];
     $('#shDays').innerHTML=days.length?days.map(d=>{const list=rows.filter(x=>local(new Date(x.start_at)).date===d);
       return `<div class="shday">${esc(shDayLabel(list[0].start_at))} · ${list.filter(x=>!x.is_open).length} on</div>`+list.map(x=>`<div class="shrow${x.is_open?' open':''}${x.user_id===me.id?' mine':''}"><span><b>${esc(x.employee_name||'Someone')}</b><small>${x.role?esc(x.role):''}${x.is_open?' · Not picked up yet':''}</small></span><span class="t">${esc(shSpan(x))}</span></div>`).join('')}).join('')
       :'<p class="empty">No upcoming shifts for this store.</p>';
