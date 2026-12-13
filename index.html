@@ -76,6 +76,7 @@ textarea{min-height:90px;resize:vertical}
 .banner{border-radius:12px;padding:14px 16px;margin:0 0 14px;font-weight:600}
 .banner.bad{background:light-dark(#fde7e4,#3b1512);color:var(--out);border:1.5px solid var(--out)}
 .banner.good{background:light-dark(#e3f5ec,#0f2a1e);color:var(--ok);border:1.5px solid var(--ok)}
+.updbar{position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:120;min-height:56px;border:0;border-radius:14px;background:#1a1817;color:#fff;font-weight:700;font-size:16px;box-shadow:0 6px 24px rgba(0,0,0,.3)}
 .banner.info{background:var(--card);border:1px solid var(--line);color:var(--mute);font-weight:400}
 .done{text-align:center;padding:28px 16px}
 .done .tick{width:72px;height:72px;border-radius:50%;background:var(--ok);color:#fff;font-size:40px;line-height:72px;margin:0 auto 12px}
@@ -227,6 +228,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
   </div>
 </header>
 
+<button type="button" class="updbar" id="updBar" hidden>New version available · <u>Tap to update</u></button>
 <main class="wrap">
   <div id="globalMsg" class="banner info" hidden></div>
 
@@ -699,6 +701,20 @@ const LISTS={
   shake:[['chocChips','Chocolate chips'],['oreos','Oreos'],['strawberry','Strawberry mix'],['marshmallows','Marshmallows'],['chocolate','Chocolate']].map(([k,n])=>({k,n,opts:['OK','Low','Out']}))
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
+// ---------- App updates (no reload button inside a home-screen app) ----------
+const APP_VERSION='2026-12-13.201117';
+let updReady=false;
+function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
+async function checkUpdate(){
+  try{
+    const r=await fetch('./?check='+Date.now(),{cache:'no-store'}); if(!r.ok)return;
+    const m=(await r.text()).match(/const APP_VERSION='2026-12-13.201117']+)'/);
+    if(m&&m[1]!==APP_VERSION){updReady=true;document.getElementById('updBar').hidden=false}
+  }catch{}
+}
+document.getElementById('updBar').addEventListener('click',appReload);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+setInterval(checkUpdate,5*60e3); setTimeout(checkUpdate,4000);
 const stCls=s=>s==='Baton Rouge'?'br':s==='Prairieville'?'pv':s==='Veterans'?'vt':'co';
 const COLORS={'Prairieville':'#f2ce14','Baton Rouge':'#cc4428','Veterans':'#1d3f8f'}, INKS={'Prairieville':'#1a1817','Baton Rouge':'#fff','Veterans':'#fff'};
 const BUCKET='prep-photos';
@@ -1309,6 +1325,7 @@ const ICON={
   schedule:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 13.5h3M8 16.5h6"/>',
   phone:'<path d="M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 6a2 2 0 0 1 2-2z"/>',
   forms:'<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>',
+  refresh:'<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/>',
   help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.5M12 17h.01"/>',
   bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
   out:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h9"/>'};
@@ -1419,6 +1436,7 @@ function renderMore(){
     return `<button type="button" class="mrow" data-go="${k}">${svg(k)}<span class="tl"><b>${esc(l)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>${bd?`<span class="badge">${esc(bd)}</span>`:''}<span class="chev" aria-hidden="true">›</span></button>`});
   if(!$('#pushToggle').hidden)rows.push(`<button type="button" class="mrow" data-act="push">${svg('bell')}<span class="tl"><b>Notifications</b><small>${esc($('#pushToggle').textContent)}</small></span><span class="chev" aria-hidden="true">›</span></button>`);
   rows.push(`<button type="button" class="mrow" data-act="phone">${svg('phone')}<span class="tl"><b>Phone number</b><small>${esc(profile.phone||'Not added yet')}</small></span><span class="chev" aria-hidden="true">›</span></button>`);
+  rows.push(`<button type="button" class="mrow" data-act="reload">${svg('refresh')}<span class="tl"><b>Refresh app</b><small>${updReady?'New version ready':'Get the latest version'}</small></span><span class="chev" aria-hidden="true">›</span></button>`);
   rows.push(`<button type="button" class="mrow" data-act="help">${svg('help')}<span class="tl"><b>How to use this app</b><small>A quick tour</small></span><span class="chev" aria-hidden="true">›</span></button>`);
   rows.push(`<button type="button" class="mrow" data-act="out">${svg('out')}<span class="tl"><b>Sign out</b></span></button>`);
   $('#moreList').innerHTML=rows.join('');
@@ -1429,6 +1447,7 @@ document.addEventListener('click',e=>{
   if(a.dataset.act==='push'){$('#pushToggle').click();setTimeout(()=>{if(tab==='more')renderMore()},1500)}
   if(a.dataset.act==='out')$('#signOut').click();
   if(a.dataset.act==='help')welOpen();
+  if(a.dataset.act==='reload')appReload();
   if(a.dataset.act==='phone'){const pe=$('#phoneEdit');pe.hidden=!pe.hidden;if(!pe.hidden){$('#phMore').value=profile.phone||'';$('#phMoreB').hidden=true;$('#phMore').focus()}}
 });
 // Keep the bottom bar, Home and Tasks in step with every badge in the app.
