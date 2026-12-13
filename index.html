@@ -805,7 +805,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-13.225707';
+const APP_VERSION='2026-12-13.231338';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -2117,7 +2117,7 @@ document.addEventListener('click',e=>{
   starOpen({employee:b.dataset.star,store:b.dataset.sstore||'',report:b.dataset.sreport||null,wo:b.dataset.swo||null,label:b.dataset.slabel||''});
 },true);
 // ---------- store + tabs ----------
-function setStore(s){setTimeout(()=>{if(typeof loadStoreProgress==='function'&&profile)loadStoreProgress();if(profile&&tab==='team'&&typeof tmLoad==='function')tmLoad();if(profile&&typeof renderHomeCrew==='function'){renderHomeCrew();if(tab==='schedule')renderSchedule()}},0);
+function setStore(s){setTimeout(()=>{if(typeof loadStoreProgress==='function'&&profile)loadStoreProgress();if(profile&&tab==='team'&&typeof tmLoad==='function')tmLoad();if(profile&&typeof renderHomeCrew==='function'){renderHomeCrew();if(tab==='schedule')renderSchedule();if(tab==='msgs'&&typeof renderMsgs==='function'){if(typeof mcStore!=='undefined'&&mcStore&&mcStore!==store)mcStore=null;renderMsgs()}}},0);
   if(profile&&!myStores().includes(s))s=myStores()[0]||null;
   store=STORES.includes(s)?s:null; ls.set('ab.store',store);
   document.documentElement.style.setProperty('--store',COLORS[store]||'#1a1817'); document.documentElement.style.setProperty('--store-ink',INKS[store]||'#fff');
@@ -2367,7 +2367,7 @@ function renderMsgs(){
   const mcOn=can('mgrchat.use')&&myStores().length;
   $('#mcView').hidden=!mcStore; $('#mcList').hidden=!mcOn||!!mcStore||(mgr&&!!openPerson);
   if(mcOn&&!mcStore){
-    $('#mcList').innerHTML=`<h3 class="sech" style="margin-top:0">Managers’ updates</h3>`+myStores().map(st=>{const l=mcNotes.filter(n=>n.store===st).at(-1),u=mcUnread(st);
+    $('#mcList').innerHTML=`<h3 class="sech" style="margin-top:0">Managers’ updates</h3>`+(myStores().includes(store)?[store]:myStores().slice(0,1)).map(st=>{const l=mcNotes.filter(n=>n.store===st).at(-1),u=mcUnread(st);
       return `<button type="button" class="conv" data-mc="${esc(st)}"><span class="pn">📌 Managers · ${esc(st)}${u?`<span class="badge">${u}</span>`:''}</span><span class="pe">${l?esc((l.author_id===me.id?'You':l.author_name)+': '+l.body.slice(0,80)):'No updates yet'}</span></button>`}).join('')+`<h3 class="sech">${mgr?'Staff messages':'Your messages'}</h3>`;
   }
   if(mcStore){
