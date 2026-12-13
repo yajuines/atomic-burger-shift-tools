@@ -5,7 +5,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import * as webpush from "jsr:@negrel/webpush@0.5.0";
 
-const SITE = "https://yajuines.github.io/atomic-burger-shift-tools/";
+const SITE = "https://atomicburgerteam.com/";
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
