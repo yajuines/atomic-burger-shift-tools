@@ -66,3 +66,9 @@ Each person then taps **Turn on notifications** in the app. On iPhone (iOS 16.4 
 Run `reports.sql` in the Supabase SQL Editor (after the files above).
 
 Shift Managers and up submit an end-of-shift report for their stores: summary (required), staffing, guest issues, equipment and inventory, and a handoff (each can be "None"), plus optional photos. Lead Managers, General Managers and the Owner review them, filtered by store, date and shift. Crew never see reports. Reports can't be edited or deleted; the next manager marks a handoff handled, and that goes in the audit log.
+
+## Work orders
+
+Run `workorders.sql` in the Supabase SQL Editor (after `reports.sql`).
+
+Shift Managers and up send a work order from the Work orders tab, the Shift reports tab, or straight from a shift report (which links the two). Each one gets a number. The Owner and General Managers see one queue for both stores, filter by store, priority, category and status, and post status updates (Submitted, In Progress, Waiting, Resolved) that the store's managers see. Every new request notifies them; urgent ones are flagged.

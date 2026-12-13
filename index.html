@@ -112,6 +112,21 @@ details.perms{margin-top:12px}details.perms summary{min-height:44px;display:flex
 .sech{font-size:22px;margin:16px 0 8px}
 .rpmeta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:8px 0 0}.rpmeta dt{color:var(--mute)}.rpmeta dd{margin:0;font-weight:600}
 .rpbody textarea{margin-top:8px}
+.rpwo{margin:0 0 12px}.rpwo .ghost{width:100%}
+.wocat{grid-template-columns:1fr 1fr;grid-auto-flow:row}
+.pris{display:grid;gap:6px}
+.pris button{display:grid;text-align:start;gap:2px;min-height:56px;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 12px}
+.pris button span{font-size:13px;color:var(--mute)}
+.pris button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.pris button[aria-pressed=true] span{color:inherit;opacity:.8}
+.pris button.pri-Urgent[aria-pressed=true]{background:var(--out);border-color:var(--out);color:#fff}
+.chip.pri-Urgent{background:var(--out);color:#fff;border-color:var(--out)}.chip.pri-TimeSensitive{color:var(--low)}.chip.pri-Routine{color:var(--mute)}
+.chip.st-Resolved{color:var(--ok)}.chip.st-Waiting{color:var(--low)}
+.entry.urgent{border:2px solid var(--out);border-left-width:6px}
+.urgentbar{background:var(--out);color:#fff;font-weight:800;letter-spacing:.06em;border-radius:6px;padding:2px 8px;display:inline-block;margin-bottom:6px}
+.woups{border-top:1px solid var(--line);margin-top:10px;padding-top:6px;display:grid;gap:6px}
+.woup .bm{font-size:13px;color:var(--mute)}.woup .bt{white-space:pre-wrap}
+.wof{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#woStart{margin-bottom:12px}
 .push{background:var(--card);border:1.5px solid var(--brand-y);border-radius:14px;padding:14px 16px;margin:0 0 14px}
 .push p{margin:0 0 10px}
 .push .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -205,6 +220,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
       <button type="button" data-tab="people" hidden>People<span class="badge" id="pendingCount" hidden></span></button>
       <button type="button" data-tab="audit" hidden>Audit log</button>
       <button type="button" data-tab="reports" hidden>Shift reports<span class="badge" id="rpCount" hidden></span></button>
+      <button type="button" data-tab="workorders" hidden>Work orders<span class="badge" id="woCount" hidden></span></button>
     </nav>
 
     <div id="view-prep">
@@ -314,6 +330,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
 
     <div id="view-reports" hidden>
       <div id="rpPick" class="banner info" hidden>Tap your store above to write a shift report.</div>
+      <div class="rpwo" id="rpWoBar" hidden><button type="button" class="ghost" id="rpWoBtn">🛠 Submit Work Order</button></div>
       <section class="card" id="rpForm" hidden>
         <h2>Shift report</h2>
         <dl class="rpmeta"><dt>Store</dt><dd><span class="storetag" data-storename></span></dd><dt>Manager</dt><dd id="rpManager"></dd></dl>
@@ -338,7 +355,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
         <div class="tick" aria-hidden="true">✓</div>
         <h2>Shift report submitted</h2>
         <p id="rpDoneText"></p>
-        <button type="button" class="ghost" id="rpAnother">Start another report</button>
+        <div class="row2" style="margin-top:12px"><button type="button" class="ghost" id="rpAnother">Start another report</button><button type="button" class="ghost" id="rpDoneWo" hidden>Create Work Order</button></div>
       </section>
       <div id="rpLists">
         <h2 class="sech" id="rpOpenH" hidden>Open handoffs</h2>
@@ -352,6 +369,48 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
         </div>
         <div id="rpList"></div>
       </div>
+    </div>
+
+    <div id="view-workorders" hidden>
+      <button type="button" class="primary" id="woStart" hidden>Submit Work Order</button>
+      <section class="card" id="woForm" hidden>
+        <h2>Work order</h2>
+        <dl class="rpmeta"><dt>Store</dt><dd><span class="storetag" data-storename></span></dd><dt>Manager</dt><dd id="woManager"></dd></dl>
+        <p class="hint" id="woFrom" hidden style="margin-top:6px"></p>
+        <label class="f" id="woCatLbl">Category</label>
+        <div class="seg wocat" role="group" aria-labelledby="woCatLbl" id="woCat"></div>
+        <div class="err" id="woCatErr" hidden>Pick a category.</div>
+        <label class="f" id="woPriLbl">Priority</label>
+        <div class="pris" role="group" aria-labelledby="woPriLbl" id="woPri"></div>
+        <div class="err" id="woPriErr" hidden>Pick a priority.</div>
+        <label class="f" for="woTitle">Short title</label>
+        <input type="text" id="woTitle" maxlength="120" placeholder="e.g. Fryer 2 not heating">
+        <div class="err" id="woTitleErr" hidden>Add a short title.</div>
+        <label class="f" for="woDetails">Details</label>
+        <textarea id="woDetails" maxlength="4000" placeholder="What happened, what the store needs, and how it’s affecting the shift"></textarea>
+        <div class="err" id="woDetErr" hidden>Add the details.</div>
+        <div id="woExtra"></div>
+        <label class="f">Photos or screenshots (optional)</label>
+        <label class="filebtn"><input type="file" id="woPhotoIn" accept="image/*" multiple>Add photos</label>
+        <div class="photos" id="woThumbs"></div>
+        <div id="woFail" class="banner" hidden role="alert" style="margin-top:14px"></div>
+        <div style="margin-top:16px"><button type="button" class="primary" id="woSave">Submit Work Order</button></div>
+        <p style="text-align:center;margin-top:6px"><button type="button" class="link" id="woCancel">Close (your entries are kept)</button></p>
+      </section>
+      <section class="card done" id="woDone" hidden>
+        <div class="tick" aria-hidden="true">✓</div>
+        <h2 id="woDoneNum">Work order sent</h2>
+        <p id="woDoneText"></p>
+        <button type="button" class="ghost" id="woNewBtn">Submit another</button>
+      </section>
+      <h2 class="sech">Work orders</h2>
+      <div class="filters wof">
+        <div><label class="f" for="wofStore">Store</label><select id="wofStore"></select></div>
+        <div><label class="f" for="wofStatus">Status</label><select id="wofStatus"></select></div>
+        <div><label class="f" for="wofPri">Priority</label><select id="wofPri"></select></div>
+        <div><label class="f" for="wofCat">Category</label><select id="wofCat"></select></div>
+      </div>
+      <div id="woList"></div>
     </div>
 
     <div id="view-people" hidden>
@@ -470,7 +529,7 @@ $('#npGo').addEventListener('click',async()=>{
   try{const {error}=await sb.auth.updateUser({password:pw});if(error)throw error;recovering=false;banner($('#globalMsg'),'Password saved.','good');route()}
   catch(err){banner(B,friendly(err),'bad')} finally{$('#npGo').disabled=false}
 });
-$('#signOut').addEventListener('click',async()=>{stopComms();await dropPush();$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='prep';route()});
+$('#signOut').addEventListener('click',async()=>{stopComms();await dropPush();['#wofStore','#rpfStore'].forEach(x=>$(x).innerHTML='');$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='prep';route()});
 $('#checkAgain').addEventListener('click',()=>route(true));
 
 sb.auth.onAuthStateChange((ev,session)=>{
@@ -500,7 +559,7 @@ async function route(force){
   $('#globalMsg').hidden=$('#globalMsg').classList.contains('bad')?true:$('#globalMsg').hidden;
   show('app');
   $('#subName').textContent=profile.full_name||me.email;
-  const TAB_PERM={writeups:['announcements.read','writeups.document','writeups.recommend','writeups.issue'],prep:['prep.record'],saved:['prep.view'],news:['announcements.read'],msgs:['messages.send','messages.read_all'],people:['people.view','people.manage'],audit:['audit.view'],reports:['reports.submit','reports.review']};
+  const TAB_PERM={writeups:['announcements.read','writeups.document','writeups.recommend','writeups.issue'],prep:['prep.record'],saved:['prep.view'],news:['announcements.read'],msgs:['messages.send','messages.read_all'],people:['people.view','people.manage'],audit:['audit.view'],reports:['reports.submit','reports.review'],workorders:['workorders.submit','workorders.manage']};
   $$('.tabs [data-tab]').forEach(b=>b.hidden=!(TAB_PERM[b.dataset.tab]||[]).some(can));
   if(can('people.manage'))loadPeople();
   loadWriteups(); $('#wuDate').value=$('#wuDate').value||bizNow().date; $('#wuDate').max=local().date;
@@ -513,6 +572,8 @@ async function route(force){
   setStore(myStores().includes(store)?store:myStores().includes(saved)?saved:myStores().includes(profile.home_store)?profile.home_store:myStores()[0]||null);
   setTab(tab);
   if(tab!=='reports'&&(can('reports.submit')||can('reports.review')))loadReports();
+  if(tab!=='workorders'&&(can('workorders.submit')||can('workorders.manage')))loadWorkOrders();
+  $('#rpWoBar').hidden=!can('workorders.submit');
   startComms();
   refreshPush();
 }
@@ -618,7 +679,7 @@ const RP_SECTIONS=[
   ['equipment','Equipment and inventory','Equipment problems, 86’d items, or products running low'],
   ['handoff','Handoff for the next manager','Unfinished work, restocking, or follow-up needed']];
 const RP_BUCKET='report-photos';
-let rp=null, rpStore=null, rpPhotos=[], rpSaving=false, rpRows=[], rpOpen=[], rpResolving=null, rpSeq=0;
+let rpLast=null, rp=null, rpStore=null, rpPhotos=[], rpSaving=false, rpRows=[], rpOpen=[], rpResolving=null, rpSeq=0;
 const rpKey=()=>`ab.rpdraft.${me.id}.${store}`;
 const rpFresh=()=>{const b=bizNow();return {id:uuid(),date:b.date,shift:b.shift,summary:'',has:{},text:{}}};
 const rpSaveDraft=()=>{if(me&&store&&rp)ls.set(rpKey(),rp)};
@@ -711,6 +772,7 @@ $('#rpSave').addEventListener('click',async()=>{
     ls.del(rpKey());
     $('#rpDoneText').textContent=`${store} · ${prettyDate(row.business_date)} · ${row.shift} shift · ${profile.full_name||me.email}${row.handoff?' · handoff left for the next manager':''}`;
     $('#rpForm').hidden=true; $('#rpDone').hidden=false; window.scrollTo(0,0);
+    rpLast={id:row.id,label:`${prettyDate(row.business_date)} ${row.shift}`}; $('#rpDoneWo').hidden=!can('workorders.submit');
     rpPhotos.forEach(p=>URL.revokeObjectURL(p.url)); rpPhotos=[]; rp=null;
     loadReports();
   }catch(err){
@@ -745,13 +807,14 @@ async function loadReports(){
 }
 function rpCard(r,open){
   const secs=RP_SECTIONS.map(([k,n])=>`<dt>${esc(n.split(' ')[0])}</dt><dd>${r[k]?esc(r[k]):'<span class="hint">None</span>'}</dd>`).join('');
-  return `<article class="entry" style="--store:${COLORS[r.store]}">
+  return `<article class="entry" data-rid="${r.id}" style="--store:${COLORS[r.store]}">
     <div class="meta"><span class="storetag ${r.store==='Baton Rouge'?'br':'pv'}">${esc(r.store)}</span><span>${prettyDate(r.business_date)} · ${r.shift} shift</span></div>
     <h3>${esc(r.submitted_name)}</h3>
     <div class="meta"><span>Submitted ${when(r.created_at)}</span>${r.needs_action&&!r.resolved_at?'<span class="chip act">Handoff open</span>':''}</div>
     <p class="note">${esc(r.summary)}</p>
     <dl>${secs}</dl>
     ${(r.photo_paths||[]).length?`<button type="button" class="link" data-photos="${r.id}">Show ${r.photo_paths.length} photo${r.photo_paths.length>1?'s':''}</button><div class="photos" id="rpp-${r.id}"></div>`:''}
+    ${can('workorders.submit')&&myStores().includes(r.store)?`<div style="margin-top:6px"><button type="button" class="link" data-wofrom="${r.id}" data-wolabel="${esc(prettyDate(r.business_date)+' '+r.shift)}" data-wostore="${esc(r.store)}">Create Work Order from this report</button></div>`:''}
     ${r.resolved_at?`<p class="hint" style="margin-top:8px">Handoff handled by ${esc(r.resolved_name)} ${when(r.resolved_at)}${r.resolve_note?`: ${esc(r.resolve_note)}`:''}</p>`:''}
     ${open?(rpResolving===r.id?`<label class="f" for="rpRes">What was done? (optional)</label><textarea id="rpRes" maxlength="1000"></textarea>
       <div class="row2" style="margin-top:8px"><button type="button" class="ghost" data-cancel="1">Cancel</button><button type="button" class="primary" style="min-height:48px;font-size:16px" data-resolve="${r.id}">Confirm handled</button></div>`
@@ -769,6 +832,7 @@ function renderReports(){
 $('#rpfClear').addEventListener('click',()=>{$('#rpfDate').value='';$('#rpfShift').value='';loadReports()});
 $('#rpLists').addEventListener('click',async e=>{
   const b=e.target.closest('button'); if(!b)return;
+  if(b.dataset.wofrom){if(store!==b.dataset.wostore)setStore(b.dataset.wostore);woOpen(b.dataset.wofrom,b.dataset.wolabel);return}
   if(b.dataset.start){rpResolving=b.dataset.start;renderReports();$('#rpRes')?.focus();return}
   if(b.dataset.cancel){rpResolving=null;renderReports();return}
   if(b.dataset.resolve){
@@ -785,6 +849,175 @@ $('#rpLists').addEventListener('click',async e=>{
     b.remove(); $('#rpp-'+r.id).innerHTML=(data||[]).filter(x=>x.signedUrl).map((x,i)=>`<a href="${esc(x.signedUrl)}" target="_blank" rel="noopener"><img src="${esc(x.signedUrl)}" alt="Report photo ${i+1}"></a>`).join('');
   }
 });
+// ---------- work orders ----------
+const WO_CATS=['Maintenance & Equipment','Supplies','Technology','Other'];
+const WO_PRI=[['Routine','Can wait for normal scheduling'],['Time-Sensitive','Needs attention in the next day or two'],['Urgent','Service is already affected, or about to run out of an essential item']];
+const WO_STATUS=['Submitted','In Progress','Waiting','Resolved'];
+const WO_EXTRA={
+  'Supplies':[['item','Item and size','e.g. 16 oz lids, 32 oz cups'],['on_hand','Quantity on hand','e.g. 1 sleeve, half a case'],['needed_by','Needed by','e.g. before tonight’s rush']],
+  'Maintenance & Equipment':[['equipment','Which equipment','e.g. Fryer 2, walk-in cooler'],['location','Where it is','e.g. back line, drive-thru'],['tried','What you already tried','e.g. reset breaker, called Hobart']],
+  'Technology':[['equipment','Which system or device','e.g. POS terminal 1, kitchen screen, Wi-Fi'],['location','Where it is','e.g. front counter'],['tried','What you already tried','e.g. restarted it, checked cables']]};
+const WO_BUCKET='workorder-photos';
+let wo=null, woPhotos=[], woSaving=false, woRows=[], woUpdates={}, woSeq=0, woEditing=null, woUpdSaving=false;
+const woFresh=(reportId=null,reportLabel='')=>({id:uuid(),category:'',priority:'',title:'',details:'',extra:{},report:reportId,reportLabel});
+const woKey=()=>`ab.wodraft.${me.id}.${store}`;
+const woSaveDraft=()=>{if(me&&store&&wo)ls.set(woKey(),{...wo,_store:store})};
+
+function woOpen(reportId,reportLabel){
+  if(!store||!myStores().includes(store)){banner($('#globalMsg'),'Tap your store above first.','info');return}
+  const d=ls.get(woKey());
+  wo=(!reportId&&d&&d.id&&d._store===store)?d:woFresh(reportId,reportLabel);
+  woPhotos.forEach(p=>URL.revokeObjectURL(p.url)); woPhotos=[];
+  $('#woDone').hidden=true; $('#woForm').hidden=false; $('#woStart').hidden=true;
+  setTab('workorders'); woPaint(); $('#woForm').scrollIntoView({block:'start'});
+}
+function woPaint(){
+  $('#woManager').textContent=profile.full_name||me.email;
+  $('#woFrom').hidden=!wo.report; $('#woFrom').textContent=wo.report?`From shift report: ${wo.reportLabel}`:'';
+  $('#woCat').innerHTML=WO_CATS.map(c=>`<button type="button" data-v="${esc(c)}" aria-pressed="${wo.category===c}">${esc(c)}</button>`).join('');
+  $('#woPri').innerHTML=WO_PRI.map(([p,h])=>`<button type="button" data-v="${p}" aria-pressed="${wo.priority===p}" class="pri pri-${p.replace(/\W/g,'')}"><b>${p}</b><span>${h}</span></button>`).join('');
+  $('#woTitle').value=wo.title; $('#woDetails').value=wo.details;
+  const ex=WO_EXTRA[wo.category]||[];
+  $('#woExtra').innerHTML=ex.map(([k,l,ph])=>`<label class="f" for="wox-${k}">${esc(l)}</label><input type="text" id="wox-${k}" data-x="${k}" maxlength="300" placeholder="${esc(ph)}" value="${esc(wo.extra[k]||'')}">`).join('');
+  woThumbs();
+}
+function woThumbs(){$('#woThumbs').innerHTML=woPhotos.map((p,i)=>`<figure><img src="${p.url}" alt="Photo ${i+1}"><button type="button" data-rm="${i}" aria-label="Remove photo ${i+1}">×</button></figure>`).join('')}
+$('#woForm').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||!wo||woSaving)return;
+  if(b.parentElement.id==='woCat'){wo.category=b.dataset.v;$('#woCatErr').hidden=true;woSaveDraft();woPaint();return}
+  if(b.parentElement.id==='woPri'||b.closest('#woPri')){const t=b.closest('#woPri > button');wo.priority=t.dataset.v;$$('#woPri > button').forEach(x=>x.setAttribute('aria-pressed',x===t));$('#woPriErr').hidden=true;woSaveDraft();return}
+  if(b.dataset.rm!=null){const [p]=woPhotos.splice(+b.dataset.rm,1);URL.revokeObjectURL(p.url);woThumbs()}
+});
+$('#woForm').addEventListener('input',e=>{
+  if(!wo)return; const t=e.target;
+  if(t.id==='woTitle'){wo.title=t.value;$('#woTitleErr').hidden=true}
+  else if(t.id==='woDetails'){wo.details=t.value;$('#woDetErr').hidden=true}
+  else if(t.dataset.x)wo.extra[t.dataset.x]=t.value;
+  woSaveDraft();
+});
+$('#woPhotoIn').addEventListener('change',e=>{for(const f of e.target.files){if(woPhotos.length>=6)break;woPhotos.push({file:f,url:URL.createObjectURL(f)})}e.target.value='';woThumbs()});
+$('#woStart').addEventListener('click',()=>woOpen());
+$('#woCancel').addEventListener('click',()=>{$('#woForm').hidden=true;$('#woStart').hidden=!can('workorders.submit');window.scrollTo(0,0)});
+$('#woNewBtn').addEventListener('click',()=>woOpen());
+$('#woSave').addEventListener('click',async()=>{
+  if(woSaving||!wo)return;
+  $('#woFail').hidden=true;
+  let first=null; const miss=el=>{first=first||el};
+  if(!wo.category){$('#woCatErr').hidden=false;miss($('#woCat'))}
+  if(!wo.priority){$('#woPriErr').hidden=false;miss($('#woPri'))}
+  if(!wo.title.trim()){$('#woTitleErr').hidden=false;miss($('#woTitle'))}
+  if(!wo.details.trim()){$('#woDetErr').hidden=false;miss($('#woDetails'))}
+  if(first){first.scrollIntoView({block:'center'});return}
+  woSaving=true; const btn=$('#woSave'); btn.disabled=true; btn.textContent='Sending…';
+  try{
+    const paths=[];
+    for(const [i,p] of woPhotos.entries()){
+      if(!p.path){
+        btn.textContent=`Uploading photo ${i+1} of ${woPhotos.length}…`;
+        const small=await shrink(p.file);
+        const path=`${slugOf(store)}/${wo.id}/${i+1}.jpg`;
+        const {error}=await withTimeout(sb.storage.from(WO_BUCKET).upload(path,small?small.blob:p.file,{contentType:small?small.type:(p.file.type||'image/jpeg'),upsert:false}),60000);
+        if(error&&!/exists|duplicate/i.test(error.message||''))throw error;
+        p.path=path;
+      }
+      paths.push(p.path);
+    }
+    btn.textContent='Sending…';
+    const keys=(WO_EXTRA[wo.category]||[]).map(([k])=>k);
+    const extra=Object.fromEntries(keys.map(k=>[k,(wo.extra[k]||'').trim()]).filter(([,v])=>v));
+    const row={id:wo.id,store,category:wo.category,priority:wo.priority,title:wo.title.trim(),details:wo.details.trim(),extra,photo_paths:paths,shift_report_id:wo.report||null};
+    const {error}=await withTimeout(sb.from('work_orders').insert(row),20000);
+    if(error&&error.code!=='23505')throw error; // 23505 = an earlier try already saved it
+    const {data:saved}=await sb.from('work_orders').select('number').eq('id',wo.id).maybeSingle();
+    ls.del(woKey());
+    $('#woDoneNum').textContent=saved?.number?`Work order #${saved.number}`:'Work order sent';
+    $('#woDoneText').textContent=`${store} · ${row.priority} · ${row.category} · ${row.title}${row.shift_report_id?' · linked to your shift report':''}`;
+    $('#woForm').hidden=true; $('#woDone').hidden=false; window.scrollTo(0,0);
+    woPhotos.forEach(p=>URL.revokeObjectURL(p.url)); woPhotos=[]; wo=null;
+    loadWorkOrders();
+  }catch(err){
+    banner($('#woFail'),`Not sent (${friendly(err)}). Everything you entered is still here. Tap Submit Work Order to try again.`,'bad');
+    $('#woFail').scrollIntoView({block:'center'});
+  }finally{woSaving=false;btn.disabled=false;btn.textContent='Submit Work Order'}
+});
+
+// Queue
+function woFilterInit(){
+  const sel=$('#wofStore'), cur=sel.value, mine=myStores();
+  sel.innerHTML=(mine.length>1?'<option value="">Both stores</option>':'')+mine.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  if([...sel.options].some(o=>o.value===cur))sel.value=cur;
+  if(!$('#wofCat').options.length){
+    $('#wofCat').innerHTML='<option value="">All categories</option>'+WO_CATS.map(c=>`<option>${esc(c)}</option>`).join('');
+    $('#wofPri').innerHTML='<option value="">All priorities</option>'+WO_PRI.map(([p])=>`<option>${p}</option>`).join('');
+    $('#wofStatus').innerHTML='<option value="open">Open (not resolved)</option><option value="">All statuses</option>'+WO_STATUS.map(s=>`<option>${s}</option>`).join('');
+  }
+}
+async function loadWorkOrders(){
+  if(!(can('workorders.submit')||can('workorders.manage')))return;
+  woFilterInit();
+  const seq=++woSeq; let q=sb.from('work_orders').select('*');
+  const fs=$('#wofStore').value, fc=$('#wofCat').value, fp=$('#wofPri').value, fst=$('#wofStatus').value;
+  if(fs)q=q.eq('store',fs); if(fc)q=q.eq('category',fc); if(fp)q=q.eq('priority',fp);
+  if(fst==='open')q=q.neq('status','Resolved'); else if(fst)q=q.eq('status',fst);
+  const {data,error}=await q.order('created_at',{ascending:false}).limit(100);
+  if(seq!==woSeq)return;
+  if(error){$('#woList').innerHTML=`<p class="empty">Couldn't load work orders (${esc(friendly(error))}).</p>`;return}
+  woRows=data||[];
+  const ids=woRows.map(w=>w.id); woUpdates={};
+  if(ids.length){const u=await sb.from('work_order_updates').select('*').in('work_order_id',ids).order('created_at',{ascending:true});(u.data||[]).forEach(x=>(woUpdates[x.work_order_id]=woUpdates[x.work_order_id]||[]).push(x))}
+  if(seq!==woSeq)return;
+  renderWorkOrders();
+}
+function woCard(w){
+  const ex=Object.entries(w.extra||{}), labels=Object.fromEntries((WO_EXTRA[w.category]||[]).map(([k,l])=>[k,l]));
+  const ups=woUpdates[w.id]||[], mgr=can('workorders.manage');
+  return `<article class="entry wo ${w.priority==='Urgent'&&w.status!=='Resolved'?'urgent':''}" id="wo-${w.id}" style="--store:${COLORS[w.store]}">
+    ${w.priority==='Urgent'&&w.status!=='Resolved'?'<div class="urgentbar">URGENT</div>':''}
+    <div class="meta"><span class="storetag ${w.store==='Baton Rouge'?'br':'pv'}">${esc(w.store)}</span><b>#${w.number}</b><span>${esc(w.category)}</span></div>
+    <h3>${esc(w.title)}</h3>
+    <div class="chips"><span class="chip pri-${w.priority.replace(/\W/g,'')}">${esc(w.priority)}</span><span class="chip st-${w.status.replace(/\W/g,'')}">${esc(w.status)}</span></div>
+    <p class="note">${esc(w.details)}</p>
+    ${ex.length?`<dl>${ex.map(([k,v])=>`<dt>${esc(labels[k]||k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}
+    <p class="hint" style="margin-top:8px">By ${esc(w.created_name)} · ${when(w.created_at)}${w.shift_report_id?' · <button type="button" class="link" data-report="'+w.shift_report_id+'">From a shift report</button>':''}</p>
+    ${(w.photo_paths||[]).length?`<button type="button" class="link" data-wophotos="${w.id}">Show ${w.photo_paths.length} photo${w.photo_paths.length>1?'s':''}</button><div class="photos" id="wop-${w.id}"></div>`:''}
+    ${ups.length?`<div class="woups">${ups.map(u=>`<div class="woup"><div class="bm">${esc(u.author_name)} · ${when(u.created_at)}${u.status?` · <b>${esc(u.status)}</b>`:''}</div>${u.note?`<div class="bt">${esc(u.note)}</div>`:''}</div>`).join('')}</div>`:''}
+    ${mgr?(woEditing===w.id?`<div class="editor"><label class="f">Status</label><div class="seg wost" data-wo="${w.id}">${WO_STATUS.map(s=>`<button type="button" data-v="${s}" aria-pressed="${s===w.status}">${s}</button>`).join('')}</div>
+      <label class="f" for="woNote">Update for the store (they’ll see this)</label><textarea id="woNote" maxlength="2000" placeholder="e.g. Tech scheduled Tuesday 9 AM"></textarea>
+      <div class="row2" style="margin-top:8px"><button type="button" class="ghost" data-wocancel="1">Cancel</button><button type="button" class="primary" style="min-height:48px;font-size:16px" data-wosave="${w.id}">Save update</button></div></div>`
+      :`<div style="margin-top:8px"><button type="button" class="ghost" data-woedit="${w.id}">Update status</button></div>`):''}
+  </article>`;
+}
+function renderWorkOrders(){
+  const open=woRows.filter(w=>w.status==='Submitted').length, badge=$('#woCount');
+  badge.hidden=!(can('workorders.manage')&&open); badge.textContent=open;
+  const urgent=woRows.filter(w=>w.priority==='Urgent'&&w.status!=='Resolved');
+  const rest=woRows.filter(w=>!(w.priority==='Urgent'&&w.status!=='Resolved'));
+  $('#woList').innerHTML=woRows.length?[...urgent,...rest].map(woCard).join(''):'<p class="empty">No work orders match these filters.</p>';
+}
+['#wofStore','#wofCat','#wofPri','#wofStatus'].forEach(s=>$(s).addEventListener('change',loadWorkOrders));
+$('#woList').addEventListener('click',async e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  if(b.dataset.woedit){woEditing=b.dataset.woedit;renderWorkOrders();return}
+  if(b.dataset.wocancel){woEditing=null;renderWorkOrders();return}
+  const st=b.closest('.wost'); if(st){$$(`.wost[data-wo="${st.dataset.wo}"] button`).forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+  if(b.dataset.wosave){
+    if(woUpdSaving)return; woUpdSaving=true; b.disabled=true; b.textContent='Saving…';
+    const id=b.dataset.wosave, status=$(`.wost[data-wo="${id}"] [aria-pressed=true]`)?.dataset.v||'', note=($('#woNote')?.value||'').trim();
+    const {error}=await withTimeout(sb.rpc('update_work_order',{p_id:id,p_status:status,p_note:note}),20000).catch(err=>({error:err}));
+    woUpdSaving=false;
+    if(error){b.disabled=false;b.textContent='Save update';banner($('#globalMsg'),`Couldn't save the update (${friendly(error)}). Try again.`,'bad');return}
+    woEditing=null; banner($('#globalMsg'),'Work order updated.','good'); loadWorkOrders(); return;
+  }
+  if(b.dataset.report){const r=b.dataset.report;setTab('reports');setTimeout(()=>{const el=$$('#rpLists article').find(a=>a.dataset.rid===r);if(el)el.scrollIntoView({block:'start'})},800);return}
+  if(b.dataset.wophotos){
+    const w=woRows.find(x=>x.id===b.dataset.wophotos); if(!w)return; b.textContent='Loading photos…';
+    const {data,error}=await sb.storage.from(WO_BUCKET).createSignedUrls(w.photo_paths,3600);
+    if(error){b.textContent=`Couldn't load photos (${friendly(error)})`;return}
+    b.remove(); $('#wop-'+w.id).innerHTML=(data||[]).filter(x=>x.signedUrl).map((x,i)=>`<a href="${esc(x.signedUrl)}" target="_blank" rel="noopener"><img src="${esc(x.signedUrl)}" alt="Work order photo ${i+1}"></a>`).join('');
+  }
+});
+$('#rpWoBtn').addEventListener('click',()=>woOpen());
+$('#rpDoneWo').addEventListener('click',()=>{if(rpLast)woOpen(rpLast.id,rpLast.label)});
 // ---------- store + tabs ----------
 function setStore(s){
   if(profile&&!myStores().includes(s))s=myStores()[0]||null;
@@ -805,8 +1038,8 @@ function setTab(t){
   tab=t; if(!location.hash||/^#[a-z]+$/.test(location.hash))try{history.replaceState(null,'','#'+t)}catch{}
   $$('.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit';
-  $('#view-news').hidden=t!=='news'; $('#view-reports').hidden=t!=='reports'; $('#view-msgs').hidden=t!=='msgs';
-  if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='reports'){rpEnsure();loadReports()}
+  $('#view-news').hidden=t!=='news'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs';
+  if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!can('workorders.submit')||!$('#woForm').hidden;loadWorkOrders()}
   if(t==='news'){markSeen('news');renderNews();loadNews()}
   if(t==='msgs'){$('#chatLog').dataset.init='';renderMsgs();loadMsgs()}
 }
