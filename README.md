@@ -72,3 +72,9 @@ Shift Managers and up submit an end-of-shift report for their stores: summary (r
 Run `workorders.sql` in the Supabase SQL Editor (after `reports.sql`).
 
 Shift Managers and up send a work order from the Work orders tab, the Shift reports tab, or straight from a shift report (which links the two). Each one gets a number. The Owner and General Managers see one queue for both stores, filter by store, priority, category and status, and post status updates (Submitted, In Progress, Waiting, Resolved) that the store's managers see. Every new request notifies them; urgent ones are flagged.
+
+## Gold Stars
+
+Run `stars.sql` in the Supabase SQL Editor (after `workorders.sql`).
+
+The Owner and General Managers award a star from People, from a shift report, or from a work order (which links the star to it), with a short reason. The person gets a notification and sees it on Home; everyone has My Gold Stars with a monthly total and history. Awarders also see stars across their stores, filtered by store, employee and month. Nobody else sees someone's stars.

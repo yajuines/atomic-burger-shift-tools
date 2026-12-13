@@ -144,6 +144,17 @@ main.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .mehead b{display:block;font-size:20px}.mehead small{color:var(--mute)}
 footer#foot{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 #foot p:has(#pushToggle){display:none}
+.card.starhero,section.card.starhero{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,var(--brand-y),#ffe27a);border:0;color:#1a1817}
+.starhero .big{font-size:44px;font-weight:800;display:flex;align-items:center;gap:6px}.starhero small{display:block;opacity:.75}
+.staritem{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 8px}
+.staritem .st{font-size:22px;line-height:1}.staritem small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.ideas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ideachip{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:13px;min-height:36px}
+.tally{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}.tally small{color:var(--mute)}
+#starTally{margin-bottom:10px}
+.homestar{display:block;width:100%;text-align:start;border:0;border-radius:14px;padding:14px 16px;margin:0 0 14px;background:linear-gradient(135deg,var(--brand-y),#ffe27a);color:#1a1817;font-weight:600}
+.homestar b{display:block;font-size:18px}
+.givestar{font-size:14px}
 
 .rpmeta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:8px 0 0}.rpmeta dt{color:var(--mute)}.rpmeta dd{margin:0;font-weight:600}
 .rpbody textarea{margin-top:8px}
@@ -250,6 +261,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
         <p id="hiDate"></p>
         <p class="line" id="hiLine"></p>
       </section>
+      <button type="button" class="homestar" id="homeStar" data-go="stars" hidden></button>
       <section class="card">
         <h3 class="sech" id="homeTaskHead" style="margin-top:0">Today</h3>
         <div id="homeTasks"></div>
@@ -280,6 +292,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
       <button type="button" data-tab="writeups" hidden>Write-ups<span class="badge" id="wuCount" hidden></span></button>
       <button type="button" data-tab="people" hidden>People<span class="badge" id="pendingCount" hidden></span></button>
       <button type="button" data-tab="audit" hidden>Audit log</button>
+      <button type="button" data-tab="stars" hidden>Gold Stars<span class="badge" id="starCount" hidden></span></button>
       <button type="button" data-tab="reports" hidden>Shift reports<span class="badge" id="rpCount" hidden></span></button>
       <button type="button" data-tab="workorders" hidden>Work orders<span class="badge" id="woCount" hidden></span></button>
     </nav>
@@ -474,6 +487,38 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
       <div id="woList"></div>
     </div>
 
+    <div id="view-stars" hidden>
+      <section class="card starhero">
+        <div class="big"><span aria-hidden="true">⭐</span> <b id="starTotal">0</b></div>
+        <div><b>Gold Star<span id="starPl">s</span> in <span id="starMonthName"></span></b><small id="starAll"></small></div>
+      </section>
+      <h2 class="sech">My Gold Stars</h2>
+      <div id="starMine"></div>
+      <section class="card" id="starGive" hidden style="margin-top:16px">
+        <h2>Give a Gold Star</h2>
+        <p class="hint" id="starFrom" hidden></p>
+        <label class="f" for="starEmp">Who</label><select id="starEmp"></select>
+        <div class="err" id="starEmpErr" hidden>Pick someone.</div>
+        <div id="starStoreWrap" hidden><label class="f" for="starStore">Store</label><select id="starStore"></select></div>
+        <label class="f" for="starReason">Why</label>
+        <textarea id="starReason" maxlength="300" placeholder="What did they do?" style="min-height:70px"></textarea>
+        <div class="err" id="starReasonErr" hidden>Add a short reason.</div>
+        <div class="ideas" id="starIdeas"></div>
+        <div id="starFail" class="banner" hidden role="status" style="margin-top:12px"></div>
+        <div style="margin-top:12px"><button type="button" class="primary" id="starSave">Award ⭐ Gold Star</button></div>
+      </section>
+      <div id="starAllWrap" hidden>
+        <h2 class="sech">Stars across stores</h2>
+        <div class="filters">
+          <div><label class="f" for="sfStore">Store</label><select id="sfStore"></select></div>
+          <div><label class="f" for="sfMonth">Month</label><input type="month" id="sfMonth"></div>
+          <div style="grid-column:1/-1"><label class="f" for="sfEmp">Employee</label><select id="sfEmp"></select></div>
+        </div>
+        <div id="starTally"></div>
+        <div id="starList"></div>
+      </div>
+    </div>
+
     <div id="view-people" hidden>
       <p class="hint" id="peopleHint"></p>
       <div id="peopleList"></div>
@@ -594,7 +639,7 @@ $('#npGo').addEventListener('click',async()=>{
   try{const {error}=await sb.auth.updateUser({password:pw});if(error)throw error;recovering=false;banner($('#globalMsg'),'Password saved.','good');route()}
   catch(err){banner(B,friendly(err),'bad')} finally{$('#npGo').disabled=false}
 });
-$('#signOut').addEventListener('click',async()=>{stopComms();await dropPush();['#wofStore','#rpfStore'].forEach(x=>$(x).innerHTML='');$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='home';route()});
+$('#signOut').addEventListener('click',async()=>{stopComms();await dropPush();['#wofStore','#rpfStore','#sfStore','#sfEmp'].forEach(x=>$(x).innerHTML='');$$('.tabs .badge').forEach(b=>{b.hidden=true;b.textContent=''});stars=[];starTargets=[];star=null;$('#sfMonth').value='';$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='home';route()});
 $('#checkAgain').addEventListener('click',()=>route(true));
 
 sb.auth.onAuthStateChange((ev,session)=>{
@@ -639,6 +684,7 @@ async function route(force){
   if(tab!=='reports'&&(can('reports.submit')||can('reports.review')))loadReports();
   if(tab!=='workorders'&&(can('workorders.submit')||can('workorders.manage')))loadWorkOrders();
   $('#rpWoBar').hidden=!can('workorders.submit');
+  loadStars();
   startComms();
   refreshPush();
 }
@@ -880,6 +926,7 @@ function rpCard(r,open){
     <dl>${secs}</dl>
     ${(r.photo_paths||[]).length?`<button type="button" class="link" data-photos="${r.id}">Show ${r.photo_paths.length} photo${r.photo_paths.length>1?'s':''}</button><div class="photos" id="rpp-${r.id}"></div>`:''}
     ${can('workorders.submit')&&myStores().includes(r.store)?`<div style="margin-top:6px"><button type="button" class="link" data-wofrom="${r.id}" data-wolabel="${esc(prettyDate(r.business_date)+' '+r.shift)}" data-wostore="${esc(r.store)}">Create Work Order from this report</button></div>`:''}
+    ${can('stars.award')&&r.submitted_by&&r.submitted_by!==me.id?`<div><button type="button" class="link" data-star="${esc(r.submitted_by)}" data-sstore="${esc(r.store)}" data-sreport="${r.id}" data-slabel="${esc(r.submitted_name+'’s '+r.shift+' shift report, '+prettyDate(r.business_date))}">⭐ Give ${esc(r.submitted_name.split(' ')[0])} a star</button></div>`:''}
     ${r.resolved_at?`<p class="hint" style="margin-top:8px">Handoff handled by ${esc(r.resolved_name)} ${when(r.resolved_at)}${r.resolve_note?`: ${esc(r.resolve_note)}`:''}</p>`:''}
     ${open?(rpResolving===r.id?`<label class="f" for="rpRes">What was done? (optional)</label><textarea id="rpRes" maxlength="1000"></textarea>
       <div class="row2" style="margin-top:8px"><button type="button" class="ghost" data-cancel="1">Cancel</button><button type="button" class="primary" style="min-height:48px;font-size:16px" data-resolve="${r.id}">Confirm handled</button></div>`
@@ -1044,6 +1091,7 @@ function woCard(w){
     <p class="note">${esc(w.details)}</p>
     ${ex.length?`<dl>${ex.map(([k,v])=>`<dt>${esc(labels[k]||k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}
     <p class="hint" style="margin-top:8px">By ${esc(w.created_name)} · ${when(w.created_at)}${w.shift_report_id?' · <button type="button" class="link" data-report="'+w.shift_report_id+'">From a shift report</button>':''}</p>
+    ${can('stars.award')&&w.created_by&&w.created_by!==me.id?`<div><button type="button" class="link" data-star="${esc(w.created_by)}" data-sstore="${esc(w.store)}" data-swo="${w.id}" data-slabel="${esc('Work order #'+w.number+': '+w.title)}">⭐ Give ${esc(w.created_name.split(' ')[0])} a star</button></div>`:''}
     ${(w.photo_paths||[]).length?`<button type="button" class="link" data-wophotos="${w.id}">Show ${w.photo_paths.length} photo${w.photo_paths.length>1?'s':''}</button><div class="photos" id="wop-${w.id}"></div>`:''}
     ${ups.length?`<div class="woups">${ups.map(u=>`<div class="woup"><div class="bm">${esc(u.author_name)} · ${when(u.created_at)}${u.status?` · <b>${esc(u.status)}</b>`:''}</div>${u.note?`<div class="bt">${esc(u.note)}</div>`:''}</div>`).join('')}</div>`:''}
     ${mgr?(woEditing===w.id?`<div class="editor"><label class="f">Status</label><div class="seg wost" data-wo="${w.id}">${WO_STATUS.map(s=>`<button type="button" data-v="${s}" aria-pressed="${s===w.status}">${s}</button>`).join('')}</div>
@@ -1085,7 +1133,7 @@ $('#rpWoBtn').addEventListener('click',()=>woOpen());
 $('#rpDoneWo').addEventListener('click',()=>{if(rpLast)woOpen(rpLast.id,rpLast.label)});
 // ---------- app layout: bottom bar, Home, Tasks, More ----------
 const MAIN_TABS=['home','news','msgs','tasks'];
-const ALWAYS_TABS=['home','tasks','more'];
+const ALWAYS_TABS=['home','tasks','more','stars'];
 const ICON={
   home:'<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>',
   news:'<path d="M4 7.5h3.5L15 4v16l-7.5-3.5H4z"/><path d="M18 9.5a3.5 3.5 0 0 1 0 5"/>',
@@ -1099,14 +1147,16 @@ const ICON={
   writeups:'<path d="M5 19.5h4l10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M13.5 8.5l3 3"/>',
   people:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M15.5 14.6c2.6-.3 4.5 1.4 5 4.4"/>',
   audit:'<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20M11 8v3l2 1.5"/>',
+  stars:'<path d="M12 3.8l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5 2.7.9-5.6-4-3.9 5.6-.8z"/>',
   bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
   out:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h9"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]||''}</svg>`;
 const MORE_ITEMS=[
+  ['stars','Gold Stars','Your stars and recognition'],
   ['prep','Prep tracker','Record prep for this shift'],['saved','Saved prep entries',''],
   ['reports','Shift reports','Submit and review end-of-shift reports'],['workorders','Work orders','Maintenance, supplies and tech requests'],
   ['writeups','Write-ups',''],['people','People','Approve staff, roles and stores'],['audit','Audit log','Every access change, with who and when']];
-const MORE_BADGE={reports:'#rpCount',workorders:'#woCount',writeups:'#wuCount',people:'#pendingCount'};
+const MORE_BADGE={stars:'#starCount',reports:'#rpCount',workorders:'#woCount',writeups:'#wuCount',people:'#pendingCount'};
 const LINES=['Every great shift starts with a great attitude.','Small things done right make a big difference.','Teamwork makes the burgers taste better.',
   'Clean station, clear mind.','Be the reason a guest smiles today.','Hustle, heart, and hot fries.','Do it right the first time.',
   'Help someone on the line today.','Speed matters. Quality matters more.','Leave the store better than you found it.',
@@ -1181,6 +1231,10 @@ function renderHome(){
   const list=taskList(), open=list.filter(x=>!x.done);
   $('#homeTasks').innerHTML=list.length?list.slice(0,4).map(taskRow).join('')+(list.length>4?`<button type="button" class="link" data-go="tasks">See all ${list.length}</button>`:''):'<p class="hint">Nothing on your list right now.</p>';
   $('#homeTaskHead').textContent=open.length?`Today · ${open.length} to do`:'Today · all done';
+  const myS=(typeof stars!=='undefined'?stars:[]).filter(x=>x.employee_id===me.id), seenS=ls.get(starSeenKey())||'';
+  const freshS=myS.filter(x=>x.created_at>seenS), monthS=myS.filter(x=>monthOf(x.created_at)===l.date.slice(0,7)).length;
+  const hs=$('#homeStar'); hs.hidden=!freshS.length&&!monthS;
+  hs.innerHTML=freshS.length?`<b>⭐ You got a Gold Star from ${esc(freshS[0].awarded_name)}!</b>${esc(freshS[0].reason)}`:`<b>⭐ ${monthS} Gold Star${monthS>1?'s':''} this month</b>Keep it up!`;
   const n=(typeof news!=='undefined'?news:[]);
   $('#homeNewsWrap').hidden=!can('announcements.read');
   $('#homeNews').innerHTML=n.length?n.slice(0,2).map(a=>`<button type="button" class="hnews" data-go="news"><span class="meta">${a.store?esc(a.store):'All stores'} · ${when(a.created_at)}</span><b>${esc(a.title)}</b>${a.body?`<span class="hb2">${esc(a.body.slice(0,140))}${a.body.length>140?'…':''}</span>`:''}</button>`).join(''):'<p class="hint">No announcements yet.</p>';
@@ -1205,6 +1259,96 @@ document.addEventListener('click',e=>{
 let syncT=null;
 new MutationObserver(()=>{clearTimeout(syncT);syncT=setTimeout(()=>{if(!profile||$('#v-app').hidden)return;syncNav();if(tab==='tasks')renderTasks();if(tab==='home')renderHome();if(tab==='more')renderMore()},120)})
   .observe($('.tabs'),{subtree:true,attributes:true,childList:true,characterData:true});
+// ---------- Gold Stars ----------
+const STAR_EXAMPLES=['Helped train a new hire','Caught low lids and restocked before the rush','Turned an upset guest into a happy one','Jumped in to cover a call-out','Kept the station spotless all shift'];
+let stars=[], starTargets=[], star=null, starSaving=false, starSeq=0;
+const starSeenKey=()=>`ab.seen.stars.${me.id}`;
+const monthOf=ts=>local(new Date(ts)).date.slice(0,7);
+async function loadStars(){
+  if(!profile||profile.status!=='active')return;
+  const seq=++starSeq;
+  const [a,t]=await Promise.all([sb.from('gold_stars').select('*').order('created_at',{ascending:false}).limit(500),
+    can('stars.award')&&!starTargets.length?sb.rpc('star_targets'):Promise.resolve({data:null})]);
+  if(seq!==starSeq)return;
+  if(a.error){$('#starMine').innerHTML=`<p class="empty">Couldn't load Gold Stars (${esc(friendly(a.error))}).</p>`;return}
+  stars=a.data||[]; if(t.data)starTargets=t.data;
+  const seenAt=ls.get(starSeenKey())||'';
+  const fresh=stars.filter(s=>s.employee_id===me.id&&s.created_at>seenAt);
+  $('#starCount').textContent=fresh.length; $('#starCount').hidden=!fresh.length;
+  renderStars(); if(tab==='home')renderHome();
+}
+function starItem(s,showWho){
+  const link=s.shift_report_id?' · from a shift report':s.work_order_id?' · from a work order':'';
+  return `<div class="staritem"><span class="st" aria-hidden="true">⭐</span><div><b>${showWho?esc(s.employee_name)+': ':''}${esc(s.reason)}</b><small>From ${esc(s.awarded_name)} · ${when(s.created_at)} · ${esc(s.store)}${link}</small></div></div>`;
+}
+function renderStars(){
+  if(!me)return;
+  const mine=stars.filter(s=>s.employee_id===me.id), m=local().date.slice(0,7);
+  const month=mine.filter(s=>monthOf(s.created_at)===m).length;
+  $('#starTotal').textContent=month; $('#starAll').textContent=`${mine.length} all time`;
+  $('#starPl').textContent=month===1?'':'s'; $('#starMonthName').textContent=new Date().toLocaleDateString('en-US',{timeZone:TZ,month:'long'});
+  $('#starMine').innerHTML=mine.length?mine.map(s=>starItem(s,false)).join(''):'<p class="hint">No stars yet. Keep it up, they’re coming!</p>';
+  const aw=can('stars.award');
+  $('#starGive').hidden=!aw; $('#starAllWrap').hidden=!aw;
+  if(!aw)return;
+  // cross-store view
+  const fs=$('#sfStore'), fe=$('#sfEmp'), fm=$('#sfMonth');
+  const curS=fs.value, curE=fe.value;
+  fs.innerHTML='<option value="">Both stores</option>'+myStores().map(x=>`<option>${esc(x)}</option>`).join(''); fs.value=[...fs.options].some(o=>o.value===curS)?curS:'';
+  const names=[...new Map(stars.map(s=>[s.employee_id,s.employee_name])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
+  fe.innerHTML='<option value="">Everyone</option>'+names.map(([id,n])=>`<option value="${esc(id)}">${esc(n)}</option>`).join(''); fe.value=names.some(([id])=>id===curE)?curE:'';
+  if(!fm.value)fm.value=m; fm.max=m;
+  const rows=stars.filter(s=>(!fs.value||s.store===fs.value)&&(!fe.value||s.employee_id===fe.value)&&(!fm.value||monthOf(s.created_at)===fm.value));
+  const tally=[...rows.reduce((acc,s)=>acc.set(s.employee_id,{n:s.employee_name,store:s.store,c:(acc.get(s.employee_id)?.c||0)+1}),new Map()).values()].sort((a,b)=>b.c-a.c);
+  $('#starTally').innerHTML=tally.length?tally.map(t=>`<div class="tally"><b>${esc(t.n)}</b><span>${'⭐'.repeat(Math.min(t.c,5))}${t.c>5?' +'+(t.c-5):''} <small>${t.c}</small></span></div>`).join(''):'';
+  $('#starList').innerHTML=rows.length?rows.map(s=>starItem(s,true)).join(''):'<p class="empty">No stars match these filters.</p>';
+  starPaintForm();
+}
+['#sfStore','#sfEmp','#sfMonth'].forEach(x=>$(x).addEventListener('change',renderStars));
+function starOpen(o={}){
+  if(!can('stars.award'))return;
+  star={id:uuid(),employee:o.employee||'',store:o.store||'',reason:'',report:o.report||null,wo:o.wo||null,label:o.label||''};
+  setTab('stars'); starPaintForm(); $('#starGive').scrollIntoView({block:'start'}); if(o.employee)$('#starReason').focus();
+}
+function starPaintForm(){
+  if(!star)star={id:uuid(),employee:'',store:'',reason:'',report:null,wo:null,label:''};
+  const sel=$('#starEmp');
+  sel.innerHTML='<option value="">Pick someone</option>'+starTargets.map(t=>`<option value="${esc(t.id)}">${esc(t.full_name)} · ${esc(ROLE_NAMES[t.role]||t.role)}</option>`).join('');
+  sel.value=star.employee;
+  const t=starTargets.find(x=>x.id===star.employee), opts=t?(t.stores||[]).filter(x=>myStores().includes(x)):[];
+  if(t&&!opts.includes(star.store))star.store=opts.includes(store)?store:(opts[0]||'');
+  $('#starStoreWrap').hidden=opts.length<2;
+  $('#starStore').innerHTML=opts.map(x=>`<option${x===star.store?' selected':''}>${esc(x)}</option>`).join('');
+  $('#starReason').value=star.reason;
+  $('#starFrom').hidden=!star.label; $('#starFrom').textContent=star.label?`For: ${star.label}`:'';
+  $('#starIdeas').innerHTML=STAR_EXAMPLES.map(x=>`<button type="button" class="ideachip">${esc(x)}</button>`).join('');
+}
+$('#starEmp').addEventListener('change',e=>{star.employee=e.target.value;$('#starEmpErr').hidden=true;starPaintForm()});
+$('#starStore').addEventListener('change',e=>{star.store=e.target.value});
+$('#starReason').addEventListener('input',e=>{star.reason=e.target.value;$('#starReasonErr').hidden=true});
+$('#starIdeas').addEventListener('click',e=>{const b=e.target.closest('.ideachip');if(!b)return;star.reason=b.textContent;$('#starReason').value=star.reason;$('#starReasonErr').hidden=true});
+$('#starSave').addEventListener('click',async()=>{
+  if(starSaving||!star)return;
+  $('#starFail').hidden=true;
+  if(!star.employee){$('#starEmpErr').hidden=false;$('#starEmp').focus();return}
+  if(!star.reason.trim()){$('#starReasonErr').hidden=false;$('#starReason').focus();return}
+  starSaving=true; const btn=$('#starSave'); btn.disabled=true; btn.textContent='Awarding…';
+  try{
+    const {error}=await withTimeout(sb.rpc('award_star',{p_id:star.id,p_employee:star.employee,p_store:star.store,p_reason:star.reason.trim(),p_report:star.report,p_work_order:star.wo}),20000);
+    if(error)throw error;
+    const who=starTargets.find(x=>x.id===star.employee)?.full_name||'them';
+    banner($('#starFail'),`⭐ Gold Star awarded to ${who}. They’ll see who it’s from and why.`,'good');
+    star=null; starPaintForm(); loadStars();
+  }catch(err){
+    banner($('#starFail'),`Not awarded (${friendly(err)}). Your entry is still here. Try again.`,'bad');
+  }finally{starSaving=false;btn.disabled=false;btn.textContent='Award ⭐ Gold Star'}
+});
+// "Give a star" from People, shift reports and work orders
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-star]'); if(!b||!b.closest('#v-app'))return;
+  e.stopPropagation();
+  starOpen({employee:b.dataset.star,store:b.dataset.sstore||'',report:b.dataset.sreport||null,wo:b.dataset.swo||null,label:b.dataset.slabel||''});
+},true);
 // ---------- store + tabs ----------
 function setStore(s){
   if(profile&&!myStores().includes(s))s=myStores()[0]||null;
@@ -1226,8 +1370,8 @@ function setTab(t){
   tab=t; if(!location.hash||/^#[a-z]+$/.test(location.hash))try{history.replaceState(null,'','#'+t)}catch{}
   $$('.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit';
-  $('#view-news').hidden=t!=='news'; $('#view-home').hidden=t!=='home'; $('#view-tasks').hidden=t!=='tasks'; $('#view-more').hidden=t!=='more'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs';
-  if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='home'){renderHome();loadTasks()} if(t==='tasks'){renderTasks();loadTasks()} if(t==='more')renderMore(); syncNav(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!can('workorders.submit')||!$('#woForm').hidden;loadWorkOrders()}
+  $('#view-news').hidden=t!=='news'; $('#view-home').hidden=t!=='home'; $('#view-tasks').hidden=t!=='tasks'; $('#view-more').hidden=t!=='more'; $('#view-stars').hidden=t!=='stars'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs';
+  if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='home'){renderHome();loadTasks()} if(t==='tasks'){renderTasks();loadTasks()} if(t==='more')renderMore(); if(t==='stars'){renderStars();ls.set(starSeenKey(),new Date().toISOString());$('#starCount').hidden=true;loadStars()} syncNav(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!can('workorders.submit')||!$('#woForm').hidden;loadWorkOrders()}
   if(t==='news'){markSeen('news');renderNews();loadNews()}
   if(t==='msgs'){$('#chatLog').dataset.init='';renderMsgs();loadMsgs()}
 }
@@ -1602,7 +1746,7 @@ function renderPeople(){
       <div><div class="pn">${esc(p.full_name||'(no name)')}${p.id===me.id?' (you)':''}</div>
       <div class="pe">${esc(ROLE_NAMES[p.role]||p.role)} · ${esc(storesOf(p))}${p.status!=='active'?` · <strong>${esc(STATUS_NAMES[p.status]||p.status)}</strong>`:''}</div>
       <div class="pe">${esc(p.email||'')}${(p.perm_grants||[]).length||(p.perm_denies||[]).length?' · custom permissions':''}</div></div>
-      ${canEdit(p)?`<div class="acts"><button type="button" class="ghost" data-edit="${esc(p.id)}">${p.status==='pending'?'Review':'Edit'}</button></div>`:''}
+      ${canEdit(p)||(can('stars.award')&&p.status==='active'&&p.id!==me.id)?`<div class="acts">${can('stars.award')&&p.status==='active'&&p.id!==me.id?`<button type="button" class="ghost givestar" data-star="${esc(p.id)}">⭐ Give star</button>`:''}${canEdit(p)?`<button type="button" class="ghost" data-edit="${esc(p.id)}">${p.status==='pending'?'Review':'Edit'}</button>`:''}</div>`:''}
       ${editing===p.id?editorHTML(p):''}
     </div>`;
   const groups=[['Waiting for approval',pend],['Active',staff.filter(p=>p.status==='active')],['Suspended or deactivated',staff.filter(p=>['suspended','deactivated'].includes(p.status))]];
