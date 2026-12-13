@@ -644,7 +644,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
       <h2 class="sech">My upcoming shifts</h2>
       <div id="shMine"></div>
       <section id="shStoreWrap" hidden>
-        <h2 class="sech" style="margin-top:24px">Store schedule</h2>
+        <h2 class="sech" style="margin-top:24px">Store schedule <span class="storetag" data-storename></span></h2>
         <label class="f" for="shStore">Store</label><select id="shStore"></select>
         <div id="shDays"></div>
       </section>
@@ -805,7 +805,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-13.211257';
+const APP_VERSION='2026-12-13.225707';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1687,7 +1687,7 @@ function renderHomeCrew(){
   const el=$('#homeCrew'); if(!el)return;
   if(!can('schedule.view')||!profile||profile.status!=='active'){el.hidden=true;return}
   const today=bizNow().date, now=new Date(), list=shiftsStore.filter(x=>shBiz(x.start_at)===today);
-  const sts=myStores();
+  const sts=store&&myStores().includes(store)?[store]:myStores().slice(0,1);
   $('#homeCrewBody').innerHTML=sts.map(st=>{
     const rows=list.filter(x=>x.store===st), on=rows.filter(x=>!x.is_open&&new Date(x.start_at)<=now&&new Date(x.end_at)>now).length;
     return `<div class="shday"><span class="storetag ${stCls(st)}">${esc(st)}</span> ${rows.filter(x=>!x.is_open).length} scheduled${on?` · ${on} on now`:''}</div>`+
@@ -1704,6 +1704,7 @@ function renderSchedule(){
   if(!wrap.hidden){
     const sel=$('#shStore'), st=myStores();
     if(sel.options.length!==st.length)sel.innerHTML=opts(st.map(x=>[x,x]),st.includes(store)?store:st[0]);
+    if(st.includes(store))sel.value=store; sel.hidden=true; if(sel.labels)[...sel.labels].forEach(l=>l.hidden=true);
     const nowD=new Date(), rows=shiftsStore.filter(x=>x.store===sel.value&&new Date(x.end_at)>=nowD), days=[...new Set(rows.map(x=>local(new Date(x.start_at)).date))];
     $('#shDays').innerHTML=days.length?days.map(d=>{const list=rows.filter(x=>local(new Date(x.start_at)).date===d);
       return `<div class="shday">${esc(shDayLabel(list[0].start_at))} · ${list.filter(x=>!x.is_open).length} on</div>`+list.map(x=>`<div class="shrow${x.is_open?' open':''}${x.user_id===me.id?' mine':''}"><span><b>${esc(x.employee_name||'Someone')}</b><small>${x.role?esc(x.role):''}${x.is_open?' · Not picked up yet':''}</small></span><span class="t">${esc(shSpan(x))}</span></div>`).join('')}).join('')
@@ -2116,7 +2117,7 @@ document.addEventListener('click',e=>{
   starOpen({employee:b.dataset.star,store:b.dataset.sstore||'',report:b.dataset.sreport||null,wo:b.dataset.swo||null,label:b.dataset.slabel||''});
 },true);
 // ---------- store + tabs ----------
-function setStore(s){setTimeout(()=>{if(typeof loadStoreProgress==='function'&&profile)loadStoreProgress();if(profile&&tab==='team'&&typeof tmLoad==='function')tmLoad()},0);
+function setStore(s){setTimeout(()=>{if(typeof loadStoreProgress==='function'&&profile)loadStoreProgress();if(profile&&tab==='team'&&typeof tmLoad==='function')tmLoad();if(profile&&typeof renderHomeCrew==='function'){renderHomeCrew();if(tab==='schedule')renderSchedule()}},0);
   if(profile&&!myStores().includes(s))s=myStores()[0]||null;
   store=STORES.includes(s)?s:null; ls.set('ab.store',store);
   document.documentElement.style.setProperty('--store',COLORS[store]||'#1a1817'); document.documentElement.style.setProperty('--store-ink',INKS[store]||'#fff');
