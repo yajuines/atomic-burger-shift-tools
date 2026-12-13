@@ -358,7 +358,7 @@ async function route(force){
   if(!me){show('auth');setMode(mode==='forgot'?'forgot':mode);return}
   if(!profile||force){
     const {data,error}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();
-    if(error){banner($('#globalMsg'),"Can't reach the server. Check your connection and reload.",'bad');return}
+    if(error){banner($('#globalMsg'),`Can't load your profile (${error.code||''} ${error.message||'check your connection'}). Reload to try again.`,'bad');show('pending');return}
     profile=data;
   }
   $('#whoName').textContent=profile?.full_name||me.email;

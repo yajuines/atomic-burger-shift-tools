@@ -118,6 +118,15 @@ drop policy if exists "managers delete prep photos" on storage.objects;
 create policy "managers delete prep photos" on storage.objects for delete to authenticated
   using (bucket_id = 'prep-photos' and public.is_manager());
 
+-- ---------- Let signed-in users reach these tables (rules above still decide what they see) ----------
+grant usage on schema public to authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, delete on public.prep_entries to authenticated;
+grant execute on function public.is_approved() to authenticated;
+grant execute on function public.is_manager() to authenticated;
+revoke all on public.profiles from anon;
+revoke all on public.prep_entries from anon;
+
 -- ---------- Make yourself the first manager ----------
 -- After you create your own account on the site, run ONLY this line with your email:
 -- update public.profiles set role = 'manager', approved = true where email = 'you@example.com';
