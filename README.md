@@ -17,7 +17,15 @@ A phone-first site where crew record prep for the Baton Rouge and Prairieville s
 6. After that, approve everyone else from the **Crew** tab on the site.
 
 ## Who can see what
-- Not signed in, or waiting for approval: nothing.
-- Approved crew: record prep, read all prep entries and photos for both stores.
-- Managers: everything crew can do, plus approve or remove people and make other managers.
-- Nobody can edit a saved entry. Only managers can delete one, from the Supabase dashboard.
+Run `roles.sql` after `schema.sql` to turn on roles, announcements and messages.
+
+| | Crew | Team leader | Manager |
+|---|---|---|---|
+| Record prep | Own store | Own store | Both stores |
+| See prep entries and photos | Own store, today and yesterday | Own store, all history | Both stores |
+| Announcements | Read (own store and all-store posts) | Read, and post to own store | Read and post to either or both stores |
+| Messages | Private conversation with managers | Private conversation with managers | Read and reply to everyone |
+| Approve new crew | No | Own store | Yes |
+| Change roles, stores, access | No | No | Yes |
+
+Saved entries and messages can't be edited after the fact. Not signed in, or waiting for approval: nothing is visible.

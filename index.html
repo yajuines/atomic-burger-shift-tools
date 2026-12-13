@@ -90,6 +90,12 @@ textarea{min-height:90px;resize:vertical}
 .person .acts{display:flex;gap:8px;flex-wrap:wrap}
 .auth{max-width:440px;margin:24px auto}
 .auth h2{font-size:32px;margin-bottom:6px}
+.chatlog{display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow-y:auto;padding:4px 0}
+.bubble{max-width:85%;align-self:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 12px}
+.bubble.mine{align-self:flex-end;background:var(--ink);color:var(--bg);border-color:var(--ink);border-radius:14px 14px 4px 14px}
+.bubble .bt{white-space:pre-wrap;overflow-wrap:anywhere}.bubble .bm{font-size:12px;opacity:.7;margin-top:2px}
+.conv{display:grid;gap:2px;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 8px}
+.conv .pn{font-weight:700}.conv .pe{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
 footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area-inset-bottom))}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -168,6 +174,8 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
     <nav class="tabs" aria-label="Sections">
       <button type="button" data-tab="prep" aria-current="page">Prep tracker</button>
       <button type="button" data-tab="saved">Saved entries</button>
+      <button type="button" data-tab="news">News<span class="badge" id="newsCount" hidden></span></button>
+      <button type="button" data-tab="msgs">Messages<span class="badge" id="msgCount" hidden></span></button>
       <button type="button" data-tab="crew" id="crewTab" hidden>Crew<span class="badge" id="pendingCount" hidden></span></button>
       <button type="button" class="soon" id="reportLink">Shift report · soon</button>
     </nav>
@@ -234,13 +242,38 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
       <button type="button" class="ghost" id="refresh" style="width:100%">Refresh</button>
     </div>
 
+    <div id="view-news" hidden>
+      <section class="card" id="newsCompose" hidden>
+        <h2>Post an announcement</h2>
+        <div id="nBanner" class="banner" hidden role="alert"></div>
+        <label class="f" for="nTitle">Title</label><input type="text" id="nTitle" maxlength="120" placeholder="New shake menu starts Monday">
+        <label class="f" for="nBody">Details</label><textarea id="nBody" maxlength="4000"></textarea>
+        <label class="f" for="nStore">Who sees it</label><select id="nStore"></select>
+        <div style="margin-top:14px"><button type="button" class="primary" id="nPost">Post announcement</button></div>
+      </section>
+      <div id="newsList"></div>
+    </div>
+
+    <div id="view-msgs" hidden>
+      <div id="convList" hidden></div>
+      <div id="chat">
+        <button type="button" class="link" id="chatBack" hidden>‹ All conversations</button>
+        <h2 id="chatTitle" style="font-size:26px;margin:4px 0 10px"></h2>
+        <div id="chatLog" class="chatlog"></div>
+        <div id="mBanner" class="banner" hidden role="alert"></div>
+        <label class="f" for="mBody" style="margin-top:10px">Message</label>
+        <textarea id="mBody" maxlength="2000" style="min-height:70px"></textarea>
+        <div style="margin-top:10px"><button type="button" class="primary" id="mSend">Send</button></div>
+      </div>
+    </div>
+
     <div id="view-crew" hidden>
       <section class="card"><h2>Waiting for approval</h2><div id="crewPending"></div></section>
       <section class="card"><h2>Approved</h2><p class="hint" id="crewHint"></p><div id="crewApproved"></div></section>
     </div>
   </div>
 
-  <footer id="foot" hidden>Only approved Atomic Burger staff can see entries and photos. Shift report and email to manager are coming next.</footer>
+  <footer id="foot" hidden>Only approved Atomic Burger staff can see entries, photos, announcements and messages.</footer>
 </main>
 
 <script src="config.js"></script>
@@ -344,7 +377,7 @@ $('#npGo').addEventListener('click',async()=>{
   try{const {error}=await sb.auth.updateUser({password:pw});if(error)throw error;recovering=false;banner($('#globalMsg'),'Password saved.','good');route()}
   catch(err){banner(B,friendly(err),'bad')} finally{$('#npGo').disabled=false}
 });
-$('#signOut').addEventListener('click',async()=>{await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;route()});
+$('#signOut').addEventListener('click',async()=>{stopComms();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='prep';route()});
 $('#checkAgain').addEventListener('click',()=>route(true));
 
 sb.auth.onAuthStateChange((ev,session)=>{
@@ -377,10 +410,11 @@ async function route(force){
   if(!form)initForm();
   setStore(isMgr()?(store||ls.get('ab.store')||profile.home_store||null):profile.home_store);
   setTab(tab);
+  startComms();
 }
 
-const isMgr=()=>profile?.role==='manager', isLead=()=>['manager','assistant'].includes(profile?.role);
-const ROLE_NAMES={crew:'Crew',assistant:'Assistant manager',manager:'Manager'};
+const isMgr=()=>profile?.role==='manager', isLead=()=>['manager','lead'].includes(profile?.role);
+const ROLE_NAMES={crew:'Crew',lead:'Team leader',manager:'Manager'};
 // ---------- store + tabs ----------
 function setStore(s){
   if(profile&&!isMgr())s=profile.home_store;
@@ -399,7 +433,10 @@ function setTab(t){
   tab=t;
   $$('.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-crew').hidden=t!=='crew';
+  $('#view-news').hidden=t!=='news'; $('#view-msgs').hidden=t!=='msgs';
   if(t==='saved')loadEntries(); if(t==='crew')loadCrew();
+  if(t==='news'){markSeen('news');renderNews();loadNews()}
+  if(t==='msgs'){$('#chatLog').dataset.init='';renderMsgs();loadMsgs()}
 }
 $$('#storeBtns button').forEach(b=>b.addEventListener('click',()=>setStore(b.dataset.store)));
 $$('.tabs [data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
@@ -541,7 +578,120 @@ $('#fDate').addEventListener('change',loadEntries);
 $('#refresh').addEventListener('click',loadEntries);
 $('#fShift').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fShift=b.dataset.v;$$('#fShift button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(rows)loadEntries()});
 
-// ---------- crew (managers and assistants) ----------
+// ---------- announcements and messages ----------
+let news=[], msgs=[], people={}, openPerson=null, live=null, pollTimer=null, msgDraftId=uuid(), sending=false, posting=false;
+const seenKey=k=>`ab.seen.${k}.${me.id}`;
+const seen=k=>ls.get(seenKey(k))||'';
+const markSeen=k=>ls.set(seenKey(k),new Date().toISOString());
+const when=ts=>{const d=new Date(ts), t=local(d).date, today=local().date;return (t===today?'Today':prettyDate(t))+' '+prettyTime(ts)};
+
+function startComms(){
+  loadNews(); loadMsgs();
+  if(!live&&sb.channel){
+    live=sb.channel('ab-live')
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},()=>loadMsgs())
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'announcements'},()=>loadNews())
+      .subscribe();
+  }
+  if(!pollTimer)pollTimer=setInterval(()=>{if(document.visibilityState==='visible'){loadNews();loadMsgs()}},60000);
+}
+function stopComms(){if(live&&sb.removeChannel)sb.removeChannel(live);live=null;clearInterval(pollTimer);pollTimer=null;news=[];msgs=[];openPerson=null}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&profile?.approved){loadNews();loadMsgs()}});
+
+// News
+async function loadNews(){
+  const {data,error}=await sb.from('announcements').select('*').order('created_at',{ascending:false}).limit(50);
+  if(error){$('#newsList').innerHTML=`<p class="empty">Couldn't load announcements (${esc(friendly(error))}).</p>`;return}
+  news=data||[]; renderNews();
+}
+function renderNews(){
+  const s=seen('news'); const unread=news.filter(a=>a.created_at>s&&a.author_id!==me.id).length;
+  $('#newsCount').textContent=unread; $('#newsCount').hidden=!unread||tab==='news';
+  const canPost=isLead();
+  $('#newsCompose').hidden=!canPost;
+  if(canPost&&!$('#nStore').dataset.ready){
+    $('#nStore').innerHTML=isMgr()?opts([['','Both stores'],...STORES.map(x=>[x,x])],''):opts([[profile.home_store||'',profile.home_store||'Your store']],profile.home_store||'');
+    $('#nStore').disabled=!isMgr(); $('#nStore').dataset.ready='1';
+  }
+  $('#newsList').innerHTML=news.length?news.map(a=>`<article class="entry" style="border-left-color:${a.store?COLORS[a.store]:'var(--acc)'}">
+    <div class="meta"><span class="storetag ${a.store==='Baton Rouge'?'br':a.store==='Prairieville'?'pv':''}" style="${a.store?'':'background:var(--acc)'}">${esc(a.store||'Both stores')}</span><span>${esc(when(a.created_at))} · ${esc(a.author_name||'Manager')}</span>${a.created_at>s&&a.author_id!==me.id?'<span class="chip act">New</span>':''}</div>
+    <h3>${esc(a.title)}</h3>${a.body?`<p class="note">${esc(a.body)}</p>`:''}
+    ${(isMgr()||a.author_id===me.id)?`<button type="button" class="link" data-del="${esc(a.id)}">Delete</button>`:''}
+  </article>`).join(''):'<p class="empty">No announcements yet.</p>';
+}
+$('#nPost').addEventListener('click',async()=>{
+  if(posting)return;
+  const title=$('#nTitle').value.trim(), body=$('#nBody').value.trim(), B=$('#nBanner');
+  if(!title)return banner(B,'Add a title.','bad');
+  posting=true; $('#nPost').disabled=true; $('#nPost').textContent='Posting…';
+  try{
+    const store=isMgr()?($('#nStore').value||null):profile.home_store;
+    const {error}=await withTimeout(sb.from('announcements').insert({id:$('#nPost').dataset.id||($('#nPost').dataset.id=uuid()),title,body,store}),20000);
+    if(error&&error.code!=='23505')throw error;
+    $('#nTitle').value='';$('#nBody').value='';delete $('#nPost').dataset.id;
+    banner(B,'Posted.','good'); markSeen('news'); loadNews();
+  }catch(err){banner(B,`Didn't post (${friendly(err)}). Your text is still here.`,'bad')}
+  finally{posting=false;$('#nPost').disabled=false;$('#nPost').textContent='Post announcement'}
+});
+$('#newsList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-del]'); if(!b)return;
+  if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Tap again to delete';return}
+  const {error}=await sb.from('announcements').delete().eq('id',b.dataset.del);
+  if(error)banner($('#globalMsg'),`Couldn't delete (${friendly(error)}).`,'bad'); loadNews();
+});
+
+// Messages
+async function loadMsgs(){
+  let q=sb.from('messages').select('*');
+  if(!isMgr())q=q.eq('person_id',me.id);
+  const {data,error}=await q.order('created_at',{ascending:true}).limit(1000);
+  if(error){$('#chatLog').innerHTML=`<p class="empty">Couldn't load messages (${esc(friendly(error))}).</p>`;return}
+  msgs=data||[];
+  if(isMgr()){const {data:ps}=await sb.from('profiles').select('id,full_name,home_store,role');people=Object.fromEntries((ps||[]).map(p=>[p.id,p]))}
+  renderMsgs();
+}
+function unreadFor(pid){
+  const s=seen(isMgr()?'msg.'+pid:'msgs');
+  return msgs.filter(m=>m.person_id===pid&&m.created_at>s&&(isMgr()?!m.from_manager:m.from_manager)).length;
+}
+function renderMsgs(){
+  const mgr=isMgr();
+  if(tab==='msgs'){ if(!mgr)markSeen('msgs'); else if(openPerson)markSeen('msg.'+openPerson); }
+  const ids=[...new Set(msgs.map(m=>m.person_id))];
+  const total=mgr?ids.reduce((n,id)=>n+unreadFor(id),0):unreadFor(me.id);
+  $('#msgCount').textContent=total; $('#msgCount').hidden=!total;
+  const pid=mgr?openPerson:me.id;
+  $('#convList').hidden=!mgr||!!openPerson; $('#chat').hidden=mgr&&!openPerson; $('#chatBack').hidden=!mgr;
+  if(mgr&&!openPerson){
+    const last=id=>msgs.filter(m=>m.person_id===id).at(-1);
+    const sorted=ids.sort((a,b)=>last(b).created_at.localeCompare(last(a).created_at));
+    $('#convList').innerHTML=`<p class="hint">Each person's messages go to all managers.</p>`+(sorted.length?sorted.map(id=>{const p=people[id]||{},l=last(id),u=unreadFor(id);
+      return `<button type="button" class="conv" data-pid="${esc(id)}"><span class="pn">${esc(p.full_name||l.sender_name||'Someone')}${u?`<span class="badge">${u}</span>`:''}</span><span class="pe">${esc(p.home_store||'')} · ${esc(when(l.created_at))}</span><span class="pe">${esc(l.body.slice(0,80))}</span></button>`}).join(''):'<p class="empty">No messages yet.</p>');
+    return;
+  }
+  $('#chatTitle').textContent=mgr?(people[pid]?.full_name||'Conversation'):'Message your managers';
+  const thread=msgs.filter(m=>m.person_id===pid);
+  const log=$('#chatLog'), atBottom=log.scrollHeight-log.scrollTop-log.clientHeight<40;
+  log.innerHTML=thread.length?thread.map(m=>{const mine=m.sender_id===me.id;
+    return `<div class="bubble ${mine?'mine':''}"><div class="bt">${esc(m.body)}</div><div class="bm">${mine?'You':esc(m.sender_name||'Manager')} · ${esc(when(m.created_at))}</div></div>`}).join(''):`<p class="empty">${mgr?'No messages yet.':'Questions, problems, call-outs: send them here and a manager will see them.'}</p>`;
+  if(atBottom||!log.dataset.init){log.scrollTop=log.scrollHeight;log.dataset.init='1'}
+}
+$('#convList').addEventListener('click',e=>{const b=e.target.closest('[data-pid]');if(!b)return;openPerson=b.dataset.pid;$('#chatLog').dataset.init='';renderMsgs()});
+$('#chatBack').addEventListener('click',()=>{openPerson=null;renderMsgs()});
+$('#mSend').addEventListener('click',async()=>{
+  if(sending)return;
+  const body=$('#mBody').value.trim(), pid=isMgr()?openPerson:me.id; if(!body||!pid)return;
+  sending=true; $('#mSend').disabled=true; $('#mBanner').hidden=true;
+  try{
+    const {error}=await withTimeout(sb.from('messages').insert({id:msgDraftId,person_id:pid,body}),20000);
+    if(error&&error.code!=='23505')throw error;
+    $('#mBody').value=''; msgDraftId=uuid(); $('#chatLog').dataset.init=''; await loadMsgs();
+  }catch(err){banner($('#mBanner'),`Didn't send (${friendly(err)}). Your message is still here.`,'bad')}
+  finally{sending=false;$('#mSend').disabled=false}
+});
+$('#mBody').addEventListener('input',()=>{$('#mBanner').hidden=true});
+
+// ---------- crew (managers and team leaders) ----------
 const opts=(list,cur)=>list.map(([v,l])=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`).join('');
 async function loadCrew(){
   const {data,error}=await sb.from('profiles').select('*').order('created_at',{ascending:false});
