@@ -222,7 +222,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
 <header id="hdr">
   <div class="wrap">
     <div class="top">
-      <div class="hb"><img src="logo.png" alt="" width="44" height="44" class="hlogo"><div><div class="brand">Atomic Burger Team</div><h1 id="storeTitle">Sign in</h1></div></div>
+      <div class="hb"><img src="logo.png" alt="" width="44" height="44" class="hlogo" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='logo.png?r='+Date.now()}"><div><div class="brand">Atomic Burger Team</div><h1 id="storeTitle">Sign in</h1></div></div>
       <div class="who" id="whoBox" hidden><div id="whoName"></div><button type="button" id="signOut">Sign out</button></div>
     </div>
     <div class="stores" role="group" aria-label="Store" id="storeBtns" hidden>
@@ -246,7 +246,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
 
   <!-- SIGN IN / SIGN UP -->
   <div id="v-auth" class="auth" hidden>
-    <img src="logo.png" alt="Atomic Burger" class="logo" width="120" height="120">
+    <img src="logo.png" alt="Atomic Burger" class="logo" width="120" height="120" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='logo.png?r='+Date.now()}">
     <div class="seg" role="group" aria-label="Sign in or create account" id="authMode" style="margin-bottom:16px">
       <button type="button" data-v="in" aria-pressed="true">Sign in</button>
       <button type="button" data-v="up" aria-pressed="false">Create account</button>
@@ -715,7 +715,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-13.201917';
+const APP_VERSION='2026-12-13.202935';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
