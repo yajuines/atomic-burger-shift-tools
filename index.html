@@ -715,7 +715,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-13.201410';
+const APP_VERSION='2026-12-13.201917';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -728,27 +728,6 @@ async function checkUpdate(){
 document.getElementById('updBar').addEventListener('click',appReload);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 setInterval(checkUpdate,5*60e3); setTimeout(checkUpdate,4000);
-// ---------- Profile photos ----------
-let avMap={}, avSeq=0, avAt=0;
-const initials=n=>String(n||'?').split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'?';
-const av=(id,name,cls='')=>`<span class="av ${cls}" aria-hidden="true">${avMap[id]?`<img src="${esc(avMap[id])}" alt="" loading="lazy">`:esc(initials(name))}</span>`;
-async function loadAvatars(force){
-  if(typeof sb==='undefined'||!profile||profile.status!=='active')return;
-  if(!force&&Date.now()-avAt<45*60e3)return;
-  const seq=++avSeq; avAt=Date.now();
-  try{
-    const r=await sb.rpc('team_avatars'); if(r.error||seq!==avSeq)return;
-    const rows=(r.data||[]).filter(x=>x.avatar_path); const next={};
-    if(rows.length){const s2=await sb.storage.from('avatars').createSignedUrls(rows.map(x=>x.avatar_path),3600);
-      (s2.data||[]).forEach((u,i)=>{if(u&&u.signedUrl)next[rows[i].id]=u.signedUrl})}
-    if(seq!==avSeq)return; avMap=next; avRepaint();
-  }catch{}
-}
-function avRepaint(){
-  if(!profile||typeof tab==='undefined')return;
-  if(tab==='more')renderMore(); if(tab==='people'&&typeof renderPeople==='function')renderPeople();
-  if(tab==='msgs'&&typeof renderMsgs==='function')renderMsgs(); if(tab==='home'&&typeof renderHomeCrew==='function')renderHomeCrew();
-}
 const stCls=s=>s==='Baton Rouge'?'br':s==='Prairieville'?'pv':s==='Veterans'?'vt':'co';
 const COLORS={'Prairieville':'#f2ce14','Baton Rouge':'#cc4428','Veterans':'#1d3f8f'}, INKS={'Prairieville':'#1a1817','Baton Rouge':'#fff','Veterans':'#fff'};
 const BUCKET='prep-photos';
@@ -788,6 +767,27 @@ else start();
 function start(){
 const sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let me=null, profile=null, store=null, tab=/^#[a-z]+$/.test(location.hash)?location.hash.slice(1):'home', form=null, photos=[], saving=false, fShift='All', rows=null, recovering=false;
+// ---------- Profile photos ----------
+let avMap={}, avSeq=0, avAt=0;
+const initials=n=>String(n||'?').split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'?';
+const av=(id,name,cls='')=>`<span class="av ${cls}" aria-hidden="true">${avMap[id]?`<img src="${esc(avMap[id])}" alt="" loading="lazy">`:esc(initials(name))}</span>`;
+async function loadAvatars(force){
+  if(!profile||profile.status!=='active')return;
+  if(!force&&Date.now()-avAt<45*60e3)return;
+  const seq=++avSeq; avAt=Date.now();
+  try{
+    const r=await sb.rpc('team_avatars'); if(r.error||seq!==avSeq)return;
+    const rows=(r.data||[]).filter(x=>x.avatar_path); const next={};
+    if(rows.length){const s2=await sb.storage.from('avatars').createSignedUrls(rows.map(x=>x.avatar_path),3600);
+      (s2.data||[]).forEach((u,i)=>{if(u&&u.signedUrl)next[rows[i].id]=u.signedUrl})}
+    if(seq!==avSeq)return; avMap=next; avRepaint();
+  }catch{}
+}
+function avRepaint(){
+  if(!profile||typeof tab==='undefined')return;
+  if(tab==='more')renderMore(); if(tab==='people'&&typeof renderPeople==='function')renderPeople();
+  if(tab==='msgs'&&typeof renderMsgs==='function')renderMsgs(); if(tab==='home'&&typeof renderHomeCrew==='function')renderHomeCrew();
+}
 
 // ---------- auth ----------
 let mode='in', signupStore=null;

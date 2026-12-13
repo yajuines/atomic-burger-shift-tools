@@ -121,3 +121,8 @@ Anonymous surveys never show who said what.
 If your database was set up before Veterans was added, run `stores.sql` once in the Supabase SQL Editor
 (after the other files). To show Veterans shifts from Homebase, put its location ID in step 4 of that file
 and run it again.
+
+## Profile photos
+
+Run `avatars.sql` in the Supabase SQL Editor. Everyone sets their own photo from More (tap the circle by
+their name). Approved staff see coworkers' photos in People, Working today and chats.
