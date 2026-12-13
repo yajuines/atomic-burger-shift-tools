@@ -50,3 +50,13 @@ Run `roles.sql`, then `rbac.sql`, then `writeups.sql`, after `schema.sql`. All r
 - People can only write up someone ranked below them who shares a store. Owners can write up anyone except themselves.
 - The employee acknowledges an issued write-up and can add a comment. Nothing can be edited after it's saved.
 - Every documented, recommended, issued, rejected and acknowledged write-up is recorded in the audit log.
+
+## Phone notifications
+
+Staff get a notification for news at their store, messages, write-ups to review or acknowledge, and (for people who approve staff) new sign-ups. Lock-screen text never includes message text or write-up details.
+
+Setup (once):
+1. Run `notify.sql` in the Supabase SQL Editor.
+2. In Supabase, open Edge Functions and create a function named `notify`. Paste in `supabase/functions/notify/index.ts`, turn **Verify JWT** off, and deploy.
+
+Each person then taps **Turn on notifications** in the app. On iPhone (iOS 16.4 or later), they first add the site to the Home Screen from Safari's Share menu and turn notifications on from the home-screen app.

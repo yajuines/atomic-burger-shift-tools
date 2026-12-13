@@ -7,6 +7,10 @@
 <title>Atomic Burger Team</title>
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#cc4428">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AB Team">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -106,6 +110,10 @@ textarea{min-height:90px;resize:vertical}
 .checks{display:flex;gap:16px;flex-wrap:wrap}
 details.perms{margin-top:12px}details.perms summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
 .sech{font-size:22px;margin:16px 0 8px}
+.push{background:var(--card);border:1.5px solid var(--brand-y);border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.push p{margin:0 0 10px}
+.push .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.push .row .primary{flex:1;min-width:200px}
 footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area-inset-bottom))}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -182,6 +190,10 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
 
   <!-- APP -->
   <div id="v-app" hidden>
+    <div id="pushCard" class="push" hidden role="region" aria-label="Notifications">
+      <p id="pushText"></p>
+      <div class="row"><button type="button" class="primary" id="pushOn">Turn on notifications</button><button type="button" class="link" id="pushLater">Not now</button></div>
+    </div>
     <nav class="tabs" aria-label="Sections">
       <button type="button" data-tab="prep" aria-current="page" hidden>Prep tracker</button>
       <button type="button" data-tab="saved" hidden>Saved entries</button>
@@ -310,7 +322,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
   </div>
   </div>
 
-  <footer id="foot" hidden>Only approved Atomic Burger staff can see entries, photos, announcements and messages.</footer>
+  <footer id="foot" hidden><p style="margin:0 0 6px"><button type="button" class="link" id="pushToggle" hidden>Turn on notifications</button></p>Only approved Atomic Burger staff can see entries, photos, announcements and messages.</footer>
 </main>
 
 <script src="config.js"></script>
@@ -358,7 +370,7 @@ else start();
 
 function start(){
 const sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-let me=null, profile=null, store=null, tab='prep', form=null, photos=[], saving=false, fShift='All', rows=null, recovering=false;
+let me=null, profile=null, store=null, tab=/^#[a-z]+$/.test(location.hash)?location.hash.slice(1):'prep', form=null, photos=[], saving=false, fShift='All', rows=null, recovering=false;
 
 // ---------- auth ----------
 let mode='in', signupStore=null;
@@ -414,7 +426,7 @@ $('#npGo').addEventListener('click',async()=>{
   try{const {error}=await sb.auth.updateUser({password:pw});if(error)throw error;recovering=false;banner($('#globalMsg'),'Password saved.','good');route()}
   catch(err){banner(B,friendly(err),'bad')} finally{$('#npGo').disabled=false}
 });
-$('#signOut').addEventListener('click',async()=>{stopComms();perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='prep';route()});
+$('#signOut').addEventListener('click',async()=>{stopComms();await dropPush();$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='prep';route()});
 $('#checkAgain').addEventListener('click',()=>route(true));
 
 sb.auth.onAuthStateChange((ev,session)=>{
@@ -458,6 +470,7 @@ async function route(force){
   setStore(myStores().includes(store)?store:myStores().includes(saved)?saved:myStores().includes(profile.home_store)?profile.home_store:myStores()[0]||null);
   setTab(tab);
   startComms();
+  refreshPush();
 }
 
 let perms=new Set();
@@ -467,6 +480,90 @@ const isAdmin=()=>['owner','gm'].includes(profile?.role);
 const myStores=()=>isAdmin()?STORES:(profile?.stores||[]).filter(x=>STORES.includes(x));
 const ROLE_ORDER=['owner','gm','lead_manager','shift_manager','crew'];
 const ROLE_NAMES={owner:'Owner',gm:'General Manager',lead_manager:'Lead Manager',shift_manager:'Shift Manager',crew:'Crew'};
+// ---------- phone notifications ----------
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const pushSupported=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+let swReg=null, pushStatus='unsupported', pushBusy=false;
+async function swReady(){
+  if(!('serviceWorker' in navigator))return null;
+  try{swReg=swReg||await navigator.serviceWorker.register('sw.js');return swReg}catch{return null}
+}
+async function currentSub(){try{const r=await swReady();return r&&r.pushManager?await r.pushManager.getSubscription():null}catch{return null}}
+const b64Bytes=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const sameKey=(a,b)=>{if(!a||!b)return false;a=new Uint8Array(a);if(a.length!==b.length)return false;return a.every((x,i)=>x===b[i])};
+async function vapidKey(){
+  const {data,error}=await sb.rpc('vapid_public_key');
+  if(error)throw error;
+  if(data)return data;
+  const r=await sb.functions.invoke('notify',{body:{action:'init'}});
+  if(r.error||!r.data?.publicKey)throw r.error||new Error('the notification sender isn’t set up yet');
+  return r.data.publicKey;
+}
+// on | off | blocked | ios-install | unsupported
+async function pushState(){
+  if(isIOS()&&!standalone())return 'ios-install';
+  if(!pushSupported())return 'unsupported';
+  if(Notification.permission==='denied')return 'blocked';
+  const s=await currentSub(); if(!s||Notification.permission!=='granted')return 'off';
+  const {data}=await sb.rpc('has_push_subscription',{p_endpoint:s.endpoint});
+  return data===true?'on':'off';
+}
+async function refreshPush(){
+  if(!profile||profile.status!=='active')return;
+  pushStatus=await pushState();
+  const later=(ls.get('ab.pushLater')||0)>Date.now();
+  const t=$('#pushToggle');
+  t.hidden=pushStatus==='unsupported';
+  t.textContent={on:'Notifications are on · Turn off',off:'Turn on notifications',blocked:'Notifications are blocked · How to fix','ios-install':'Get notifications on iPhone'}[pushStatus]||'';
+  const card=$('#pushCard');
+  if(pushStatus==='off'&&!later){
+    $('#pushText').textContent='Get a notification on this phone when there’s news, a message, or something for you to review.';
+    $('#pushOn').hidden=false; card.hidden=false;
+  }else if(pushStatus==='ios-install'&&!later){
+    $('#pushText').textContent='To get notifications on iPhone: tap the Share button, then Add to Home Screen. Open Atomic Burger Team from your home screen and turn notifications on there.';
+    $('#pushOn').hidden=true; card.hidden=false;
+  }else card.hidden=true;
+}
+async function turnOnPush(){
+  if(pushBusy)return; pushBusy=true;
+  const btn=$('#pushOn'); btn.disabled=true; btn.textContent='Turning on…';
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){banner($('#globalMsg'),'Notifications weren’t allowed. To change that, allow notifications for this site in your phone’s settings.','info');return}
+    const reg=await swReady(); if(!reg)throw new Error('this browser can’t show notifications');
+    await navigator.serviceWorker.ready;
+    const key=b64Bytes(await vapidKey());
+    let sub=await reg.pushManager.getSubscription();
+    if(sub&&!sameKey(sub.options&&sub.options.applicationServerKey,key)){await sub.unsubscribe().catch(()=>{});sub=null}
+    sub=sub||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+    const j=sub.toJSON();
+    const {error}=await sb.rpc('save_push_subscription',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
+    if(error)throw error;
+    banner($('#globalMsg'),'Notifications are on for this phone.','good');
+  }catch(e){
+    banner($('#globalMsg'),`Couldn’t turn on notifications (${friendly(e)}). Try again.`,'bad');
+  }finally{
+    pushBusy=false; btn.disabled=false; btn.textContent='Turn on notifications'; refreshPush();
+  }
+}
+// Stop sending to this phone (turning off, or someone else signing in here next).
+async function dropPush(){
+  const s=await currentSub(); if(!s)return;
+  try{await sb.rpc('remove_push_subscription',{p_endpoint:s.endpoint})}catch{}
+  try{await s.unsubscribe()}catch{}
+}
+$('#pushOn').addEventListener('click',turnOnPush);
+$('#pushLater').addEventListener('click',()=>{ls.set('ab.pushLater',Date.now()+7*864e5);$('#pushCard').hidden=true});
+$('#pushToggle').addEventListener('click',async()=>{
+  if(pushBusy)return;
+  if(pushStatus==='on'){pushBusy=true;await dropPush();pushBusy=false;banner($('#globalMsg'),'Notifications are off for this phone.','good');refreshPush()}
+  else if(pushStatus==='off')turnOnPush();
+  else if(pushStatus==='blocked')banner($('#globalMsg'),'Notifications are blocked for this site. Allow them in your phone’s settings (or the browser’s site settings), then reload.','info');
+  else if(pushStatus==='ios-install'){ls.del('ab.pushLater');refreshPush();scrollTo({top:0,behavior:'smooth'})}
+});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const t=e.data&&e.data.tab;if(t&&profile&&profile.status==='active')setTab(t)});
+window.addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t&&t!==tab&&profile&&profile.status==='active')setTab(t)});
 // ---------- store + tabs ----------
 function setStore(s){
   if(profile&&!myStores().includes(s))s=myStores()[0]||null;
@@ -483,7 +580,7 @@ function setStore(s){
 function setTab(t){
   const first=[...$$('.tabs [data-tab]')].find(b=>!b.hidden);
   const btn=$(`.tabs [data-tab="${t}"]`); if(!btn||btn.hidden)t=first?first.dataset.tab:'news';
-  tab=t;
+  tab=t; if(!location.hash||/^#[a-z]+$/.test(location.hash))try{history.replaceState(null,'','#'+t)}catch{}
   $$('.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit';
   $('#view-news').hidden=t!=='news'; $('#view-msgs').hidden=t!=='msgs';
