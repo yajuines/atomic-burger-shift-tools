@@ -179,3 +179,7 @@ tasks can still mark any task done. If a store has no shifts in the app for that
 ## What's new
 More → What's new lists every update, newest first. Crew see crew updates; managers and Owners/GMs also see their own.
 To add an entry, put a new line at the top of `UPDATES` in `index.html`: `['YYYY-MM-DD','What changed','all'|'mgr'|'admin']`.
+
+## Announcement photos and formatting
+Run `annmedia.sql` once. The composer has buttons for **bold**, *italic*, bullet and numbered lists, and Large/Medium text,
+plus up to 4 photos. Photos are private: only staff who can see that announcement can open them.

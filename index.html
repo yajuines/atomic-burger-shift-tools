@@ -271,6 +271,18 @@ footer#foot{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area-inset-bottom))}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.fmtbar{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.fmtbar button{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line,#ddd);background:#fff;font:inherit;font-size:15px;color:inherit}
+.annbody p{margin:6px 0}.annbody ul,.annbody ol{margin:6px 0;padding-left:22px;line-height:1.5}
+.annbody .ah1{font-size:22px;font-weight:800;margin:10px 0 4px;line-height:1.25}.annbody .ah2{font-size:18px;font-weight:700;margin:8px 0 4px}
+.annthumbs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.annthumbs .th{position:relative;width:76px;height:76px;border-radius:10px;overflow:hidden;background:#eee}
+.annthumbs .th img{width:100%;height:100%;object-fit:cover}
+.annthumbs .th button{position:absolute;top:2px;right:2px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:16px;line-height:1}
+.annimgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin:8px 0}
+.annimgs a{display:block;border-radius:10px;overflow:hidden;background:#eee;aspect-ratio:4/3}.annimgs img{width:100%;height:100%;object-fit:cover}
+.annimgs.one{grid-template-columns:1fr}.annimgs.one a{aspect-ratio:auto}.annimgs.one img{height:auto;max-height:420px;object-fit:contain}
 </style>
 </head>
 <body>
@@ -523,7 +535,21 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
         <h2>Post an announcement</h2>
         <div id="nBanner" class="banner" hidden role="alert"></div>
         <label class="f" for="nTitle">Title</label><input type="text" id="nTitle" maxlength="120" placeholder="New shake menu starts Monday">
-        <label class="f" for="nBody">Details</label><textarea id="nBody" maxlength="4000"></textarea>
+        <label class="f" for="nBody">Details</label>
+        <div class="fmtbar" role="toolbar" aria-label="Formatting">
+          <button type="button" data-fmt="b" aria-label="Bold"><b>B</b></button>
+          <button type="button" data-fmt="i" aria-label="Italic"><i>I</i></button>
+          <button type="button" data-fmt="ul" aria-label="Bullet list">• List</button>
+          <button type="button" data-fmt="ol" aria-label="Numbered list">1. List</button>
+          <button type="button" data-fmt="h1" aria-label="Large text">Large</button>
+          <button type="button" data-fmt="h2" aria-label="Medium text">Medium</button>
+          <button type="button" data-fmt="p" aria-label="Normal text">Normal</button>
+        </div>
+        <textarea id="nBody" maxlength="4000" rows="6" placeholder="Select words, then tap a button to format them."></textarea>
+        <div id="nPrevWrap" hidden><div class="f" style="margin-top:10px">Preview</div><div class="entry annbody" id="nPrev"></div></div>
+        <label class="f">Photos (up to 4)</label>
+        <div id="nThumbs" class="annthumbs"></div>
+        <label class="ghost addphoto" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">📷 Add photos<input type="file" id="nPhotos" accept="image/*" multiple hidden></label>
         <label class="f" for="nStore">Who sees it</label><select id="nStore"></select>
         <div style="margin-top:14px"><button type="button" class="primary" id="nPost">Post announcement</button></div>
       </section>
@@ -834,7 +860,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-14.162142';
+const APP_VERSION='2026-12-14.163759';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1131,7 +1157,7 @@ let rpLast=null, rp=null, rpStore=null, rpPhotos=[], rpSaving=false, rpRows=[], 
 const rpKey=()=>`ab.rpdraft.${me.id}.${store}`;
 const rpFresh=()=>{const b=bizNow();return {id:uuid(),date:b.date,shift:b.shift,summary:'',has:{},text:{}}};
 const rpSaveDraft=()=>{if(me&&store&&rp)ls.set(rpKey(),rp)};
-const slugOf=s=>s==='Baton Rouge'?'baton-rouge':'prairieville';
+const slugOf=s=>({'Baton Rouge':'baton-rouge','Prairieville':'prairieville','Veterans':'veterans'})[s]||'prairieville';
 const pressed=(sel,b)=>$$(sel+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rpstore]');if(!b)return;
@@ -2263,7 +2289,7 @@ $('#submitBtn').addEventListener('click',async()=>{
         btn.textContent=`Uploading photo ${i+1} of ${photos.length}…`;
         const small=await shrink(p.file);
         const body=small?small.blob:p.file, ext=small?small.ext:((p.file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg');
-        const path=`${store==='Baton Rouge'?'baton-rouge':'prairieville'}/${form.date}/${form.id}/${i+1}.${ext}`;
+        const path=`${({'Baton Rouge':'baton-rouge','Prairieville':'prairieville','Veterans':'veterans'})[store]||'prairieville'}/${form.date}/${form.id}/${i+1}.${ext}`;
         const {error}=await withTimeout(sb.storage.from(BUCKET).upload(path,body,{contentType:small?small.type:(p.file.type||'image/jpeg'),upsert:false}),60000);
         if(error&&!/exists|duplicate/i.test(error.message||''))throw error;
         p.path=path;
@@ -2356,7 +2382,7 @@ async function loadNews(){
   const {data,error}=await sb.from('announcements').select('*').order('created_at',{ascending:false}).limit(50);
   if(error){$('#newsList').innerHTML=`<p class="empty">Couldn't load announcements (${esc(friendly(error))}).</p>`;return}
   news=data||[]; renderNews(); if(tab==='home')renderHome();
-  loadNewsExtras();
+  loadNewsExtras(); loadAnnPhotos();
 }
 const RX=['👍','❤️','🔥','😂','👀'];
 var newsExtrasOn=false, rxCounts={}, rxMine=new Set(), seenCounts={}, rxBusy=new Set();
@@ -2392,23 +2418,77 @@ function renderNews(){
   const vis=news.filter(a=>!a.store||!store||a.store===store);
   $('#newsList').innerHTML=vis.length?vis.map(a=>`<article class="entry" style="border-left-color:${a.store?COLORS[a.store]:'var(--acc)'}">
     <div class="meta"><span class="storetag ${stCls(a.store)}">${esc(a.store||'Whole company')}</span><span>${esc(when(a.created_at))} · ${esc(a.author_name||'Manager')}</span>${a.created_at>s&&a.author_id!==me.id?'<span class="chip act">New</span>':''}</div>
-    <h3>${esc(a.title)}</h3>${a.body?`<p class="note">${esc(a.body)}</p>`:''}
+    <h3>${esc(a.title)}</h3>${a.body?`<div class="annbody">${fmtBody(a.body)}</div>`:''}${annImgs(a)}
     ${newsExtras(a)}
     ${(can('announcements.post')&&(isAdmin()||a.author_id===me.id))?`<button type="button" class="link" data-del="${esc(a.id)}">Delete</button>`:''}
   </article>`).join(''):'<p class="empty">No announcements yet.</p>';
 }
+
+// ---------- Announcement formatting and photos ----------
+// Stored as plain text with simple marks: **bold**, *italic*, "- " bullets, "1. " numbers, "# " large, "## " medium.
+function fmtInline(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g,'$1<i>$2</i>')}
+function fmtBody(src){
+  const out=[]; let list=null;
+  const close=()=>{if(list){out.push(`</${list}>`);list=null}};
+  String(src||'').split('\n').forEach(line=>{
+    let m;
+    if((m=line.match(/^\s*[-•]\s+(.*)$/))){if(list!=='ul'){close();out.push('<ul>');list='ul'}out.push(`<li>${fmtInline(m[1])}</li>`);return}
+    if((m=line.match(/^\s*\d+\.\s+(.*)$/))){if(list!=='ol'){close();out.push('<ol>');list='ol'}out.push(`<li>${fmtInline(m[1])}</li>`);return}
+    close();
+    if((m=line.match(/^##\s+(.*)$/)))return out.push(`<div class="ah2">${fmtInline(m[1])}</div>`);
+    if((m=line.match(/^#\s+(.*)$/)))return out.push(`<div class="ah1">${fmtInline(m[1])}</div>`);
+    if(line.trim())out.push(`<p>${fmtInline(line)}</p>`);
+  });
+  close(); return out.join('');
+}
+const AN_BUCKET='announcement-photos';
+let anUrls={}, anFiles=[];
+function annImgs(a){const ps=a.photo_paths||[];if(!ps.length)return '';
+  return `<div class="annimgs${ps.length===1?' one':''}">${ps.map(pth=>anUrls[pth]?`<a href="${esc(anUrls[pth])}" target="_blank" rel="noopener"><img src="${esc(anUrls[pth])}" alt="Announcement photo" loading="lazy"></a>`:'<a aria-hidden="true"></a>').join('')}</div>`}
+async function loadAnnPhotos(){
+  const need=[...new Set((news||[]).flatMap(a=>a.photo_paths||[]).filter(x=>!anUrls[x]))]; if(!need.length)return;
+  try{const {data}=await sb.storage.from(AN_BUCKET).createSignedUrls(need,3600);(data||[]).forEach(d=>{if(d&&d.signedUrl)anUrls[d.path]=d.signedUrl});if(tab==='news')renderNews()}catch{}
+}
+function nPreview(){const v=$('#nBody').value;$('#nPrevWrap').hidden=!/(\*|^\s*(#|-|•|\d+\.)\s)/m.test(v);if(!$('#nPrevWrap').hidden)$('#nPrev').innerHTML=fmtBody(v)}
+$('#nBody').addEventListener('input',nPreview);
+$('.fmtbar').addEventListener('click',e=>{
+  const b=e.target.closest('[data-fmt]'); if(!b)return; const ta=$('#nBody'), k=b.dataset.fmt, v=ta.value;
+  let s0=ta.selectionStart, s1=ta.selectionEnd;
+  if(k==='b'||k==='i'){const mk=k==='b'?'**':'*', sel=v.slice(s0,s1)||(k==='b'?'bold text':'italic text');
+    ta.value=v.slice(0,s0)+mk+sel+mk+v.slice(s1); ta.focus(); ta.setSelectionRange(s0+mk.length,s0+mk.length+sel.length); nPreview(); return}
+  const ls0=v.lastIndexOf('\n',s0-1)+1, le=v.indexOf('\n',Math.max(s1-(s1>s0&&v[s1-1]==='\n'?1:0),s0)), ls1=le<0?v.length:le;
+  const lines=v.slice(ls0,ls1).split('\n').map(l=>l.replace(/^\s*(#{1,2}|[-•]|\d+\.)\s+/,''));
+  const nl=lines.map((l,i)=>k==='ul'?'- '+l:k==='ol'?`${i+1}. `+l:k==='h1'?'# '+l:k==='h2'?'## '+l:l).join('\n');
+  ta.value=v.slice(0,ls0)+nl+v.slice(ls1); ta.focus(); ta.setSelectionRange(ls0,ls0+nl.length); nPreview();
+});
+function nThumbs(){$('#nThumbs').innerHTML=anFiles.map((f,i)=>`<div class="th"><img src="${f.url}" alt=""><button type="button" data-nrm="${i}" aria-label="Remove photo">×</button></div>`).join('')}
+$('#nPhotos').addEventListener('change',e=>{
+  const fs=[...e.target.files]; e.target.value='';
+  for(const f of fs){if(anFiles.length>=4){banner($('#nBanner'),'Up to 4 photos per announcement.','info');break} if(!/^image\//.test(f.type))continue; anFiles.push({file:f,url:URL.createObjectURL(f)})}
+  nThumbs();
+});
+$('#nThumbs').addEventListener('click',e=>{const b=e.target.closest('[data-nrm]');if(!b)return;const [x]=anFiles.splice(+b.dataset.nrm,1);if(x)URL.revokeObjectURL(x.url);nThumbs()});
 $('#nPost').addEventListener('click',async()=>{
   if(posting)return;
   const title=$('#nTitle').value.trim(), body=$('#nBody').value.trim(), B=$('#nBanner');
   if(!title)return banner(B,'Add a title.','bad');
   posting=true; $('#nPost').disabled=true; $('#nPost').textContent='Posting…';
   try{
-    const store=$('#nStore').value||null;
-    const {error}=await withTimeout(sb.from('announcements').insert({id:$('#nPost').dataset.id||($('#nPost').dataset.id=uuid()),title,body,store}),20000);
+    const store=$('#nStore').value||null, id=$('#nPost').dataset.id||($('#nPost').dataset.id=uuid()), photo_paths=[];
+    for(let i=0;i<anFiles.length;i++){
+      $('#nPost').textContent=`Uploading photo ${i+1} of ${anFiles.length}…`;
+      const sm=await shrink(anFiles[i].file); if(!sm)throw new Error('One of the photos could not be read. Remove it and try again.');
+      const path=`${store?slugOf(store):'company'}/${id}/${i+1}.jpg`;
+      const {error:ue}=await withTimeout(sb.storage.from(AN_BUCKET).upload(path,sm.blob,{contentType:sm.type,upsert:true}),60000);
+      if(ue)throw ue; photo_paths.push(path);
+    }
+    $('#nPost').textContent='Posting…';
+    const row={id,title,body,store}; if(photo_paths.length)row.photo_paths=photo_paths;
+    const {error}=await withTimeout(sb.from('announcements').insert(row),20000);
     if(error&&error.code!=='23505')throw error;
-    $('#nTitle').value='';$('#nBody').value='';delete $('#nPost').dataset.id;
+    $('#nTitle').value='';$('#nBody').value='';delete $('#nPost').dataset.id; anFiles.forEach(x=>URL.revokeObjectURL(x.url)); anFiles=[]; nThumbs(); nPreview();
     banner(B,'Posted.','good'); markSeen('news'); loadNews();
-  }catch(err){banner(B,`Didn't post (${friendly(err)}). Your text is still here.`,'bad')}
+  }catch(err){banner(B,`Didn't post (${friendly(err)}). Your text and photos are still here.`,'bad')}
   finally{posting=false;$('#nPost').disabled=false;$('#nPost').textContent='Post announcement'}
 });
 $('#newsList').addEventListener('click',async e=>{
@@ -3139,6 +3219,8 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+ ['2026-12-14','Announcements can have photos and formatting: bold, bullets, numbered lists and bigger text.','all'],
+ ['2026-12-14','New: What’s new page (this one) in More.','all'],
  ['2026-12-13','Store and role tasks now go only to the people scheduled that day. Managers can still mark any task done.','all'],
  ['2026-12-13','Sign out moved to More.','all'],
  ['2026-12-13','Announcement notifications now show just the announcement.','all'],
