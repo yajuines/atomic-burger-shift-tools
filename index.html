@@ -283,6 +283,26 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
 .annimgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin:8px 0}
 .annimgs a{display:block;border-radius:10px;overflow:hidden;background:#eee;aspect-ratio:4/3}.annimgs img{width:100%;height:100%;object-fit:cover}
 .annimgs.one{grid-template-columns:1fr}.annimgs.one a{aspect-ratio:auto}.annimgs.one img{height:auto;max-height:420px;object-fit:contain}
+
+.trgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin:4px 0 8px}
+.trc{background:#fff;border:1px solid var(--line,#e6e2dc);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
+.trc .cov{position:relative;aspect-ratio:16/9;background:#333;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.trc .cov img{width:100%;height:100%;object-fit:cover}
+.trc .cov .ph{font-size:52px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
+.trc .cov .ph small{display:block;text-align:center;font-size:13px;font-weight:700;color:#fff;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.trc .cov.a-new_hire{background:linear-gradient(135deg,#f6c90e,#f39c12)}.trc .cov.a-foh{background:linear-gradient(135deg,#d9452b,#a8261a)}
+.trc .cov.a-boh{background:linear-gradient(135deg,#3a3330,#151211)}.trc .cov.a-shift_mgr{background:linear-gradient(135deg,#2b4c7e,#172a48)}
+.trc .bdg{position:absolute;top:10px;display:flex;gap:6px;flex-wrap:wrap}.trc .bdg.l{left:10px}.trc .bdg.r{right:10px}
+.trc .bdg span{background:#fff;border-radius:7px;padding:4px 8px;font-size:12px;font-weight:700;color:#1a1817;box-shadow:0 1px 3px rgba(0,0,0,.12);display:inline-flex;align-items:center;gap:5px}
+.trc .bdg .new{background:#fde8ea;color:#d6143a}.trc .bdg .dot::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c,#f6c90e)}
+.trc .bdg .cert{color:#1f3fa8}
+.trc .bd{padding:14px 16px 16px;display:flex;flex-direction:column;flex:1}
+.trc .mt{color:#6b6460;font-size:14px}.trc h3{font-size:19px;line-height:1.3;margin:8px 0 12px;flex:1}
+.trc .who{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line,#e6e2dc);padding-top:12px;font-size:14px;color:#6b6460}
+.trc .who b{color:#1a1817}.trc .who .av{width:26px;height:26px;font-size:11px}
+.trc .ret{background:#fff4e5;border-radius:8px;padding:8px 10px;font-size:14px;margin-top:10px}
+.trc .go{margin-top:14px;min-height:46px;border:1.5px solid #1a1817;border-radius:999px;background:#fff;font:inherit;font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:14px;color:#1a1817;width:100%}
+.trc .acts{display:flex;gap:8px;margin-top:14px}.trc .acts button{flex:1;margin:0}
 </style>
 </head>
 <body>
@@ -860,7 +880,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-14.163759';
+const APP_VERSION='2026-12-14.164333';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -3036,21 +3056,58 @@ async function trLoad(){
   if(tr.sub==='mine'){
     const {data,error}=await sb.rpc('training_list');
     if(error){el.innerHTML=`<p class="empty">Couldn’t load training (${esc(friendly(error))}).</p>`;return}
-    tr.list=data||[]; const open=tr.list.filter(a=>a.status!=='signed_off'), done=tr.list.filter(a=>a.status==='signed_off');
-    el.innerHTML=(open.length?`<h3 class="sech" style="margin:0 0 8px">To do (${open.length})</h3>`+open.map(a=>trCard(a,false)).join(''):'<p class="empty">No training assigned to you right now.</p>')
-      +(done.length?`<h3 class="sech" style="margin:16px 0 8px">Signed off (${done.length})</h3>`+done.map(a=>trCard(a,false)).join(''):'');
+    tr.list=data||[]; const mm=await trModMap(), open=tr.list.filter(a=>a.status!=='signed_off'), done=tr.list.filter(a=>a.status==='signed_off');
+    if(tr.sub!=='mine'||tr.detail)return;
+    el.innerHTML=(open.length?`<h3 class="sech" style="margin:0 0 8px">To do (${open.length})</h3><div class="trgrid">`+open.map(a=>trCardA(a,mm[a.module_id],false)).join('')+'</div>':'<p class="empty">No training assigned to you right now.</p>')
+      +(done.length?`<h3 class="sech" style="margin:16px 0 8px">Signed off (${done.length})</h3><div class="trgrid">`+done.map(a=>trCardA(a,mm[a.module_id],false)).join('')+'</div>':'');
     return;
   }
   if(tr.sub==='team'){
     const {data,error}=await sb.rpc('training_list',{p_store:store});
     if(error){el.innerHTML=`<p class="empty">Couldn’t load (${esc(friendly(error))}).</p>`;return}
-    tr.list=data||[]; const g=k=>tr.list.filter(a=>a.status===k);
-    el.innerHTML=`<p class="hint">Training at ${esc(store)} for people you manage.</p>`+['ready','in_progress','assigned','signed_off'].map(k=>g(k).length?`<h3 class="sech" style="margin:14px 0 8px">${TR_ST[k]} (${g(k).length})</h3>`+g(k).map(a=>trCard(a,true)).join(''):'').join('')||'<p class="empty">No training assigned at this store yet. Use Assign.</p>';
+    tr.list=data||[]; const g=k=>tr.list.filter(a=>a.status===k), mm=await trModMap();
+    if(tr.sub!=='team'||tr.detail)return;
+    el.innerHTML=`<p class="hint">Training at ${esc(store)} for people you manage.</p>`+['ready','in_progress','assigned','signed_off'].map(k=>g(k).length?`<h3 class="sech" style="margin:14px 0 8px">${TR_ST[k]} (${g(k).length})</h3><div class="trgrid">`+g(k).map(a=>trCardA(a,mm[a.module_id],true)).join('')+'</div>':'').join('')||'<p class="empty">No training assigned at this store yet. Use Assign.</p>';
     return;
   }
   if(tr.sub==='assign')return trAssignForm();
   if(tr.sub==='modules')return trModules();
 }
+
+// ---------- Training cards ----------
+const TR_ICON={new_hire:'👋',foh:'🛎️',boh:'🍔',shift_mgr:'📋'};
+const TR_DOT={assigned:'#9aa0a6',in_progress:'#f6c90e',ready:'#2b7de9',signed_off:'#1e9e5a',draft:'#9aa0a6',published:'#1e9e5a'};
+let trCovUrls={};
+const trCoverPath=m=>((m&&m.media)||[]).find(x=>x.kind==='photo'&&/^cover$/i.test(x.label||''))?.path||null;
+async function trLoadCovers(mods){
+  const need=[...new Set(mods.map(trCoverPath).filter(x=>x&&!trCovUrls[x]))]; if(!need.length)return;
+  try{const {data}=await sb.storage.from('training-media').createSignedUrls(need,3600);(data||[]).forEach((u,i)=>{if(u&&u.signedUrl)trCovUrls[need[i]]=u.signedUrl})}catch{}
+}
+async function trModMap(){const {data}=await sb.from('training_modules').select('*').order('sort');const mods=data||[];await trLoadCovers(mods);return Object.fromEntries(mods.map(m=>[m.id,m]))}
+function trMeta(m,area){const q=((m&&m.quiz)||[]).length, k=((m&&m.checklist)||[]).length, words=String((m&&m.lesson)||'').split(/\s+/).filter(Boolean).length;
+  const mins=Math.max(2,Math.round(words/180+q*0.5+k*3));
+  return [TR_AREA[area||(m&&m.area)]||'', '1 lesson', q?`${q} question${q>1?'s':''}`:'', k?`${k} skill${k>1?'s':''}`:'', `~${mins} min`].filter(Boolean).join(' • ')}
+function trCov(m,area,left,right){const pth=trCoverPath(m), url=pth&&trCovUrls[pth], ar=area||(m&&m.area)||'foh';
+  return `<div class="cov a-${esc(ar)}">${url?`<img src="${esc(url)}" alt="" loading="lazy">`:`<div class="ph" aria-hidden="true">${TR_ICON[ar]||'📘'}<small>${esc(TR_AREA[ar]||'')}</small></div>`}
+    <div class="bdg l">${left}</div><div class="bdg r">${right}</div></div>`}
+const trKind=m=>((m&&m.checklist)||[]).length?'<span class="cert">🏅 Sign-off</span>':'<span class="cert">📖 Lesson</span>';
+function trCardA(a,m,mgr){
+  const fresh=a.status==='assigned'&&a.assigned_at&&(Date.now()-new Date(a.assigned_at))<3*864e5;
+  const n=a.checklist_n, done=Object.keys(a.practiced||{}).length;
+  const left=`${fresh?'<span class="new">✦ New</span>':''}<span class="dot" style="--c:${TR_DOT[a.status]}">${esc(TR_ST[a.status]||a.status)}</span>`;
+  const who=mgr?`${av(a.employee_id,a.employee_name)}<b>${esc(a.employee_name)}</b><span>· ${n?`${done}/${n} skills`:'Lesson only'}</span>`
+               :`<span>${a.status==='signed_off'?'Signed off by':'Assigned by'}</span><b>${esc(a.status==='signed_off'?(a.signed_off_name||'Manager'):(a.assigned_name||'Manager'))}</b>`;
+  return `<div class="trc" data-tra="${esc(a.id)}">${trCov(m,a.area,left,trKind(m))}
+    <div class="bd"><div class="mt">${esc(trMeta(m,a.area))}</div><h3>${esc(a.title)}</h3>
+    ${a.return_note&&a.status!=='signed_off'?`<div class="ret"><b>Work on:</b> ${esc(a.return_note)}</div>`:''}
+    <div class="who">${who}<span style="margin-left:auto">${trDue(a)}</span></div>
+    <button type="button" class="go">${a.status==='signed_off'?'Review module':a.status==='ready'&&mgr?'Check off':'View module'}</button></div></div>`}
+function trCardM(m,ed){
+  const left=`<span class="dot" style="--c:${TR_DOT[m.status]}">${m.status==='published'?'Published':'Draft'}</span>${/\[Add/.test(m.lesson||'')?'<span>✏️ Needs details</span>':''}`;
+  return `<div class="trc">${trCov(m,m.area,left,trKind(m))}
+    <div class="bd"><div class="mt">${esc(trMeta(m))}</div><h3>${esc(m.title)}</h3>
+    <div class="who"><span>Stores</span><b>${esc((m.stores||[]).join(', ')||'None yet')}</b></div>
+    <div class="acts"><button type="button" class="go" data-trprev="${esc(m.id)}">Preview</button>${ed?`<button type="button" class="go" data-tredit="${esc(m.id)}">Edit</button>`:''}</div></div></div>`}
 function trCard(a,mgr){
   const n=a.checklist_n, done=Object.keys(a.practiced||{}).length;
   return `<button type="button" class="trcard" data-tra="${esc(a.id)}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b>${mgr?esc(a.employee_name)+' · ':''}${esc(a.title)}</b>${trPill(a.status)}</div>
@@ -3059,7 +3116,7 @@ function trCard(a,mgr){
 $('#trMain').addEventListener('click',e=>{const c=e.target.closest('[data-tra]');if(c){tr.detail={kind:'assignment',id:c.dataset.tra,mgr:tr.sub==='team'};trDetail();window.scrollTo(0,0)}});
 async function trModule(id){const {data}=await sb.from('training_modules').select('*').eq('id',id).limit(1);return (data||[])[0]}
 async function trMediaHtml(m){
-  const media=m.media||[]; if(!media.length)return '';
+  const media=(m.media||[]).filter(x=>!(x.kind==='photo'&&/^cover$/i.test(x.label||''))); if(!media.length)return '';
   const paths=media.filter(x=>x.kind==='photo').map(x=>x.path); let urls={};
   if(paths.length){const {data}=await sb.storage.from('training-media').createSignedUrls(paths,3600);(data||[]).forEach((u,i)=>urls[paths[i]]=u.signedUrl)}
   return `<div class="trmedia" style="margin-top:10px">${media.map(x=>x.kind==='photo'?(urls[x.path]?`<figure style="margin:8px 0"><img src="${esc(urls[x.path])}" alt="${esc(x.label||'Photo')}"><figcaption class="pfmeta">${esc(x.label||'')}</figcaption></figure>`:''):`<p style="margin:6px 0">🎬 <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label||x.url)}</a></p>`).join('')}</div>`;
@@ -3145,10 +3202,10 @@ async function trModules(){
   const el=$('#trMain'), ed=can('training.edit');
   const [{data,error},{data:set}]=await Promise.all([sb.from('training_modules').select('*').order('sort'),sb.from('training_settings').select('reminders').limit(1)]);
   if(error){el.innerHTML=`<p class="empty">Couldn’t load modules (${esc(friendly(error))}).</p>`;return}
-  tr.modules=data||[]; tr.reminders=!!(set&&set[0]&&set[0].reminders);
+  tr.modules=data||[]; tr.reminders=!!(set&&set[0]&&set[0].reminders); await trLoadCovers(tr.modules); if(tr.sub!=='modules'||tr.detail)return;
   el.innerHTML=(ed?`<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>Assignment reminders</b><div class="pfmeta">Daily nudge when training is due within 2 days or overdue.</div></div><button type="button" class="ghost" id="trRem" aria-pressed="${tr.reminders}" style="flex:none">${tr.reminders?'On':'Off'}</button></div></section>
      <button type="button" class="ghost" data-trnew style="width:100%;margin-bottom:10px">＋ New module</button>`:`<p class="hint">You can explore every module here, including drafts. The Owner and GMs edit and publish them.</p>`)
-    +Object.entries(TR_AREA).map(([k,l])=>{const g=tr.modules.filter(m=>m.area===k);return g.length?`<h3 class="sech" style="margin:14px 0 6px">${esc(l)}</h3>`+g.map(m=>`<div class="pfrow"><b>${esc(m.title)}</b> ${trPill(m.status)}<div class="pfmeta">${(m.checklist||[]).length?(m.checklist.length+' skills'):'Lesson only'}${(m.quiz||[]).length?' · quiz':''} · ${esc((m.stores||[]).join(', '))}${/\[Add/.test(m.lesson)?' · <span class="trph">has placeholders</span>':''}</div><div class="pfacts"><button type="button" class="ghost" data-trprev="${esc(m.id)}">Preview</button>${ed?`<button type="button" class="ghost" data-tredit="${esc(m.id)}">Edit</button>`:''}</div></div>`).join(''):''}).join('');
+    +Object.entries(TR_AREA).map(([k,l])=>{const g=tr.modules.filter(m=>m.area===k);return g.length?`<h3 class="sech" style="margin:14px 0 6px">${esc(l)}</h3><div class="trgrid">`+g.map(m=>trCardM(m,ed)).join('')+'</div>':''}).join('');
   if($('#trRem'))$('#trRem').onclick=async e=>{const on=!tr.reminders;e.target.disabled=true;const {error}=await sb.rpc('training_set_reminders',{p_on:on});e.target.disabled=false;if(!error){tr.reminders=on;e.target.textContent=on?'On':'Off';e.target.setAttribute('aria-pressed',on)}};
 }
 const trQuizText=q=>(q||[]).map(x=>'Q: '+x.q+'\n'+x.options.map((o,i)=>'- '+o+(i===x.answer?' *':'')).join('\n')).join('\n\n');
@@ -3173,6 +3230,7 @@ $('#trMain').addEventListener('click',async e=>{
     <p class="hint" style="margin:4px 0 0">Text in [square brackets starting with Add] shows highlighted as a placeholder to fill in.</p>
     <label class="f" for="teMedia">Photos and video links <span class="hint" style="display:inline">(one per line: Label | https://…)</span></label><textarea id="teMedia" style="min-height:70px" placeholder="Shake machine cleaning | https://youtu.be/...">${esc(trMediaText(m.media))}</textarea>
     <label class="ghost" style="display:flex;align-items:center;justify-content:center;margin-top:8px;cursor:pointer">📷 Add a photo<input type="file" accept="image/*" id="tePhoto" hidden></label>
+    <label class="ghost" style="display:flex;align-items:center;justify-content:center;margin-top:8px;cursor:pointer">🖼️ Set cover photo (shows on the module card)<input type="file" accept="image/*" id="teCover" hidden></label>
     <label class="f" for="teQuiz">Knowledge check (optional)</label><textarea id="teQuiz" style="min-height:110px" placeholder="Q: What temp do patties cook to?&#10;- 135°F&#10;- 155°F *">${esc(trQuizText(m.quiz))}</textarea>
     <p class="hint" style="margin:4px 0 0">Start each question with Q:, each answer with -, and put * after the right answer.</p>
     <label class="f" for="tePass">Passing score (%)</label><input type="number" id="tePass" min="0" max="100" value="${m.pass_pct}">
@@ -3190,6 +3248,12 @@ $('#trMain').addEventListener('click',async e=>{
     const path=`${mid}/${uuid()}.jpg`;const up=await sb.storage.from('training-media').upload(path,sh.blob,{contentType:'image/jpeg',upsert:false});
     if(up.error)return banner(M,'Photo not uploaded: '+friendly(up.error),'bad');
     $('#teMedia').value=($('#teMedia').value.trim()?$('#teMedia').value.trim()+'\n':'')+'Photo | photo:'+path; banner(M,'Photo added. Save to keep it.','good')};
+  $('#teCover').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;const M=$('#teMsg');banner(M,'Uploading cover…','good');
+    const sh=await shrink(f);if(!sh)return banner(M,'That photo couldn’t be read.','bad');
+    const path=`${mid}/${uuid()}.jpg`;const up=await sb.storage.from('training-media').upload(path,sh.blob,{contentType:'image/jpeg',upsert:false});
+    if(up.error)return banner(M,'Cover not uploaded: '+friendly(up.error),'bad');
+    const rest=$('#teMedia').value.split('\n').filter(l=>!/^\s*cover\s*\|/i.test(l)&&l.trim());
+    $('#teMedia').value=['Cover | photo:'+path,...rest].join('\n'); banner(M,'Cover added. Save to keep it.','good')};
   el.querySelectorAll('[data-tesave]').forEach(b=>b.onclick=async()=>{if(busy)return;const M=$('#teMsg');
     const title=$('#teTitle').value.trim(), stores=[...el.querySelectorAll('#teStores [aria-pressed=true]')].map(x=>x.dataset.v);
     const quiz=trQuizParse($('#teQuiz').value);
@@ -3219,6 +3283,7 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+ ['2026-12-14','Training modules now show as cards with a cover photo, badges and a View module button.','all'],
  ['2026-12-14','Announcements can have photos and formatting: bold, bullets, numbered lists and bigger text.','all'],
  ['2026-12-14','New: What’s new page (this one) in More.','all'],
  ['2026-12-13','Store and role tasks now go only to the people scheduled that day. Managers can still mark any task done.','all'],
