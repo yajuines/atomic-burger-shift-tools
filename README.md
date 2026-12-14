@@ -175,3 +175,7 @@ Sign-off of a module linked to a station also clears that station in My Performa
 Run `taskshift.sql` once (after `tasks.sql` and `homebase.sql`). Store-wide and role tasks show, notify and can be marked done
 only by people on that day's Homebase schedule at that store. Tasks for a named person stay theirs, and managers who assign
 tasks can still mark any task done. If a store has no shifts in the app for that day, tasks show to everyone as before.
+
+## What's new
+More → What's new lists every update, newest first. Crew see crew updates; managers and Owners/GMs also see their own.
+To add an entry, put a new line at the top of `UPDATES` in `index.html`: `['YYYY-MM-DD','What changed','all'|'mgr'|'admin']`.

@@ -745,6 +745,12 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
       </div>
     </div>
 
+    <div id="view-updates" hidden>
+      <h2 class="sech" style="margin-top:4px">What’s new</h2>
+      <p class="hint" style="margin:0 0 12px">Every update to the app, newest first.</p>
+      <div id="updList"></div>
+    </div>
+
     <div id="view-training" hidden>
       <h2 class="sech" style="margin-top:4px">Training <span class="storetag" data-storename></span></h2>
       <div class="seg" id="trSeg" role="group" aria-label="Section" hidden></div>
@@ -828,7 +834,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-14.002136';
+const APP_VERSION='2026-12-14.162142';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1475,7 +1481,7 @@ $('#rpWoBtn').addEventListener('click',()=>woOpen());
 $('#rpDoneWo').addEventListener('click',()=>{if(rpLast)woOpen(rpLast.id,rpLast.label)});
 // ---------- app layout: bottom bar, Home, Tasks, More ----------
 const MAIN_TABS=['home','news','msgs','tasks'];
-const ALWAYS_TABS=['home','tasks','more','stars','schedule','forms','perf','training'];
+const ALWAYS_TABS=['home','tasks','more','stars','schedule','forms','perf','training','updates'];
 const ICON={
   home:'<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>',
   news:'<path d="M4 7.5h3.5L15 4v16l-7.5-3.5H4z"/><path d="M18 9.5a3.5 3.5 0 0 1 0 5"/>',
@@ -1489,6 +1495,7 @@ const ICON={
   writeups:'<path d="M5 19.5h4l10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M13.5 8.5l3 3"/>',
   people:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M15.5 14.6c2.6-.3 4.5 1.4 5 4.4"/>',
   audit:'<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20M11 8v3l2 1.5"/>',
+  updates:'<path d="M12 3l2.4 5.2 5.6.6-4.2 3.8 1.2 5.5L12 15.3 7 18.1l1.2-5.5L4 8.8l5.6-.6z"/>',
   training:'<path d="M3 9l9-4.5L21 9l-9 4.5z"/><path d="M7 11v4.5c1.5 1.3 3.2 2 5 2s3.5-.7 5-2V11M21 9v5"/>',
   perf:'<path d="M4.5 19.5h15"/><path d="M7 16v-4M12 16V8M17 16v-6.5"/>',
   team:'<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.7 5.5-4.7s4.9 1.7 5.5 4.7"/><path d="M15 13.5l2 2 3.5-4"/>',
@@ -1510,7 +1517,8 @@ const MORE_ITEMS=[
   ['stars','Gold Stars','Your stars and recognition'],
   ['prep','Prep tracker','Record prep for this shift'],['saved','Saved prep entries',''],
   ['reports','Shift reports','Submit and review end-of-shift reports'],['workorders','Work orders','Maintenance, supplies and tech requests'],
-  ['writeups','Write-ups',''],['people','People','Approve staff, roles and stores'],['audit','Audit log','Every access change, with who and when']];
+  ['writeups','Write-ups',''],['people','People','Approve staff, roles and stores'],['audit','Audit log','Every access change, with who and when'],
+  ['updates','What’s new','Every update to the app']];
 const MORE_BADGE={team:'#tmFlagCount',forms:'#fmCount',stars:'#starCount',reports:'#rpCount',workorders:'#woCount',writeups:'#wuCount',people:'#pendingCount'};
 const LINES=['Every great shift starts with a great attitude.','Small things done right make a big difference.','Teamwork makes the burgers taste better.',
   'Clean station, clear mind.','Be the reason a guest smiles today.','Hustle, heart, and hot fries.','Do it right the first time.',
@@ -2174,12 +2182,12 @@ function setTab(t){
   tab=t; if(!location.hash||/^#[a-z]+$/.test(location.hash))try{history.replaceState(null,'','#'+t)}catch{}
   $$('.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit';
-  $('#view-news').hidden=t!=='news'; $('#view-home').hidden=t!=='home'; $('#view-tasks').hidden=t!=='tasks'; $('#view-more').hidden=t!=='more'; $('#view-stars').hidden=t!=='stars'; $('#view-schedule').hidden=t!=='schedule'; $('#view-forms').hidden=t!=='forms'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs'; $('#view-perf').hidden=t!=='perf'; $('#view-training').hidden=t!=='training'; $('#view-team').hidden=t!=='team';
+  $('#view-news').hidden=t!=='news'; $('#view-home').hidden=t!=='home'; $('#view-tasks').hidden=t!=='tasks'; $('#view-more').hidden=t!=='more'; $('#view-stars').hidden=t!=='stars'; $('#view-schedule').hidden=t!=='schedule'; $('#view-forms').hidden=t!=='forms'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs'; $('#view-perf').hidden=t!=='perf'; $('#view-training').hidden=t!=='training'; $('#view-updates').hidden=t!=='updates'; $('#view-team').hidden=t!=='team';
   if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='home'){renderHome();loadTasks()} if(t==='tasks'){renderTasks();loadTasks()} if(t==='more')renderMore(); if(t==='stars'){renderStars();ls.set(starSeenKey(),new Date().toISOString());$('#starCount').hidden=true;loadStars()} syncNav(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!can('workorders.submit')||!$('#woForm').hidden;loadWorkOrders()}
   if(t==='news'){markSeen('news');renderNews();loadNews();if(newsExtrasOn)markNewsRead()}
   if(t==='schedule'){renderSchedule();loadShifts(true)}
   if(t==='forms'){fmShowList();loadForms()}
-  if(t==='training')trLoad(); if(t==='perf')pfLoadMine(); if(t==='team')tmLoad(); if(t==='home'){loadShouts();tmFlagCount();renderSnap()}
+  if(t==='updates')renderUpdates(); if(t==='training')trLoad(); if(t==='perf')pfLoadMine(); if(t==='team')tmLoad(); if(t==='home'){loadShouts();tmFlagCount();renderSnap()}
   if(t==='tasks'){$('#tkAssignWrap').hidden=!can('tasks.assign');if(can('tasks.assign'))loadAllTasks()}
   if(t==='msgs'){$('#chatLog').dataset.init='';renderMsgs();loadMsgs()}
 }
@@ -3125,6 +3133,53 @@ async function trPerfHtml(emp){
     ${next?`<div class="pfnext"><b>Next:</b> ${esc(next.title)} (${TR_ST[next.status]})${next.due_date?' · due '+esc(pfDay(next.due_date)):''}${next.return_note?` · work on: ${esc(next.return_note)}`:''}</div>`:''}
     ${data.length?`<details><summary>See all (${data.length})</summary>${data.map(a=>`<div class="pfrow"><b>${esc(a.title)}</b> ${trPill(a.status)}<div class="pfmeta">${trDue(a)}</div></div>`).join('')}</details>`:'<p class="hint" style="margin:0">No training modules assigned yet.</p>'}
     ${emp?'':`<p style="margin:8px 0 0"><button type="button" class="link" data-go="training">Open Training</button></p>`}</section>`;
+}
+
+
+// ---------- What's new (update log) ----------
+// Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
+const UPDATES=[
+ ['2026-12-13','Store and role tasks now go only to the people scheduled that day. Managers can still mark any task done.','all'],
+ ['2026-12-13','Sign out moved to More.','all'],
+ ['2026-12-13','Announcement notifications now show just the announcement.','all'],
+ ['2026-12-13','New Training section: lessons, quick quizzes, hands-on checklists and manager sign-off. Find it in More.','all'],
+ ['2026-12-13','Every screen now shows only the store picked at the top.','mgr'],
+ ['2026-12-13','Owners and GMs get a notification for every shift report.','admin'],
+ ['2026-12-13','React to announcements. Managers can see who has read each one.','all'],
+ ['2026-12-13','The shift report reminder goes only to the scheduled AM or PM manager, 30 minutes before the shift ends.','mgr'],
+ ['2026-12-13','Store snapshot on Home: tasks left, who’s on now and missed messages.','admin'],
+ ['2026-12-13','My Performance: see how you’re doing each week and month, and what to work on next.','all'],
+ ['2026-12-13','Team performance: quality checks, close-out review, station sign-offs and flags.','mgr'],
+ ['2026-12-13','Invite staff by email with a sign-up link.','mgr'],
+ ['2026-12-13','App icon badge and long-press shortcuts.','all'],
+ ['2026-12-13','Laptop layout with a sidebar menu.','all'],
+ ['2026-12-13','Profile photos.','all'],
+ ['2026-12-13','A “New version” banner and a Refresh app button in More.','all'],
+ ['2026-12-13','Added the Veterans store.','all'],
+ ['2026-12-13','Who’s working today shows on Home.','mgr'],
+ ['2026-12-13','Store progress bars for today and this week.','all'],
+ ['2026-12-13','Forms, surveys and polls, with deadlines.','all'],
+ ['2026-12-13','Add your phone number so managers can reach you.','all'],
+ ['2026-12-13','New web address: atomicburgerteam.com.','all'],
+ ['2026-12-13','Managers’ updates chat for each store.','mgr'],
+ ['2026-12-13','Assigned tasks, with photo proof when needed.','all'],
+ ['2026-12-13','Your Homebase schedule in the app, and a welcome tour for new staff.','all'],
+ ['2026-12-13','Gold Stars for recognition.','all'],
+ ['2026-12-13','New look: bottom bar with Home, News, Messages, Tasks and More.','all'],
+ ['2026-12-13','Work orders for maintenance, supplies and tech.','mgr'],
+ ['2026-12-13','Shift reports from your phone.','mgr'],
+ ['2026-12-13','Phone notifications.','all'],
+ ['2026-12-13','Write-ups.','mgr'],
+ ['2026-12-13','Roles: Owner, General Manager, Lead Manager, Shift Manager and Crew.','all'],
+ ['2026-12-13','Announcements and messages to your manager.','all'],
+ ['2026-12-13','First version: sign-up with manager approval, and the prep tracker.','all']];
+function updVisible(){const lvl=['owner','gm'].includes(profile?.role)?3:can('reports.submit')?2:1;return UPDATES.filter(u=>({all:1,mgr:2,admin:3})[u[2]]<=lvl)}
+function renderUpdates(){
+  const rows=updVisible(), seen=ls.get('ab.updSeen')||0;
+  const by=new Map(); rows.forEach(u=>{if(!by.has(u[0]))by.set(u[0],[]);by.get(u[0]).push(u[1])});
+  $('#updList').innerHTML=[...by.entries()].map(([d,l])=>`<section class="card"><h3 style="margin:0 0 8px">${esc(new Date(d+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}))}</h3>
+    <ul style="margin:0;padding-left:20px;line-height:1.5">${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`).join('');
+  ls.set('ab.updSeen',rows.length);
 }
 
 // ---------- Store snapshot (Owner and GM) ----------
