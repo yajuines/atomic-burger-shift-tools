@@ -66,6 +66,13 @@ textarea{min-height:90px;resize:vertical}
 .rx{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.rx button{min-height:40px;min-width:52px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);font-size:16px;padding:0 10px}
 .rx button[aria-pressed=true]{border-color:var(--ink);background:#fff1c2;font-weight:800}.rx button small{font-size:13px;margin-left:3px}
 .seenbtn{margin-top:8px;font-size:14px}.seenlist{margin-top:6px;font-size:14px}.seenlist div{padding:3px 0}
+.trst{display:inline-block;font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.trst.assigned{background:#ece9e4;color:#4a4540}.trst.in_progress{background:#fff1c2;color:#7a5a00}.trst.ready{background:#dde9fb;color:#1d3f8f}.trst.signed_off{background:#dcefe2;color:#1d6b3a}.trst.draft{background:#ece9e4;color:#4a4540}.trst.published{background:#dcefe2;color:#1d6b3a}
+.trcard{width:100%;text-align:left;display:block;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:12px;margin-bottom:8px}
+.trcard b{font-size:16px}.trcard .pfmeta{margin-top:3px}.trlesson{font-size:15.5px;line-height:1.5;white-space:normal}.trph{background:#fff1c2;border-radius:4px;padding:0 3px;font-style:italic}
+.trq{border-top:1px solid var(--line);padding:10px 0}.trq label{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}.trq input{width:22px;height:22px;flex:none}
+.trchk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.trchk input{width:22px;height:22px;flex:none;margin-top:2px}
+.trmedia img{max-width:100%;border-radius:10px;margin-top:8px}.trret{background:#fde2dc;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:15px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
 .seg button{min-height:48px;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;font-weight:700;padding:0 4px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -738,6 +745,12 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
       </div>
     </div>
 
+    <div id="view-training" hidden>
+      <h2 class="sech" style="margin-top:4px">Training <span class="storetag" data-storename></span></h2>
+      <div class="seg" id="trSeg" role="group" aria-label="Section" hidden></div>
+      <div id="trMain" style="margin-top:12px"></div>
+    </div>
+
     <div id="view-perf" hidden>
       <h2 class="sech" style="margin-top:4px">My performance</h2>
       <p class="hint">Only you and your managers can see this.</p>
@@ -815,7 +828,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-13.233523';
+const APP_VERSION='2026-12-14.000800';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1217,10 +1230,17 @@ $('#rpSave').addEventListener('click',async()=>{
 $('#rpAnother').addEventListener('click',()=>{$('#rpDone').hidden=true;rpStore=null;rpEnsure();window.scrollTo(0,0)});
 
 // Review: filter by store, date and shift
+function lockStore(sel){
+  if(!sel)return; const mine=myStores(), v=mine.includes(store)?store:(mine[0]||'');
+  if(![...sel.options].some(o=>o.value===v))sel.innerHTML=`<option value="${esc(v)}">${esc(v)}</option>`;
+  sel.value=v; const w=sel.parentElement&&sel.parentElement.tagName==='DIV'&&sel.parentElement.children.length===2?sel.parentElement:null;
+  if(w)w.hidden=true; else{sel.hidden=true; const l=document.querySelector(`label[for="${sel.id}"]`); if(l)l.hidden=true}
+}
 function rpFilterInit(){
   const sel=$('#rpfStore'), cur=sel.value, mine=myStores();
   sel.innerHTML=(mine.length>1?'<option value="">All stores</option>':'')+mine.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
   if([...sel.options].some(o=>o.value===cur))sel.value=cur;
+  lockStore(sel);
   $('#rpfDate').max=local().date;
 }
 async function loadReports(){
@@ -1379,6 +1399,7 @@ function woFilterInit(){
   const sel=$('#wofStore'), cur=sel.value, mine=myStores();
   sel.innerHTML=(mine.length>1?'<option value="">All stores</option>':'')+mine.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
   if([...sel.options].some(o=>o.value===cur))sel.value=cur;
+  lockStore(sel);
   if(!$('#wofCat').options.length){
     $('#wofCat').innerHTML='<option value="">All categories</option>'+WO_CATS.map(c=>`<option>${esc(c)}</option>`).join('');
     $('#wofPri').innerHTML='<option value="">All priorities</option>'+WO_PRI.map(([p])=>`<option>${p}</option>`).join('');
@@ -1454,7 +1475,7 @@ $('#rpWoBtn').addEventListener('click',()=>woOpen());
 $('#rpDoneWo').addEventListener('click',()=>{if(rpLast)woOpen(rpLast.id,rpLast.label)});
 // ---------- app layout: bottom bar, Home, Tasks, More ----------
 const MAIN_TABS=['home','news','msgs','tasks'];
-const ALWAYS_TABS=['home','tasks','more','stars','schedule','forms','perf'];
+const ALWAYS_TABS=['home','tasks','more','stars','schedule','forms','perf','training'];
 const ICON={
   home:'<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>',
   news:'<path d="M4 7.5h3.5L15 4v16l-7.5-3.5H4z"/><path d="M18 9.5a3.5 3.5 0 0 1 0 5"/>',
@@ -1468,6 +1489,7 @@ const ICON={
   writeups:'<path d="M5 19.5h4l10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M13.5 8.5l3 3"/>',
   people:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M15.5 14.6c2.6-.3 4.5 1.4 5 4.4"/>',
   audit:'<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20M11 8v3l2 1.5"/>',
+  training:'<path d="M3 9l9-4.5L21 9l-9 4.5z"/><path d="M7 11v4.5c1.5 1.3 3.2 2 5 2s3.5-.7 5-2V11M21 9v5"/>',
   perf:'<path d="M4.5 19.5h15"/><path d="M7 16v-4M12 16V8M17 16v-6.5"/>',
   team:'<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.7 5.5-4.7s4.9 1.7 5.5 4.7"/><path d="M15 13.5l2 2 3.5-4"/>',
   stars:'<path d="M12 3.8l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5 2.7.9-5.6-4-3.9 5.6-.8z"/>',
@@ -1482,6 +1504,7 @@ const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="cu
 const MORE_ITEMS=[
   ['schedule','My schedule','Upcoming shifts from Homebase'],
   ['forms','Forms & polls','Answer forms, surveys and polls'],
+  ['training','Training','Your modules, lessons and sign-offs'],
   ['perf','My performance','How you’re doing, and what to work on'],
   ['team','Team performance','Quality checks, training, close-out and flags'],
   ['stars','Gold Stars','Your stars and recognition'],
@@ -1602,7 +1625,7 @@ function renderHome(){
   const freshS=myS.filter(x=>x.created_at>seenS), monthS=myS.filter(x=>monthOf(x.created_at)===l.date.slice(0,7)).length;
   const hs=$('#homeStar'); hs.hidden=!freshS.length&&!monthS;
   hs.innerHTML=freshS.length?`<b>⭐ You got a Gold Star from ${esc(freshS[0].awarded_name)}!</b>${esc(freshS[0].reason)}`:`<b>⭐ ${monthS} Gold Star${monthS>1?'s':''} this month</b>Keep it up!`;
-  const n=(typeof news!=='undefined'?news:[]);
+  const n=(typeof news!=='undefined'?news:[]).filter(a=>!a.store||!store||a.store===store);
   $('#homeNewsWrap').hidden=!can('announcements.read');
   $('#homeNews').innerHTML=n.length?n.slice(0,2).map(a=>`<button type="button" class="hnews" data-go="news"><span class="meta">${a.store?esc(a.store):'All stores'} · ${when(a.created_at)}</span><b>${esc(a.title)}</b>${a.body?`<span class="hb2">${esc(a.body.slice(0,140))}${a.body.length>140?'…':''}</span>`:''}</button>`).join(''):'<p class="hint">No announcements yet.</p>';
 }
@@ -1811,7 +1834,7 @@ $('#tkDays').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('#tkStore').addEventListener('change',tkPaint);
 $('#tkNew').addEventListener('click',async()=>{
   $('#tkOk').hidden=true; $('#tkNew').hidden=true; $('#tkForm').hidden=false; tkForm={id:uuid()};
-  const st=myStores(); $('#tkStore').innerHTML=opts(st.map(x=>[x,x]),st.includes(store)?store:st[0]);
+  const st=myStores(); $('#tkStore').innerHTML=opts(st.map(x=>[x,x]),st.includes(store)?store:st[0]); lockStore($('#tkStore'));
   $('#tkDate').value=bizNow().date; $('#tkDate').min=bizNow().date;
   const r=await sb.rpc('task_people').then(x=>x,()=>({error:true})); if(!r.error)tkPeople=r.data||[]; tkPaint(); $('#tkTitle').focus();
 });
@@ -1839,7 +1862,7 @@ $('#tkForm').addEventListener('submit',async e=>{
 // store overview
 async function loadAllTasks(){
   if(!can('tasks.assign'))return;
-  const st=myStores(); if($('#tkfStore').options.length!==st.length)$('#tkfStore').innerHTML=opts(st.map(x=>[x,x]),st.includes(store)?store:st[0]);
+  const st=myStores(); if($('#tkfStore').options.length!==st.length)$('#tkfStore').innerHTML=opts(st.map(x=>[x,x]),st.includes(store)?store:st[0]); lockStore($('#tkfStore'));
   if(!$('#tkfDate').value)$('#tkfDate').value=bizNow().date;
   const seq=++tkAllSeq, r=await sb.rpc('tasks_for',{p_date:$('#tkfDate').value,p_all:true}).then(x=>x,()=>({error:true}));
   if(seq!==tkAllSeq)return; if(!r.error)tkAll=r.data||[]; renderAllTasks();
@@ -2074,7 +2097,7 @@ function renderStars(){
   // cross-store view
   const fs=$('#sfStore'), fe=$('#sfEmp'), fm=$('#sfMonth');
   const curS=fs.value, curE=fe.value;
-  fs.innerHTML='<option value="">All stores</option>'+myStores().map(x=>`<option>${esc(x)}</option>`).join(''); fs.value=[...fs.options].some(o=>o.value===curS)?curS:'';
+  fs.innerHTML='<option value="">All stores</option>'+myStores().map(x=>`<option>${esc(x)}</option>`).join(''); fs.value=[...fs.options].some(o=>o.value===curS)?curS:''; lockStore(fs);
   const names=[...new Map(stars.map(s=>[s.employee_id,s.employee_name])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
   fe.innerHTML='<option value="">Everyone</option>'+names.map(([id,n])=>`<option value="${esc(id)}">${esc(n)}</option>`).join(''); fe.value=names.some(([id])=>id===curE)?curE:'';
   if(!fm.value)fm.value=m; fm.max=m;
@@ -2131,7 +2154,7 @@ document.addEventListener('click',e=>{
   starOpen({employee:b.dataset.star,store:b.dataset.sstore||'',report:b.dataset.sreport||null,wo:b.dataset.swo||null,label:b.dataset.slabel||''});
 },true);
 // ---------- store + tabs ----------
-function setStore(s){setTimeout(()=>{if(typeof loadStoreProgress==='function'&&profile)loadStoreProgress();if(profile&&tab==='team'&&typeof tmLoad==='function')tmLoad();if(profile&&typeof renderHomeCrew==='function'){renderHomeCrew();if(tab==='home'&&typeof renderSnap==='function')renderSnap();if(tab==='schedule')renderSchedule();if(tab==='writeups'&&typeof renderWriteups==='function')renderWriteups();if(tab==='msgs'&&typeof renderMsgs==='function'){if(typeof mcStore!=='undefined'&&mcStore&&mcStore!==store)mcStore=null;renderMsgs()}}},0);
+function setStore(s){setTimeout(()=>{if(typeof loadStoreProgress==='function'&&profile)loadStoreProgress();if(profile&&tab==='team'&&typeof tmLoad==='function')tmLoad();if(profile&&tab==='training'&&typeof trLoad==='function'&&!tr.detail)trLoad();if(profile&&typeof renderHomeCrew==='function'){renderHomeCrew();if(tab==='home'&&typeof renderSnap==='function')renderSnap();if(tab==='schedule')renderSchedule();if(tab==='writeups'&&typeof renderWriteups==='function')renderWriteups();if(tab==='msgs'&&typeof renderMsgs==='function'){if(typeof mcStore!=='undefined'&&mcStore&&mcStore!==store)mcStore=null;renderMsgs()}if(tab==='reports'&&typeof loadReports==='function')loadReports();if(tab==='workorders'&&typeof loadWorkOrders==='function')loadWorkOrders();if(tab==='stars'&&typeof loadStars==='function')loadStars();if(tab==='people'&&typeof renderPeople==='function')renderPeople();if(tab==='news'&&typeof renderNews==='function')renderNews();if(tab==='home'&&typeof renderHome==='function')renderHome();if(tab==='tasks'&&can('tasks.assign')&&typeof loadAllTasks==='function'){if($('#tkStore'))lockStore($('#tkStore'));loadAllTasks()}}},0);
   if(profile&&!myStores().includes(s))s=myStores()[0]||null;
   store=STORES.includes(s)?s:null; ls.set('ab.store',store);
   document.documentElement.style.setProperty('--store',COLORS[store]||'#1a1817'); document.documentElement.style.setProperty('--store-ink',INKS[store]||'#fff');
@@ -2151,12 +2174,12 @@ function setTab(t){
   tab=t; if(!location.hash||/^#[a-z]+$/.test(location.hash))try{history.replaceState(null,'','#'+t)}catch{}
   $$('.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit';
-  $('#view-news').hidden=t!=='news'; $('#view-home').hidden=t!=='home'; $('#view-tasks').hidden=t!=='tasks'; $('#view-more').hidden=t!=='more'; $('#view-stars').hidden=t!=='stars'; $('#view-schedule').hidden=t!=='schedule'; $('#view-forms').hidden=t!=='forms'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs'; $('#view-perf').hidden=t!=='perf'; $('#view-team').hidden=t!=='team';
+  $('#view-news').hidden=t!=='news'; $('#view-home').hidden=t!=='home'; $('#view-tasks').hidden=t!=='tasks'; $('#view-more').hidden=t!=='more'; $('#view-stars').hidden=t!=='stars'; $('#view-schedule').hidden=t!=='schedule'; $('#view-forms').hidden=t!=='forms'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs'; $('#view-perf').hidden=t!=='perf'; $('#view-training').hidden=t!=='training'; $('#view-team').hidden=t!=='team';
   if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='home'){renderHome();loadTasks()} if(t==='tasks'){renderTasks();loadTasks()} if(t==='more')renderMore(); if(t==='stars'){renderStars();ls.set(starSeenKey(),new Date().toISOString());$('#starCount').hidden=true;loadStars()} syncNav(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!can('workorders.submit')||!$('#woForm').hidden;loadWorkOrders()}
   if(t==='news'){markSeen('news');renderNews();loadNews();if(newsExtrasOn)markNewsRead()}
   if(t==='schedule'){renderSchedule();loadShifts(true)}
   if(t==='forms'){fmShowList();loadForms()}
-  if(t==='perf')pfLoadMine(); if(t==='team')tmLoad(); if(t==='home'){loadShouts();tmFlagCount();renderSnap()}
+  if(t==='training')trLoad(); if(t==='perf')pfLoadMine(); if(t==='team')tmLoad(); if(t==='home'){loadShouts();tmFlagCount();renderSnap()}
   if(t==='tasks'){$('#tkAssignWrap').hidden=!can('tasks.assign');if(can('tasks.assign'))loadAllTasks()}
   if(t==='msgs'){$('#chatLog').dataset.init='';renderMsgs();loadMsgs()}
 }
@@ -2358,7 +2381,8 @@ function renderNews(){
     $('#nStore').innerHTML=opts([...(isAdmin()?[['','Whole company']]:[]),...myStores().map(x=>[x,x])],'');
     $('#nStore').dataset.ready='1';
   }
-  $('#newsList').innerHTML=news.length?news.map(a=>`<article class="entry" style="border-left-color:${a.store?COLORS[a.store]:'var(--acc)'}">
+  const vis=news.filter(a=>!a.store||!store||a.store===store);
+  $('#newsList').innerHTML=vis.length?vis.map(a=>`<article class="entry" style="border-left-color:${a.store?COLORS[a.store]:'var(--acc)'}">
     <div class="meta"><span class="storetag ${stCls(a.store)}">${esc(a.store||'Whole company')}</span><span>${esc(when(a.created_at))} · ${esc(a.author_name||'Manager')}</span>${a.created_at>s&&a.author_id!==me.id?'<span class="chip act">New</span>':''}</div>
     <h3>${esc(a.title)}</h3>${a.body?`<p class="note">${esc(a.body)}</p>`:''}
     ${newsExtras(a)}
@@ -2715,6 +2739,7 @@ async function pfLoadMine(){
   const {data,error}=await pfFetch(null,pf.period,pf.ref);
   if(error){$('#pfBody').innerHTML=`<p class="empty">Couldn’t load your performance (${esc(friendly(error))}). Check your connection and try again.</p>`;return}
   pf.data=data; $('#pfRange').textContent=pfRange(data); $('#pfBody').innerHTML=pfHtml(data,false);
+  const trh=await trPerfHtml(null); if(trh&&pf.data===data)$('#pfBody').insertAdjacentHTML('beforeend',trh);
 }
 $('#pfPeriod').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pf.period=b.dataset.v;pf.ref=pfToday();$$('#pfPeriod button').forEach(x=>x.setAttribute('aria-pressed',x===b));pfLoadMine()});
 $('#pfPrev').addEventListener('click',()=>{pf.ref=pfMove(pf.ref||pfToday(),pf.period,-1);pfLoadMine()});
@@ -2776,6 +2801,7 @@ async function tmPerson(){
     <div class="seg" id="tmPeriod" role="group" aria-label="Period"><button type="button" data-v="week" aria-pressed="${tm.period==='week'}">Week</button><button type="button" data-v="month" aria-pressed="${tm.period==='month'}">Month</button></div>
     <div class="pfnav"><button type="button" class="ghost" data-move="-1">‹ Earlier</button><b>${esc(pfRange(data))}</b><button type="button" class="ghost" data-move="1"${tm.ref>=pfToday()?' disabled':''}>Later ›</button></div>
     ${pfHtml(data,true)}`;
+  const trh=await trPerfHtml(tm.emp); if(trh&&tm.data===data)el.insertAdjacentHTML('beforeend',trh);
 }
 const pfSegHtml=(name,opts)=>`<div class="seg" data-seg="${name}" role="group">${opts.map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="false">${l}</button>`).join('')}</div>`;
 const pfSegVal=(box,name)=>box.querySelector(`[data-seg="${name}"] [aria-pressed=true]`)?.dataset.v||null;
@@ -2903,6 +2929,204 @@ $('#tmStations').addEventListener('click',e=>{
 });
 // Home shout-outs
 
+
+// ---------- Training ----------
+const TR_AREA={new_hire:'New hire',foh:'Front of house',boh:'Back of house',shift_mgr:'Shift managers'};
+const TR_ST={assigned:'Assigned',in_progress:'In Progress',ready:'Ready for Checkoff',signed_off:'Signed Off'};
+const trPill=st=>`<span class="trst ${st}">${TR_ST[st]||(st==='draft'?'Draft':st==='published'?'Published':st)}</span>`;
+var tr={sub:'mine',detail:null,modules:[],list:[],people:[],stations:[],reminders:false};
+const trLesson=t=>esc(t||'').replace(/\[(Add[^\]]*)\]/g,'<span class="trph">[$1]</span>').replace(/\n/g,'<br>');
+const trDue=a=>a.status==='signed_off'?`Signed off ${pfShort(String(a.signed_off_at).slice(0,10))}${a.signed_off_name?' by '+esc(a.signed_off_name):''}`:a.due_date?`${a.due_date<pfToday()?'<b style="color:#9b2a12">Overdue</b> · ':''}Due ${esc(pfDay(a.due_date))}`:'';
+function trSegs(){return [['mine','My training'],...(can('training.manage')?[['team','Team'],['assign','Assign']]:[]),...(can('training.manage')||can('training.edit')?[['modules','Modules']]:[])]}
+function trPaintSeg(){const sg=trSegs();$('#trSeg').hidden=sg.length<2;$('#trSeg').innerHTML=sg.map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${tr.sub===k}">${l}</button>`).join('')}
+$('#trSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tr.sub=b.dataset.v;tr.detail=null;trLoad();window.scrollTo(0,0)});
+async function trLoad(){
+  if(!trSegs().some(([k])=>k===tr.sub)){tr.sub='mine';tr.detail=null}
+  trPaintSeg(); $$('#view-training [data-storename]').forEach(x=>{x.textContent=store;x.className='storetag '+stCls(store)});
+  const el=$('#trMain');
+  if(tr.detail)return trDetail();
+  if(tr.sub==='mine'){
+    const {data,error}=await sb.rpc('training_list');
+    if(error){el.innerHTML=`<p class="empty">Couldn’t load training (${esc(friendly(error))}).</p>`;return}
+    tr.list=data||[]; const open=tr.list.filter(a=>a.status!=='signed_off'), done=tr.list.filter(a=>a.status==='signed_off');
+    el.innerHTML=(open.length?`<h3 class="sech" style="margin:0 0 8px">To do (${open.length})</h3>`+open.map(a=>trCard(a,false)).join(''):'<p class="empty">No training assigned to you right now.</p>')
+      +(done.length?`<h3 class="sech" style="margin:16px 0 8px">Signed off (${done.length})</h3>`+done.map(a=>trCard(a,false)).join(''):'');
+    return;
+  }
+  if(tr.sub==='team'){
+    const {data,error}=await sb.rpc('training_list',{p_store:store});
+    if(error){el.innerHTML=`<p class="empty">Couldn’t load (${esc(friendly(error))}).</p>`;return}
+    tr.list=data||[]; const g=k=>tr.list.filter(a=>a.status===k);
+    el.innerHTML=`<p class="hint">Training at ${esc(store)} for people you manage.</p>`+['ready','in_progress','assigned','signed_off'].map(k=>g(k).length?`<h3 class="sech" style="margin:14px 0 8px">${TR_ST[k]} (${g(k).length})</h3>`+g(k).map(a=>trCard(a,true)).join(''):'').join('')||'<p class="empty">No training assigned at this store yet. Use Assign.</p>';
+    return;
+  }
+  if(tr.sub==='assign')return trAssignForm();
+  if(tr.sub==='modules')return trModules();
+}
+function trCard(a,mgr){
+  const n=a.checklist_n, done=Object.keys(a.practiced||{}).length;
+  return `<button type="button" class="trcard" data-tra="${esc(a.id)}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b>${mgr?esc(a.employee_name)+' · ':''}${esc(a.title)}</b>${trPill(a.status)}</div>
+    <div class="pfmeta">${esc(TR_AREA[a.area]||'')}${n?` · ${done} of ${n} skills practiced`:' · Lesson only'} · ${trDue(a)}</div>${a.return_note&&a.status!=='signed_off'?`<div class="trret">Work on: ${esc(a.return_note)}${a.returned_name?' — '+esc(a.returned_name):''}</div>`:''}</button>`;
+}
+$('#trMain').addEventListener('click',e=>{const c=e.target.closest('[data-tra]');if(c){tr.detail={kind:'assignment',id:c.dataset.tra,mgr:tr.sub==='team'};trDetail();window.scrollTo(0,0)}});
+async function trModule(id){const {data}=await sb.from('training_modules').select('*').eq('id',id).limit(1);return (data||[])[0]}
+async function trMediaHtml(m){
+  const media=m.media||[]; if(!media.length)return '';
+  const paths=media.filter(x=>x.kind==='photo').map(x=>x.path); let urls={};
+  if(paths.length){const {data}=await sb.storage.from('training-media').createSignedUrls(paths,3600);(data||[]).forEach((u,i)=>urls[paths[i]]=u.signedUrl)}
+  return `<div class="trmedia" style="margin-top:10px">${media.map(x=>x.kind==='photo'?(urls[x.path]?`<figure style="margin:8px 0"><img src="${esc(urls[x.path])}" alt="${esc(x.label||'Photo')}"><figcaption class="pfmeta">${esc(x.label||'')}</figcaption></figure>`:''):`<p style="margin:6px 0">🎬 <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label||x.url)}</a></p>`).join('')}</div>`;
+}
+async function trDetail(){
+  if(!tr.detail||tab!=='training')return tab==='training'?trLoad():undefined;
+  const el=$('#trMain'), d=tr.detail; el.innerHTML='<p class="empty">Loading…</p>';
+  let a=null, m;
+  if(d.kind==='assignment'){
+    const {data}=await sb.rpc('training_list',d.mgr?{p_store:store}:{}); a=(data||[]).find(x=>x.id===d.id);
+    if(!a){el.innerHTML='<p><button type="button" class="link" data-trback>‹ Back</button></p><p class="empty">Not found.</p>';return}
+    m=await trModule(a.module_id);
+  }else m=await trModule(d.id);
+  if(!m){el.innerHTML='<p><button type="button" class="link" data-trback>‹ Back</button></p><p class="empty">This module isn’t available.</p>';return}
+  const mine=a&&!d.mgr, mgr=a&&d.mgr, lessonDone=a&&!!a.lesson_done_at, quiz=m.quiz||[], chk=m.checklist||[];
+  const log=a?((await sb.rpc('training_log',{p_assignment:a.id})).data||[]):[];
+  const media=await trMediaHtml(m);
+  const LOGK={assigned:'Assigned',lesson:'Finished the lesson',practice:'Practice recorded',ready:'Ready for checkoff',returned:'Returned for more practice',signed_off:'Signed off'};
+  el.innerHTML=`<p style="margin:0 0 8px"><button type="button" class="link" data-trback>‹ Back</button></p>
+  <section class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h2 style="margin:0">${esc(m.title)}</h2>${a?trPill(a.status):trPill(m.status)}</div>
+    <p class="hint" style="margin:4px 0 0">${esc(TR_AREA[m.area])}${a?` · ${mgr?esc(a.employee_name)+' · ':''}${trDue(a)}`:` · ${esc((m.stores||[]).join(', '))}${d.preview?' · Preview (what crew see)':''}`}</p>
+    ${a&&a.return_note&&a.status!=='signed_off'?`<div class="trret"><b>Work on:</b> ${esc(a.return_note)}${a.returned_name?' — '+esc(a.returned_name):''}</div>`:''}
+    ${a&&a.status==='signed_off'&&a.signoff_note?`<p class="pfmeta">Sign-off note: ${esc(a.signoff_note)}</p>`:''}</section>
+  <section class="card"><h3 style="margin:0 0 6px">1 · Lesson ${lessonDone?'<span class="ob ok">Done</span>':''}</h3><div class="trlesson">${trLesson(m.lesson)||'<span class="hint">No lesson text yet.</span>'}</div>${media}
+    ${quiz.length?`<h4 style="margin:14px 0 4px">Knowledge check (${quiz.length} question${quiz.length>1?'s':''}, pass ${m.pass_pct}%)</h4>`+quiz.map((q,i)=>`<div class="trq"><b>${i+1}. ${esc(q.q)}</b>${q.options.map((o,j)=>`<label><input type="radio" name="trq${i}" value="${j}"${mine&&!lessonDone?'':' disabled'}> ${esc(o)}</label>`).join('')}</div>`).join(''):''}
+    ${mine&&!lessonDone?`<div class="banner" id="trLessonMsg" hidden role="alert" style="margin-top:8px"></div><button type="button" class="primary" id="trFinish" style="margin-top:10px">${quiz.length?'Submit answers':'I’ve read the lesson'}</button>`:''}
+    ${a&&a.quiz_score!=null?`<p class="pfmeta">Quiz score: ${a.quiz_score}%</p>`:''}</section>
+  ${chk.length?`<section class="card"><h3 style="margin:0 0 6px">2 · Hands-on checklist</h3><p class="hint" style="margin:0 0 6px">${mgr?'Tick what they practiced with you today. Sign off only after you’ve watched them do every skill on their own.':'Practice these with a trainer. A manager signs you off after watching you do them on your own.'}</p>
+    ${chk.map((c,i)=>{const pr=a&&(a.practiced||{})[i];return `<label class="trchk">${mgr&&a.status!=='signed_off'?`<input type="checkbox" data-trit="${i}">`:`<span aria-hidden="true">${pr?'✅':'▫️'}</span>`}<span>${esc(c)}${pr?`<div class="pfmeta">Practiced with ${esc(pr.by)} · ${esc(pfAt(pr.at))}</div>`:''}</span></label>`}).join('')}
+    ${mgr&&a.status!=='signed_off'?`<label class="f">Practice note (optional)</label><textarea id="trNote" maxlength="500" placeholder="How did it go? What to work on next?"></textarea><div class="banner" id="trMgrMsg" hidden role="alert" style="margin-top:8px"></div>
+      <div style="display:grid;gap:8px;margin-top:10px"><button type="button" class="ghost" id="trPractice">Record practice</button><button type="button" class="primary" id="trSign">✓ Sign off (they did it on their own)</button><button type="button" class="ghost" id="trReturn">Needs more practice (return with note)</button></div>`:''}
+    ${mine&&lessonDone&&['assigned','in_progress'].includes(a.status)?`<div class="banner" id="trReadyMsg" hidden role="alert" style="margin-top:8px"></div><button type="button" class="primary" id="trReady" style="margin-top:10px">I’m ready for checkoff</button>`:''}
+    ${mine&&a.status==='ready'?'<p class="pfmeta" style="margin-top:8px">Waiting for a manager to watch you and sign off.</p>':''}</section>`:''}
+  ${mgr&&a.status!=='signed_off'?`<p style="text-align:center"><button type="button" class="link" id="trCancel">Unassign this module</button></p>`:''}
+  ${log.length?`<section class="card"><h3 style="margin:0 0 6px">History</h3>${log.map(l=>`<div class="pfrow"><b>${esc(LOGK[l.kind]||l.kind)}</b> · ${esc(l.by_name)} <span class="pfmeta">${esc(pfAt(l.created_at))}</span>${l.items&&l.items.length?`<div class="pfmeta">Skills: ${l.items.map(i=>esc(chk[i]||'')).join(', ')}</div>`:''}${l.note?`<div class="pfmeta">${esc(l.note)}</div>`:''}</div>`).join('')}</section>`:''}`;
+  const busy=new WeakSet();
+  const run=async(btn,msg,fn,ok,after)=>{if(busy.has(btn))return;busy.add(btn);const lbl=btn.textContent;btn.disabled=true;btn.textContent='Saving…';
+    try{const r=await withTimeout(fn(),20000);if(r.error)throw r.error;const m2=typeof ok==='function'?ok(r.data):ok;banner(msg,m2,'good');setTimeout(after||trDetail,900)}
+    catch(err){banner(msg,'Not saved: '+friendly(err)+' Try again.','bad');btn.disabled=false;btn.textContent=lbl;busy.delete(btn)}};
+  if($('#trFinish'))$('#trFinish').onclick=()=>{const ans=quiz.map((q,i)=>{const r=el.querySelector(`input[name=trq${i}]:checked`);return r?+r.value:-1});
+    if(ans.includes(-1))return banner($('#trLessonMsg'),'Answer every question.','bad');
+    const btn=$('#trFinish'); if(busy.has(btn))return; busy.add(btn); btn.disabled=true;
+    sb.rpc('training_finish_lesson',{p_id:a.id,p_answers:ans}).then(({data,error})=>{busy.delete(btn);btn.disabled=false;
+      if(error)return banner($('#trLessonMsg'),'Not saved: '+friendly(error),'bad');
+      if(!data.passed)return banner($('#trLessonMsg'),`You got ${data.right} of ${data.total} (${data.score}%). You need ${data.need}%. Read the lesson again and try once more.`,'bad');
+      banner($('#trLessonMsg'),data.complete?'✅ Done! This module is complete.':'Lesson done. Next: practice the hands-on skills with a trainer.','good');setTimeout(trDetail,1100)})};
+  if($('#trReady'))$('#trReady').onclick=e=>run(e.target,$('#trReadyMsg'),()=>sb.rpc('training_ready',{p_assignment:a.id}),'Your manager has been told you’re ready.');
+  if($('#trPractice')){const pid=uuid();$('#trPractice').onclick=e=>{const items=[...el.querySelectorAll('[data-trit]:checked')].map(x=>+x.dataset.trit),note=$('#trNote').value.trim();
+    if(!items.length&&!note)return banner($('#trMgrMsg'),'Tick what they practiced or add a note.','bad');
+    run(e.target,$('#trMgrMsg'),()=>sb.rpc('training_practice_add',{p_id:pid,p_assignment:a.id,p_items:items,p_note:note}),'Practice recorded.')}}
+  if($('#trSign'))$('#trSign').onclick=e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to sign off';return}
+    run(b,$('#trMgrMsg'),()=>sb.rpc('training_decide',{p_assignment:a.id,p_decision:'signoff',p_note:$('#trNote').value.trim()}),'✅ Signed off. Saved with your name and today’s date.')};
+  if($('#trReturn'))$('#trReturn').onclick=e=>{const note=$('#trNote').value.trim();if(!note)return banner($('#trMgrMsg'),'Write what they should work on in the note box first.','bad');
+    run(e.target,$('#trMgrMsg'),()=>sb.rpc('training_decide',{p_assignment:a.id,p_decision:'return',p_note:note}),'Returned. They’ll see your note.')};
+  if($('#trCancel'))$('#trCancel').onclick=e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to unassign';return}
+    sb.rpc('training_cancel',{p_assignment:a.id}).then(({error})=>{if(!error){tr.detail=null;trLoad()}})};
+}
+$('#trMain').addEventListener('click',e=>{if(e.target.closest('[data-trback]')){tr.detail=null;trLoad();window.scrollTo(0,0)}});
+async function trAssignForm(){
+  const el=$('#trMain');
+  const [{data:mods},{data:ppl}]=await Promise.all([sb.from('training_modules').select('id,title,area,stores,status,due_days,sort').order('sort'),sb.rpc('perf_people')]);
+  const ms=(mods||[]).filter(m=>m.status==='published'&&(m.stores||[]).includes(store)), here=(ppl||[]).filter(x=>(x.stores||[]).includes(store));
+  const drafts=(mods||[]).filter(m=>m.status!=='published'&&(m.stores||[]).includes(store)).length;
+  el.innerHTML=`<section class="card"><h3 style="margin:0 0 6px">Assign training · ${esc(store)}</h3>
+    ${ms.length?'':`<p class="hint">No published modules for ${esc(store)} yet${drafts?` (${drafts} draft${drafts>1?'s':''} waiting to be published)`:''}.</p>`}
+    <label class="f" for="trWho">Who</label><select id="trWho"><option value="">Pick a person</option>${here.map(x=>`<option value="${esc(x.id)}">${esc(x.full_name)} · ${esc(ROLE_NAMES[x.role]||x.role)}</option>`).join('')}</select>
+    <label class="f" for="trMod">Module</label><select id="trMod"><option value="">Pick a module</option>${Object.entries(TR_AREA).map(([k,l])=>{const g=ms.filter(m=>m.area===k);return g.length?`<optgroup label="${esc(l)}">${g.map(m=>`<option value="${esc(m.id)}" data-days="${m.due_days}">${esc(m.title)}</option>`).join('')}</optgroup>`:''}).join('')}</select>
+    <label class="f" for="trDueIn">Due date</label><input type="date" id="trDueIn" min="${pfToday()}">
+    <div class="banner" id="trAsMsg" hidden role="alert" style="margin-top:10px"></div>
+    <button type="button" class="primary" id="trAsGo" style="margin-top:12px">Assign</button></section>`;
+  let aid=uuid(), busy=false;
+  $('#trMod').onchange=e=>{const o=e.target.selectedOptions[0];if(o&&Number.isFinite(+o.dataset.days)&&+o.dataset.days>0&&!$('#trDueIn').value){const d=new Date(pfToday()+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+ +o.dataset.days);$('#trDueIn').value=d.toISOString().slice(0,10)}};
+  $('#trAsGo').onclick=async()=>{if(busy)return;const M=$('#trAsMsg'),who=$('#trWho').value,mod=$('#trMod').value;
+    if(!who)return banner(M,'Pick a person.','bad'); if(!mod)return banner(M,'Pick a module.','bad');
+    busy=true;const b=$('#trAsGo');b.disabled=true;b.textContent='Assigning…';
+    const {error}=await withTimeout(sb.rpc('training_assign',{p_id:aid,p_module:mod,p_employee:who,p_store:store,p_due:$('#trDueIn').value||null}),20000).catch(err=>({error:err}));
+    busy=false;b.disabled=false;b.textContent='Assign';
+    if(error)return banner(M,'Not assigned: '+friendly(error),'bad');
+    banner(M,`Assigned to ${$('#trWho').selectedOptions[0].textContent.split(' · ')[0]}. They’ll get a notification.`,'good'); aid=uuid(); $('#trMod').value=''; $('#trDueIn').value='';};
+}
+// modules list + editor
+async function trModules(){
+  const el=$('#trMain'), ed=can('training.edit');
+  const [{data,error},{data:set}]=await Promise.all([sb.from('training_modules').select('*').order('sort'),sb.from('training_settings').select('reminders').limit(1)]);
+  if(error){el.innerHTML=`<p class="empty">Couldn’t load modules (${esc(friendly(error))}).</p>`;return}
+  tr.modules=data||[]; tr.reminders=!!(set&&set[0]&&set[0].reminders);
+  el.innerHTML=(ed?`<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>Assignment reminders</b><div class="pfmeta">Daily nudge when training is due within 2 days or overdue.</div></div><button type="button" class="ghost" id="trRem" aria-pressed="${tr.reminders}" style="flex:none">${tr.reminders?'On':'Off'}</button></div></section>
+     <button type="button" class="ghost" data-trnew style="width:100%;margin-bottom:10px">＋ New module</button>`:`<p class="hint">You can explore every module here, including drafts. The Owner and GMs edit and publish them.</p>`)
+    +Object.entries(TR_AREA).map(([k,l])=>{const g=tr.modules.filter(m=>m.area===k);return g.length?`<h3 class="sech" style="margin:14px 0 6px">${esc(l)}</h3>`+g.map(m=>`<div class="pfrow"><b>${esc(m.title)}</b> ${trPill(m.status)}<div class="pfmeta">${(m.checklist||[]).length?(m.checklist.length+' skills'):'Lesson only'}${(m.quiz||[]).length?' · quiz':''} · ${esc((m.stores||[]).join(', '))}${/\[Add/.test(m.lesson)?' · <span class="trph">has placeholders</span>':''}</div><div class="pfacts"><button type="button" class="ghost" data-trprev="${esc(m.id)}">Preview</button>${ed?`<button type="button" class="ghost" data-tredit="${esc(m.id)}">Edit</button>`:''}</div></div>`).join(''):''}).join('');
+  if($('#trRem'))$('#trRem').onclick=async e=>{const on=!tr.reminders;e.target.disabled=true;const {error}=await sb.rpc('training_set_reminders',{p_on:on});e.target.disabled=false;if(!error){tr.reminders=on;e.target.textContent=on?'On':'Off';e.target.setAttribute('aria-pressed',on)}};
+}
+const trQuizText=q=>(q||[]).map(x=>'Q: '+x.q+'\n'+x.options.map((o,i)=>'- '+o+(i===x.answer?' *':'')).join('\n')).join('\n\n');
+function trQuizParse(t){const out=[];let cur=null;for(const raw of String(t||'').split('\n')){const l=raw.trim();if(!l)continue;
+  if(/^q[:.]/i.test(l)){cur={q:l.replace(/^q[:.]\s*/i,''),options:[],answer:-1};out.push(cur)}
+  else if(/^[-•]/.test(l)&&cur){let o=l.replace(/^[-•]\s*/,'');if(/\*\s*$/.test(o)){o=o.replace(/\s*\*\s*$/,'');cur.answer=cur.options.length}cur.options.push(o)}
+  else if(cur&&!cur.options.length)cur.q+=' '+l;}
+  return out}
+const trMediaText=m=>(m||[]).map(x=>(x.label||'')+' | '+(x.kind==='photo'?'photo:'+x.path:x.url)).join('\n');
+const trMediaParse=t=>String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const [a,b]=l.includes('|')?l.split('|').map(x=>x.trim()):['',l];return b.startsWith('photo:')?{kind:'photo',label:a,path:b.slice(6)}:{kind:'link',label:a,url:b}}).filter(x=>x.kind==='photo'?x.path:/^https?:\/\//.test(x.url));
+$('#trMain').addEventListener('click',async e=>{
+  const pv=e.target.closest('[data-trprev]'); if(pv){tr.detail={kind:'module',id:pv.dataset.trprev,preview:true};trDetail();window.scrollTo(0,0);return}
+  const ne=e.target.closest('[data-tredit],[data-trnew]'); if(!ne)return;
+  const m=ne.dataset.tredit?tr.modules.find(x=>x.id===ne.dataset.tredit):{id:null,area:'foh',title:'',lesson:'',media:[],quiz:[],pass_pct:80,checklist:[],stores:[...STORES],station_id:null,station_part:'shift',due_days:14,status:'draft'};
+  const {data:sts}=await sb.rpc('stations_list',{p_store:store});
+  const el=$('#trMain'); window.scrollTo(0,0);
+  el.innerHTML=`<p style="margin:0 0 8px"><button type="button" class="link" id="trEdBack">‹ Modules</button></p><section class="card"><h3 style="margin:0">${m.id?'Edit module':'New module'}</h3>
+    <label class="f" for="teTitle">Title</label><input type="text" id="teTitle" maxlength="100" value="${esc(m.title)}">
+    <label class="f" for="teArea">Training area</label><select id="teArea">${Object.entries(TR_AREA).map(([k,l])=>`<option value="${k}"${k===m.area?' selected':''}>${l}</option>`).join('')}</select>
+    <label class="f" id="teStLbl">Used at</label><div class="seg" id="teStores" role="group" aria-labelledby="teStLbl">${STORES.map(x=>`<button type="button" data-v="${esc(x)}" aria-pressed="${(m.stores||[]).includes(x)}">${esc(x)}</button>`).join('')}</div>
+    <label class="f" for="teLesson">Lesson</label><textarea id="teLesson" maxlength="8000" style="min-height:180px">${esc(m.lesson)}</textarea>
+    <p class="hint" style="margin:4px 0 0">Text in [square brackets starting with Add] shows highlighted as a placeholder to fill in.</p>
+    <label class="f" for="teMedia">Photos and video links <span class="hint" style="display:inline">(one per line: Label | https://…)</span></label><textarea id="teMedia" style="min-height:70px" placeholder="Shake machine cleaning | https://youtu.be/...">${esc(trMediaText(m.media))}</textarea>
+    <label class="ghost" style="display:flex;align-items:center;justify-content:center;margin-top:8px;cursor:pointer">📷 Add a photo<input type="file" accept="image/*" id="tePhoto" hidden></label>
+    <label class="f" for="teQuiz">Knowledge check (optional)</label><textarea id="teQuiz" style="min-height:110px" placeholder="Q: What temp do patties cook to?&#10;- 135°F&#10;- 155°F *">${esc(trQuizText(m.quiz))}</textarea>
+    <p class="hint" style="margin:4px 0 0">Start each question with Q:, each answer with -, and put * after the right answer.</p>
+    <label class="f" for="tePass">Passing score (%)</label><input type="number" id="tePass" min="0" max="100" value="${m.pass_pct}">
+    <label class="f" for="teChk">Hands-on checklist <span class="hint" style="display:inline">(one skill per line; leave empty for lesson-only)</span></label><textarea id="teChk" style="min-height:110px">${esc((m.checklist||[]).join('\n'))}</textarea>
+    <label class="f" for="teStation">Signing off also clears this station (${esc(store)})</label><select id="teStation"><option value="">None</option>${(sts||[]).filter(x=>x.active).map(x=>`<option value="${esc(x.id)}"${x.id===m.station_id?' selected':''}>${esc(x.side+' · '+x.name)}</option>`).join('')}</select>
+    <select id="tePart" style="margin-top:6px"><option value="shift"${m.station_part==='shift'?' selected':''}>Run it</option><option value="opening"${m.station_part==='opening'?' selected':''}>Opening</option><option value="closing"${m.station_part==='closing'?' selected':''}>Closing</option></select>
+    <label class="f" for="teDue">Due after assigning (days)</label><input type="number" id="teDue" min="1" max="120" value="${m.due_days}">
+    <div class="banner" id="teMsg" hidden role="alert" style="margin-top:10px"></div>
+    <div style="display:grid;gap:8px;margin-top:12px"><button type="button" class="ghost" data-tesave="draft">Save as draft</button><button type="button" class="primary" data-tesave="published">${m.status==='published'?'Save and keep published':'Publish'}</button></div></section>`;
+  let mid=m.id||uuid(), busy=false;
+  $('#trEdBack').onclick=()=>{tr.detail=null;trLoad()};
+  $('#teStores').onclick=ev=>{const b=ev.target.closest('button');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
+  $('#tePhoto').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;const M=$('#teMsg');banner(M,'Uploading photo…','good');
+    const sh=await shrink(f);if(!sh)return banner(M,'That photo couldn’t be read.','bad');
+    const path=`${mid}/${uuid()}.jpg`;const up=await sb.storage.from('training-media').upload(path,sh.blob,{contentType:'image/jpeg',upsert:false});
+    if(up.error)return banner(M,'Photo not uploaded: '+friendly(up.error),'bad');
+    $('#teMedia').value=($('#teMedia').value.trim()?$('#teMedia').value.trim()+'\n':'')+'Photo | photo:'+path; banner(M,'Photo added. Save to keep it.','good')};
+  el.querySelectorAll('[data-tesave]').forEach(b=>b.onclick=async()=>{if(busy)return;const M=$('#teMsg');
+    const title=$('#teTitle').value.trim(), stores=[...el.querySelectorAll('#teStores [aria-pressed=true]')].map(x=>x.dataset.v);
+    const quiz=trQuizParse($('#teQuiz').value);
+    if(!title)return banner(M,'Add a title.','bad'); if(!stores.length)return banner(M,'Pick at least one store.','bad');
+    const bad=quiz.findIndex(q=>q.options.length<2||q.answer<0); if(bad>=0)return banner(M,`Question ${bad+1} needs at least two answers and a * after the right one.`,'bad');
+    busy=true;const lbl=b.textContent;b.disabled=true;b.textContent='Saving…';
+    const {error}=await withTimeout(sb.rpc('training_save_module',{p_id:mid,p_area:$('#teArea').value,p_title:title,p_lesson:$('#teLesson').value,p_media:trMediaParse($('#teMedia').value),
+      p_quiz:quiz,p_pass:+$('#tePass').value||80,p_checklist:$('#teChk').value.split('\n').map(x=>x.trim()).filter(Boolean),p_stores:stores,p_station:$('#teStation').value||null,p_part:$('#tePart').value,p_due:+$('#teDue').value||14,p_status:b.dataset.tesave}),20000).catch(err=>({error:err}));
+    busy=false;b.disabled=false;b.textContent=lbl;
+    if(error)return banner(M,'Not saved: '+friendly(error)+' Your edits are still here.','bad');
+    banner(M,b.dataset.tesave==='published'?'Published. Managers can assign it now.':'Saved as a draft.','good');});
+});
+// Training in My Performance
+async function trPerfHtml(emp){
+  const {data}=await sb.rpc('training_list',emp?{p_employee:emp}:{}).then(x=>x,()=>({data:null}));
+  if(!data)return '';
+  const open=data.filter(a=>a.status!=='signed_off'), done=data.filter(a=>a.status==='signed_off');
+  const next=open.slice().sort((a,b)=>String(a.due_date||'9').localeCompare(String(b.due_date||'9')))[0];
+  return `<section class="card"><h2 style="margin:0 0 6px;font-size:18px">🎓 Training modules</h2>
+    <p class="pfline">${done.length} signed off · ${open.filter(a=>a.status!=='assigned').length} in progress · ${open.filter(a=>a.status==='assigned').length} not started</p>
+    ${next?`<div class="pfnext"><b>Next:</b> ${esc(next.title)} (${TR_ST[next.status]})${next.due_date?' · due '+esc(pfDay(next.due_date)):''}${next.return_note?` · work on: ${esc(next.return_note)}`:''}</div>`:''}
+    ${data.length?`<details><summary>See all (${data.length})</summary>${data.map(a=>`<div class="pfrow"><b>${esc(a.title)}</b> ${trPill(a.status)}<div class="pfmeta">${trDue(a)}</div></div>`).join('')}</details>`:'<p class="hint" style="margin:0">No training modules assigned yet.</p>'}
+    ${emp?'':`<p style="margin:8px 0 0"><button type="button" class="link" data-go="training">Open Training</button></p>`}</section>`;
+}
+
 // ---------- Store snapshot (Owner and GM) ----------
 let snapSeq=0;
 async function renderSnap(){
@@ -2955,7 +3179,8 @@ async function loadPeople(){
   renderPeople();
 }
 function renderPeople(){
-  const pend=staff.filter(p=>p.status==='pending'&&can('people.manage'));
+  const here=staff.filter(p=>!store||['owner','gm'].includes(p.role)||(p.stores||[]).includes(store)||(!(p.stores||[]).length&&p.home_store===store));
+  const pend=here.filter(p=>p.status==='pending'&&can('people.manage'));
   $('#pendingCount').textContent=pend.length; $('#pendingCount').hidden=!pend.length;
   const storesOf=p=>['owner','gm'].includes(p.role)?'All stores':(p.stores||[]).join(', ')||'No store yet';
   const card=p=>`<div class="person" id="p-${esc(p.id)}">
@@ -2966,7 +3191,7 @@ function renderPeople(){
       ${canEdit(p)||(can('stars.award')&&p.status==='active'&&p.id!==me.id)?`<div class="acts">${can('stars.award')&&p.status==='active'&&p.id!==me.id?`<button type="button" class="ghost givestar" data-star="${esc(p.id)}">⭐ Give star</button>`:''}${canEdit(p)?`<button type="button" class="ghost" data-edit="${esc(p.id)}">${p.status==='pending'?'Review':'Edit'}</button>`:''}</div>`:''}
       ${editing===p.id?editorHTML(p):''}
     </div>`;
-  const groups=[['Waiting for approval',pend],['Active',staff.filter(p=>p.status==='active')],['Suspended or deactivated',staff.filter(p=>['suspended','deactivated'].includes(p.status))]];
+  const groups=[['Waiting for approval',pend],['Active',here.filter(p=>p.status==='active')],['Suspended or deactivated',here.filter(p=>['suspended','deactivated'].includes(p.status))]];
   $('#peopleList').innerHTML=groups.filter(([,l])=>l.length).map(([h,l])=>`<section class="card"><h2>${esc(h)}</h2>${l.map(card).join('')}</section>`).join('')||'<p class="empty">No one yet.</p>';
   $('#peopleHint').textContent=can('people.manage')
     ?(profile.role==='owner'?'You can change anyone except yourself. Every change is recorded in the audit log.':'You can manage Lead Managers, Shift Managers and Crew. Only an Owner can change Owner or General Manager accounts. Every change is recorded.')

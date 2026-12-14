@@ -153,3 +153,20 @@ ends if that report isn't in yet. Anyone with shift report access can still subm
 ## Announcement reactions and read receipts
 Run `anncx.sql` once. Everyone can react (👍 ❤️ 🔥 😂 👀) and sees counts. Opening News marks announcements as read.
 The poster and managers who can post at that store see "Seen by X of Y" and tap it for who has and hasn't read it.
+
+## Shift report notifications
+Run `rpnotify.sql` once (after `reports.sql`). Owners and General Managers get a phone notification for every shift report.
+A report with a handoff also notifies the other managers at that store.
+
+## One store at a time
+Shift reports, work orders, Gold Stars, People, News, tasks, schedule, write-ups and the managers' chat show only the store
+picked at the top. Company-wide announcements show under every store. Owners and GMs are listed under every store in People.
+
+## Training
+Run `training_modules.sql` once (after `perf.sql`). It adds 22 starter modules as drafts, with `[Add store procedure here]`
+placeholders. More → Training:
+- **My training:** assigned modules, the lesson and knowledge check, and "I'm ready for checkoff".
+- **Team / Assign** (Shift Manager and up): assign published modules, record hands-on practice, return with a note, sign off.
+- **Modules:** Owners and GMs edit, preview, choose stores and publish. Managers can explore drafts. Assignment reminders are
+  off until you turn them on there.
+Sign-off of a module linked to a station also clears that station in My Performance.
