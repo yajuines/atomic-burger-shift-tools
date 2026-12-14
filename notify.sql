@@ -144,7 +144,7 @@ begin
           where p.status = 'active' and p.id <> new.author_id
             and public.user_has_perm(p.id, 'announcements.read')
             and (new.store is null or public.user_can_store(p.id, new.store))),
-    'News · ' || coalesce(new.store, 'All stores'), left(new.title, 120), '#news', 'news');
+    left(new.title, 120), left(coalesce(nullif(new.body, ''), new.title), 180), '#news', 'news');
   return null;
 end $$;
 drop trigger if exists notify_announcement on public.announcements;
