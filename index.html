@@ -279,7 +279,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
   <div class="wrap">
     <div class="top">
       <div class="hb"><img src="logo.png" alt="" width="44" height="44" class="hlogo" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='logo.png?r='+Date.now()}"><div><div class="brand">Atomic Burger Team</div><h1 id="storeTitle">Sign in</h1></div></div>
-      <div class="who" id="whoBox" hidden><div id="whoName"></div><button type="button" id="signOut">Sign out</button></div>
+      <div class="who" id="whoBox" hidden><div id="whoName"></div><button type="button" id="signOut" hidden>Sign out</button></div>
     </div>
     <div class="stores" role="group" aria-label="Store" id="storeBtns" hidden>
       <button type="button" data-store="Baton Rouge" aria-pressed="false">Baton Rouge</button>
@@ -828,7 +828,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-14.000800';
+const APP_VERSION='2026-12-14.002136';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -869,7 +869,7 @@ function show(v){
   VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);
   const inApp=v==='app';
   $('#storeBtns').hidden=!inApp; $('#hdrPad').hidden=inApp; $('#foot').hidden=!inApp;
-  $('#whoBox').hidden=!(v==='app'||v==='pending'); $('#bnav').hidden=!inApp; hideSplash();
+  $('#whoBox').hidden=!(v==='app'||v==='pending'); $('#signOut').hidden=v!=='pending'; $('#bnav').hidden=!inApp; hideSplash();
   if(!inApp){document.documentElement.style.removeProperty('--store');$('#storeTitle').textContent=v==='pending'?'Almost in':'Sign in'}
 }
 
