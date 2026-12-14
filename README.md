@@ -170,3 +170,8 @@ placeholders. More → Training:
 - **Modules:** Owners and GMs edit, preview, choose stores and publish. Managers can explore drafts. Assignment reminders are
   off until you turn them on there.
 Sign-off of a module linked to a station also clears that station in My Performance.
+
+## Tasks for the people on the schedule
+Run `taskshift.sql` once (after `tasks.sql` and `homebase.sql`). Store-wide and role tasks show, notify and can be marked done
+only by people on that day's Homebase schedule at that store. Tasks for a named person stay theirs, and managers who assign
+tasks can still mark any task done. If a store has no shifts in the app for that day, tasks show to everyone as before.
