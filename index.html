@@ -881,7 +881,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-15.121844';
+const APP_VERSION='2026-12-15.122100';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1039,7 +1039,7 @@ async function route(force){
     profile=data;
   }
   $('#whoName').textContent=profile?.full_name||me.email;
-  {const rl=profile?.status==='active'?(ROLE_NAMES[profile.role]||''):'';$('#whoRole').textContent=rl;$('#whoRole').hidden=!rl}
+  {const rl=profile?.status==='active'?((profile.title||'').trim()||ROLE_NAMES[profile.role]||''):'';$('#whoRole').textContent=rl;$('#whoRole').hidden=!rl}
   if(!profile||profile.status!=='active'){
     const st=profile?.status;
     $('#pendTitle').textContent=st==='suspended'?'Access paused':st==='deactivated'?'Access turned off':'Waiting for approval';
@@ -3285,7 +3285,7 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
- ['2026-12-15','Your position (Crew, Shift Manager, etc.) now shows under your name at the top.','all'],
+ ['2026-12-15','Your position (Crew, Shift Manager, etc.) or job title now shows under your name at the top.','all'],
  ['2026-12-14','Training modules now show as cards with a cover photo, badges and a View module button.','all'],
  ['2026-12-14','Announcements can have photos and formatting: bold, bullets, numbered lists and bigger text.','all'],
  ['2026-12-14','New: What’s new page (this one) in More.','all'],
