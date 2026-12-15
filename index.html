@@ -28,6 +28,7 @@ header h1{font-size:34px}
 .hb{display:flex;gap:10px;align-items:center}.hlogo{width:44px;height:44px;border-radius:50%;background:#fff;flex:none}
 header .brand{font-size:13px;opacity:.85}
 header .who{font-size:13px;text-align:right;opacity:.9}
+header .who #whoName{font-weight:700;opacity:1}header .who #whoRole{font-size:12px;contain:inline-size;line-height:1.25;opacity:.85;margin-top:1px}
 header .who button{background:transparent;border:1.5px solid rgba(255,255,255,.6);color:#fff;border-radius:8px;min-height:36px;padding:0 10px;margin-top:4px;font-size:13px;font-weight:600}
 .stores{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:14px 0 0}
 .stores button{min-height:52px;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:12px 12px 0 0;font-weight:700;font-size:16px;border-bottom:0;padding:0 4px;line-height:1.15}
@@ -311,7 +312,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
   <div class="wrap">
     <div class="top">
       <div class="hb"><img src="logo.png" alt="" width="44" height="44" class="hlogo" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='logo.png?r='+Date.now()}"><div><div class="brand">Atomic Burger Team</div><h1 id="storeTitle">Sign in</h1></div></div>
-      <div class="who" id="whoBox" hidden><div id="whoName"></div><button type="button" id="signOut" hidden>Sign out</button></div>
+      <div class="who" id="whoBox" hidden><div id="whoName"></div><div id="whoRole" hidden></div><button type="button" id="signOut" hidden>Sign out</button></div>
     </div>
     <div class="stores" role="group" aria-label="Store" id="storeBtns" hidden>
       <button type="button" data-store="Baton Rouge" aria-pressed="false">Baton Rouge</button>
@@ -880,7 +881,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-14.164333';
+const APP_VERSION='2026-12-15.121844';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1038,6 +1039,7 @@ async function route(force){
     profile=data;
   }
   $('#whoName').textContent=profile?.full_name||me.email;
+  {const rl=profile?.status==='active'?(ROLE_NAMES[profile.role]||''):'';$('#whoRole').textContent=rl;$('#whoRole').hidden=!rl}
   if(!profile||profile.status!=='active'){
     const st=profile?.status;
     $('#pendTitle').textContent=st==='suspended'?'Access paused':st==='deactivated'?'Access turned off':'Waiting for approval';
@@ -3283,6 +3285,7 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+ ['2026-12-15','Your position (Crew, Shift Manager, etc.) now shows under your name at the top.','all'],
  ['2026-12-14','Training modules now show as cards with a cover photo, badges and a View module button.','all'],
  ['2026-12-14','Announcements can have photos and formatting: bold, bullets, numbered lists and bigger text.','all'],
  ['2026-12-14','New: What’s new page (this one) in More.','all'],
