@@ -194,3 +194,6 @@ Run `todo.sql` once. Managers and up get a "My to-do" card on Home. Each list is
 
 ## Store calendar (calendar.sql)
 Run `calendar.sql` once. Everyone sees their store's events plus company-wide ones under More → Calendar, and Home shows a "Coming up" card. Only the Owner and GMs can add, edit or delete events.
+
+## Task photo fix (taskphoto.sql)
+Run `taskphoto.sql` once if completing a task with a photo shows "permission denied for table task_defs".
