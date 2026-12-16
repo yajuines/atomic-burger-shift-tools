@@ -197,3 +197,6 @@ Run `calendar.sql` once. Everyone sees their store's events plus company-wide on
 
 ## Task photo fix (taskphoto.sql)
 Run `taskphoto.sql` once if completing a task with a photo shows "permission denied for table task_defs".
+
+## Announcement audiences (annaudience.sql)
+Run `annaudience.sql` once. Announcements can then go to a location, a role, or both (for example "Baton Rouge crew only" or "All managers"), plus a custom mix. The server enforces it: only the chosen people can read it or get the notification. Owners, GMs and the author always see every announcement.

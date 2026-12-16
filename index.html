@@ -549,6 +549,10 @@ body:has(#v-auth:not([hidden])) .storebg,body:has(#v-setup:not([hidden])) .store
 body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bottom:min(38vw,300px)}
 .auth{background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh2);padding:24px 20px}
 @media (max-width:480px){.auth{border:0;box-shadow:none;background:transparent;padding:8px 0}}
+.audchip{display:inline-flex;align-items:center;font-size:12px;font-weight:600;border-radius:4px;padding:1px 7px;background:var(--acc-soft,#fbeeeb);color:var(--acc,#c8402a)}
+.audcustom{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px 16px;margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm,6px);background:var(--page,#f5f6f8)}
+.audcustom b{display:block;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.audcustom .check{min-height:36px}
 </style>
 </head>
 <body>
@@ -857,6 +861,11 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
         <div id="nThumbs" class="annthumbs"></div>
         <label class="ghost addphoto" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">Add photos<input type="file" id="nPhotos" accept="image/*" multiple hidden></label>
         <label class="f" for="nStore">Who sees it</label><select id="nStore"></select>
+        <div class="audcustom" id="nCustom" hidden>
+          <div class="audcol"><b>Locations</b><div id="nCustStores"></div></div>
+          <div class="audcol"><b>Roles</b><div id="nCustRoles"></div></div>
+        </div>
+        <p class="hint" id="nAudHint" style="margin:6px 0 0"></p>
         <div style="margin-top:14px"><button type="button" class="primary" id="nPost">Post announcement</button></div>
       </section>
       <div id="newsList"></div>
@@ -1188,7 +1197,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-16.165001';
+const APP_VERSION='2026-12-16.165612';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -2060,7 +2069,7 @@ function renderHome(){
   const freshS=myS.filter(x=>x.created_at>seenS), monthS=myS.filter(x=>monthOf(x.created_at)===l.date.slice(0,7)).length;
   const hs=$('#homeStar'); hs.hidden=!freshS.length&&!monthS;
   hs.innerHTML=freshS.length?`<b>New Gold Star from ${esc(freshS[0].awarded_name)}</b>${esc(freshS[0].reason)}`:`<b>${monthS} Gold Star${monthS>1?'s':''} this month</b>Keep it up.`;
-  const n=(typeof news!=='undefined'?news:[]).filter(a=>!a.store||!store||a.store===store);
+  const n=(typeof news!=='undefined'?news:[]).filter(annInStore);
   $('#homeNewsWrap').hidden=!can('announcements.read');
   $('#homeNews').innerHTML=n.length?n.slice(0,2).map(a=>`<button type="button" class="hnews" data-go="news"><span class="meta">${a.store?esc(a.store):'All stores'} · ${when(a.created_at)}</span><b>${esc(a.title)}</b>${a.body?`<span class="hb2">${esc(a.body.slice(0,140))}${a.body.length>140?'…':''}</span>`:''}</button>`).join(''):'<p class="hint">No announcements yet.</p>';
 }
@@ -2834,18 +2843,55 @@ function renderNews(){
   $('#newsCount').textContent=unread; $('#newsCount').hidden=!unread||tab==='news';
   const canPost=can('announcements.post');
   $('#newsCompose').hidden=!canPost;
-  if(canPost&&!$('#nStore').dataset.ready){
-    $('#nStore').innerHTML=opts([...(isAdmin()?[['','Whole company']]:[]),...myStores().map(x=>[x,x])],'');
-    $('#nStore').dataset.ready='1';
-  }
-  const vis=news.filter(a=>!a.store||!store||a.store===store);
+  if(canPost&&!$('#nStore').dataset.ready){annSetup();$('#nStore').dataset.ready='1'}
+  const vis=news.filter(annInStore);
   $('#newsList').innerHTML=vis.length?vis.map(a=>`<article class="entry" style="border-left-color:${a.store?COLORS[a.store]:'var(--acc)'}">
-    <div class="meta"><span class="storetag ${stCls(a.store)}">${esc(a.store||'Whole company')}</span><span>${esc(when(a.created_at))} · ${esc(a.author_name||'Manager')}</span>${a.created_at>s&&a.author_id!==me.id?'<span class="chip act">New</span>':''}</div>
+    <div class="meta"><span class="storetag ${stCls(a.audience_stores&&a.audience_stores.length>1?null:(a.store||(a.audience_stores||[])[0]))}">${esc(annStores(a))}</span>${annRoles(a)?`<span class="audchip">${esc(annRoles(a))}</span>`:''}<span>${esc(when(a.created_at))} · ${esc(a.author_name||'Manager')}</span>${a.created_at>s&&a.author_id!==me.id?'<span class="chip act">New</span>':''}</div>
     <h3>${esc(a.title)}</h3>${a.body?`<div class="annbody">${fmtBody(a.body)}</div>`:''}${annImgs(a)}
     ${newsExtras(a)}
     ${(can('announcements.post')&&(isAdmin()||a.author_id===me.id))?`<button type="button" class="link" data-del="${esc(a.id)}">Delete</button>`:''}
   </article>`).join(''):'<p class="empty">No announcements yet.</p>';
 }
+
+// ---------- Announcement audiences: by location and role ----------
+const MGR_ROLES=['shift_manager','lead_manager','gm','owner'];
+const AUD_ROLES=[['crew','Crew'],['shift_manager','Shift Managers'],['lead_manager','Lead Managers'],['gm','GMs and Owner']];
+const sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+function annPresets(){
+  const out=[], sts=myStores();
+  if(isAdmin()){out.push(['Company',[['co|all','Everyone, all locations'],['co|mgr','All managers, all locations'],['co|crew','All crew, all locations']]])}
+  sts.forEach(st=>out.push([st,[[`${st}|all`,`All ${st} employees`],[`${st}|mgr`,`${st} managers only`],[`${st}|crew`,`${st} crew only`]]]));
+  out.push(['Other',[['custom','Custom audience…']]]);
+  return out;
+}
+function annSetup(){
+  const sel=$('#nStore'), def=store&&myStores().includes(store)?`${store}|all`:(isAdmin()?'co|all':`${myStores()[0]}|all`);
+  sel.innerHTML=annPresets().map(([g,items])=>`<optgroup label="${esc(g)}">${items.map(([v,l])=>`<option value="${esc(v)}"${v===def?' selected':''}>${esc(l)}</option>`).join('')}</optgroup>`).join('');
+  $('#nCustStores').innerHTML=myStores().map(st=>`<label class="check"><input type="checkbox" data-aust="${esc(st)}"${st===store?' checked':''}> ${esc(st)}</label>`).join('');
+  $('#nCustRoles').innerHTML=AUD_ROLES.map(([r,l])=>`<label class="check"><input type="checkbox" data-aurole="${r}" checked> ${esc(l)}</label>`).join('');
+  annHint();
+}
+function annAudience(){
+  const v=$('#nStore').value||'';
+  if(v!=='custom'){const [st,k]=v.split('|'); const roles=k==='mgr'?MGR_ROLES:k==='crew'?['crew']:null; return {store:st==='co'?null:st,stores:null,roles}}
+  const sts=[...document.querySelectorAll('#nCustStores [data-aust]:checked')].map(x=>x.dataset.aust), rs=[...document.querySelectorAll('#nCustRoles [data-aurole]:checked')].map(x=>x.dataset.aurole);
+  if(!sts.length)return {error:'Pick at least one location.'}; if(!rs.length)return {error:'Pick at least one role.'};
+  const roles=rs.length===AUD_ROLES.length?null:rs.flatMap(r=>r==='gm'?['gm','owner']:[r]);
+  if(sts.length===1)return {store:sts[0],stores:null,roles};
+  if(isAdmin()&&sameSet(sts,STORES))return {store:null,stores:null,roles};
+  return {store:null,stores:sts,roles};
+}
+function annStores(a){return a.audience_stores?a.audience_stores.join(' + '):(a.store||'All locations')}
+function annRoles(a){const r=a.audience_roles; if(!r||!r.length)return ''; if(sameSet(r,MGR_ROLES))return 'Managers'; if(sameSet(r,['crew']))return 'Crew';
+  return AUD_ROLES.filter(([k])=>r.includes(k)).map(([,l])=>l).join(', ')}
+function annInStore(a){return !store||(a.audience_stores?a.audience_stores.includes(store):(!a.store||a.store===store))}
+function annHint(){
+  const a=annAudience(); $('#nCustom').hidden=$('#nStore').value!=='custom';
+  const who=annRoles({audience_roles:a.roles});
+  $('#nAudHint').textContent=a.error?a.error:`Only ${who?who.toLowerCase():'everyone'} at ${annStores({store:a.store,audience_stores:a.stores}).replace('All locations','every location')} will see it and get a notification. Owners and GMs always see every announcement.`;
+}
+$('#nStore').addEventListener('change',annHint);
+$('#nCustom').addEventListener('change',annHint);
 
 // ---------- Announcement formatting and photos ----------
 // Stored as plain text with simple marks: **bold**, *italic*, "- " bullets, "1. " numbers, "# " large, "## " medium.
@@ -2897,16 +2943,18 @@ $('#nPost').addEventListener('click',async()=>{
   if(!title)return banner(B,'Add a title.','bad');
   posting=true; $('#nPost').disabled=true; $('#nPost').textContent='Posting…';
   try{
-    const store=$('#nStore').value||null, id=$('#nPost').dataset.id||($('#nPost').dataset.id=uuid()), photo_paths=[];
+    const aud=annAudience(); if(aud.error){banner(B,aud.error,'bad');return}
+    const store=aud.store, id=$('#nPost').dataset.id||($('#nPost').dataset.id=uuid()), photo_paths=[];
     for(let i=0;i<anFiles.length;i++){
       $('#nPost').textContent=`Uploading photo ${i+1} of ${anFiles.length}…`;
       const sm=await shrink(anFiles[i].file); if(!sm)throw new Error('One of the photos could not be read. Remove it and try again.');
-      const path=`${store?slugOf(store):'company'}/${id}/${i+1}.jpg`;
+      const path=`${store?slugOf(store):aud.stores&&!isAdmin()?slugOf(aud.stores[0]):'company'}/${id}/${i+1}.jpg`;
       const {error:ue}=await withTimeout(sb.storage.from(AN_BUCKET).upload(path,sm.blob,{contentType:sm.type,upsert:true}),60000);
       if(ue)throw ue; photo_paths.push(path);
     }
     $('#nPost').textContent='Posting…';
     const row={id,title,body,store}; if(photo_paths.length)row.photo_paths=photo_paths;
+    if(aud.stores)row.audience_stores=aud.stores; if(aud.roles)row.audience_roles=aud.roles;
     const {error}=await withTimeout(sb.from('announcements').insert(row),20000);
     if(error&&error.code!=='23505')throw error;
     $('#nTitle').value='';$('#nBody').value='';delete $('#nPost').dataset.id; anFiles.forEach(x=>URL.revokeObjectURL(x.url)); anFiles=[]; nThumbs(); nPreview();
@@ -3686,6 +3734,7 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+ ['2026-12-16','Announcements can now go to specific roles and locations, like Baton Rouge managers only or Prairieville crew only.','mgr'],
  ['2026-12-16','New loading screen: burgers flipping on the grill and fries in the fryer.','all'],
  ['2026-12-16','The app no longer zooms in when you pinch, double-tap or tap a text box.','all'],
  ['2026-12-16','New professional look: Inter font, a slim top bar with a store dropdown, a dashboard on Home with key numbers for your role, and a collapsible sidebar on laptops.','all'],
