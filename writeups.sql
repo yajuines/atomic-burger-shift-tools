@@ -126,3 +126,5 @@ grant execute on function public.create_writeup(uuid, uuid, text, date, text, te
 grant execute on function public.review_writeup(uuid, text, text) to authenticated;
 grant execute on function public.acknowledge_writeup(uuid, text) to authenticated;
 grant execute on function public.writeup_targets() to authenticated;
+
+-- Deleting write-ups (GM and Owner): see attendance.sql, which defines public.delete_writeup.

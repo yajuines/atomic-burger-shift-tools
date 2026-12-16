@@ -553,6 +553,38 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
 .audcustom{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px 16px;margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm,6px);background:var(--page,#f5f6f8)}
 .audcustom b{display:block;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
 .audcustom .check{min-height:36px}
+
+/* Attendance */
+.attcard{border-left:3px solid var(--acc)}
+.atthead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.atthead .kl{display:block;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.attwhen{display:block;font-size:22px;font-weight:700;margin:2px 0}
+.attsub{font-size:14px;color:var(--mute)}
+.latebtn{background:var(--acc);color:#fff;border:0;border-radius:var(--r-sm);min-height:52px;padding:0 22px;font-size:17px;font-weight:700;flex:0 0 auto}
+.attnote{margin:0;font-size:14px;color:var(--ink);background:var(--page);border-radius:var(--r-sm);padding:8px 10px}
+.attform{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.whys{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.whys button{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:14px}
+.whys button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.arow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.arow:last-child{border-bottom:0}
+.arow .an{font-weight:600}.arow .as{font-size:13px;color:var(--mute);margin-top:2px}
+.arow .aact{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center}
+.arow .aact input{width:140px;min-height:40px}
+.arow .aact button{min-height:40px;padding:0 12px}
+.apts{font-size:22px;font-weight:700;min-width:44px;text-align:right}
+.astat{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:8px 0 12px}
+.astat div{background:var(--page);border-radius:var(--r-sm);padding:10px}
+.astat b{display:block;font-size:22px}.astat span{font-size:12px;color:var(--mute)}
+.chip.a-pending{color:var(--low)}.chip.a-confirmed{color:var(--out)}.chip.a-on_time,.chip.a-excused{color:var(--ok)}.chip.a-expired{color:var(--mute)}
+.thrrow{display:grid;grid-template-columns:90px 1fr 44px;gap:8px;margin-bottom:8px}
+/* Home: two independent columns on laptops, so cards don't leave gaps */
+#view-home>.hcols{display:contents}
+@media (min-width:1000px){
+  #view-home>.hcols{display:grid;grid-column:1/-1;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 16px;align-items:start;order:5}
+  #view-home>.hcols>.hcol{display:flex;flex-direction:column;min-width:0}
+  #view-home>#attCard{grid-column:1/-1;order:0}
+}
 </style>
 </head>
 <body>
@@ -667,6 +699,7 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
         <div class="hirow"><div><h2 id="hiText">Hi!</h2><p id="hiDate"></p></div><span class="dashrole" id="dashRole"></span></div>
         <p class="line" id="hiLine"></p>
       </section>
+      <section class="card attcard" id="attCard" hidden aria-label="Today's shift"></section>
       <section class="kpis" id="kpis" aria-label="Today at a glance" hidden></section>
       <section class="card" id="todoCard" hidden>
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 style="margin:0">My to-do</h2><span class="hint" style="margin:0">Private to you</span></div>
@@ -693,7 +726,7 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
       </section>
       <button type="button" class="homestar" id="homeStar" data-go="stars" hidden></button>
       <section class="card" id="spHome" hidden><h3 class="sech" style="margin-top:0" id="spHomeHead">Store progress</h3><div id="spHomeBody"></div></section>
-      <section class="card">
+      <section class="card" id="homeTasksCard">
         <h3 class="sech" id="homeTaskHead" style="margin-top:0">Today</h3>
         <div id="homeTasks"></div>
       </section>
@@ -773,6 +806,7 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
       <button type="button" data-tab="writeups" hidden>Write-ups<span class="badge" id="wuCount" hidden></span></button>
       <button type="button" data-tab="people" hidden>People<span class="badge" id="pendingCount" hidden></span></button>
       <button type="button" data-tab="audit" hidden>Audit log</button>
+      <button type="button" data-tab="attendance" hidden>Attendance</button>
       <button type="button" data-tab="stars" hidden>Gold Stars<span class="badge" id="starCount" hidden></span></button>
       <button type="button" data-tab="reports" hidden>Shift reports<span class="badge" id="rpCount" hidden></span></button>
       <button type="button" data-tab="workorders" hidden>Work orders<span class="badge" id="woCount" hidden></span></button>
@@ -895,6 +929,12 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
       </div>
     </div>
 
+    <div id="view-attendance" hidden>
+      <h2 class="sech" style="margin-top:4px">Attendance <span class="storetag" id="attStoreTag"></span></h2>
+      <div class="seg" id="attSeg" role="group" aria-label="Attendance sections"></div>
+      <div class="banner" id="attMsg" hidden role="alert"></div>
+      <div id="attBody" style="margin-top:12px"></div>
+    </div>
     <div id="view-writeups" hidden>
       <section class="card" id="wuCompose" hidden>
         <h2 id="wuTitle">Write someone up</h2>
@@ -1122,6 +1162,7 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
     <div id="view-perf" hidden>
       <h2 class="sech" style="margin-top:4px">My performance</h2>
       <p class="hint">Only you and your managers can see this.</p>
+      <section class="card" id="pfAtt" hidden></section>
       <div class="seg" id="pfPeriod" role="group" aria-label="Period"><button type="button" data-v="week" aria-pressed="true">Week</button><button type="button" data-v="month" aria-pressed="false">Month</button></div>
       <div class="pfnav"><button type="button" class="ghost" id="pfPrev">‹ Earlier</button><b id="pfRange"></b><button type="button" class="ghost" id="pfNext">Later ›</button></div>
       <div id="pfBody"><p class="empty">Loading…</p></div>
@@ -1197,7 +1238,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-16.165612';
+const APP_VERSION='2026-12-16.171639';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1370,7 +1411,7 @@ async function route(force){
   $('#globalMsg').hidden=$('#globalMsg').classList.contains('bad')?true:$('#globalMsg').hidden;
   show('app');
   $('#subName').textContent=profile.full_name||me.email;
-  const TAB_PERM={writeups:['announcements.read','writeups.document','writeups.recommend','writeups.issue'],prep:['prep.record'],saved:['prep.view'],news:['announcements.read'],msgs:['messages.send','messages.read_all'],people:['people.view','people.manage'],audit:['audit.view'],team:['perf.manage'],reports:['reports.submit','reports.review'],workorders:['workorders.submit','workorders.manage']};
+  const TAB_PERM={writeups:['announcements.read','writeups.document','writeups.recommend','writeups.issue'],prep:['prep.record'],saved:['prep.view'],news:['announcements.read'],msgs:['messages.send','messages.read_all'],people:['people.view','people.manage'],attendance:['attendance.manage'],audit:['audit.view'],team:['perf.manage'],reports:['reports.submit','reports.review'],workorders:['workorders.submit','workorders.manage']};
   $$('.tabs [data-tab]').forEach(b=>b.hidden=!(TAB_PERM[b.dataset.tab]||[]).some(can));
   if(can('people.manage'))loadPeople();
   loadWriteups(); $('#wuDate').value=$('#wuDate').value||bizNow().date; $('#wuDate').max=local().date;
@@ -1855,6 +1896,7 @@ const ICON={
   ops:'<path d="M4 9.5 5.5 5h13L20 9.5"/><path d="M4 9.5h16v1a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0z"/><path d="M5.5 12.5V20h13v-7.5"/><path d="M10 20v-4.5h4V20"/>',
   collapse:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9 4.5v15M15 10l-2 2 2 2"/>',
   expand:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9 4.5v15M13 10l2 2-2 2"/>',
+  attendance:'<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 3h5"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M6 18l1.4-1.4M16.6 7.4 18 6"/>',
   home:'<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>',
   news:'<path d="M4 7.5h3.5L15 4v16l-7.5-3.5H4z"/><path d="M18 9.5a3.5 3.5 0 0 1 0 5"/>',
@@ -1892,14 +1934,14 @@ const MORE_ITEMS=[
   ['stars','Gold Stars','Your stars and recognition'],
   ['prep','Prep tracker','Record prep and see saved entries'],
   ['reports','Shift reports','Submit and review end-of-shift reports'],['workorders','Work orders','Maintenance, supplies and tech requests'],
-  ['writeups','Write-ups',''],['people','People','Approve staff, roles and stores'],['audit','Audit log','Every access change, with who and when'],
+  ['writeups','Write-ups',''],['attendance','Attendance','Late notices, points and alerts'],['people','People','Approve staff, roles and stores'],['audit','Audit log','Every access change, with who and when'],
   ['updates','What’s new','Every update to the app']];
 const MORE_GROUPS=[
   ['g-sched','My Schedule','schedule','Your shifts and the store calendar',['schedule','calendar']],
   ['g-train','Training','training','Modules, lessons and sign-offs',['training']],
   ['g-perf','Performance','perf','Your progress, team and Gold Stars',['perf','team','stars']],
   ['g-ops','Store Operations','ops','Prep, shift reports, work orders and forms',['prep','reports','workorders','forms']],
-  ['g-team','Team Management','people','People, write-ups and audit log',['people','writeups','audit']],
+  ['g-team','Team Management','people','People, write-ups, attendance and audit log',['people','writeups','attendance','audit']],
   ['g-new','What’s New','updates','Every update to the app',['updates']],
   ['g-set','Settings & Profile','gear','Photo, phone, notifications and sign out',[]]];
 const SEG={prep:['prep','saved'],saved:['prep','saved'],perf:['perf','team','stars'],team:['perf','team','stars'],stars:['perf','team','stars']};
@@ -2615,7 +2657,7 @@ document.addEventListener('click',e=>{
   starOpen({employee:b.dataset.star,store:b.dataset.sstore||'',report:b.dataset.sreport||null,wo:b.dataset.swo||null,label:b.dataset.slabel||''});
 },true);
 // ---------- store + tabs ----------
-function setStore(s){setTimeout(()=>{if(typeof loadStoreProgress==='function'&&profile)loadStoreProgress();if(profile&&tab==='team'&&typeof tmLoad==='function')tmLoad();if(profile&&tab==='training'&&typeof trLoad==='function'&&!tr.detail)trLoad();if(profile&&typeof renderHomeCrew==='function'){renderHomeCrew();if(tab==='home'&&typeof renderSnap==='function')renderSnap();if(tab==='schedule')renderSchedule();if(tab==='writeups'&&typeof renderWriteups==='function')renderWriteups();if(tab==='msgs'&&typeof renderMsgs==='function'){if(typeof mcStore!=='undefined'&&mcStore&&mcStore!==store)mcStore=null;renderMsgs()}if(tab==='reports'&&typeof loadReports==='function')loadReports();if(tab==='workorders'&&typeof loadWorkOrders==='function')loadWorkOrders();if(tab==='stars'&&typeof loadStars==='function')loadStars();if(tab==='people'&&typeof renderPeople==='function')renderPeople();if(tab==='news'&&typeof renderNews==='function')renderNews();if(tab==='calendar'&&typeof renderCal==='function'){calSel=null;loadCal()}if(tab==='home'&&typeof loadHomeCal==='function')loadHomeCal();if(tab==='home'&&typeof renderHome==='function')renderHome();if(tab==='tasks'&&can('tasks.assign')&&typeof loadAllTasks==='function'){if($('#tkStore'))lockStore($('#tkStore'));loadAllTasks()}}},0);
+function setStore(s){setTimeout(()=>{if(profile&&tab==='attendance'&&typeof attLoad==='function')attLoad();if(typeof loadStoreProgress==='function'&&profile)loadStoreProgress();if(profile&&tab==='team'&&typeof tmLoad==='function')tmLoad();if(profile&&tab==='training'&&typeof trLoad==='function'&&!tr.detail)trLoad();if(profile&&typeof renderHomeCrew==='function'){renderHomeCrew();if(tab==='home'&&typeof renderSnap==='function')renderSnap();if(tab==='schedule')renderSchedule();if(tab==='writeups'&&typeof renderWriteups==='function')renderWriteups();if(tab==='msgs'&&typeof renderMsgs==='function'){if(typeof mcStore!=='undefined'&&mcStore&&mcStore!==store)mcStore=null;renderMsgs()}if(tab==='reports'&&typeof loadReports==='function')loadReports();if(tab==='workorders'&&typeof loadWorkOrders==='function')loadWorkOrders();if(tab==='stars'&&typeof loadStars==='function')loadStars();if(tab==='people'&&typeof renderPeople==='function')renderPeople();if(tab==='news'&&typeof renderNews==='function')renderNews();if(tab==='calendar'&&typeof renderCal==='function'){calSel=null;loadCal()}if(tab==='home'&&typeof loadHomeCal==='function')loadHomeCal();if(tab==='home'&&typeof renderHome==='function')renderHome();if(tab==='tasks'&&can('tasks.assign')&&typeof loadAllTasks==='function'){if($('#tkStore'))lockStore($('#tkStore'));loadAllTasks()}}},0);
   if(profile&&!myStores().includes(s))s=myStores()[0]||null;
   store=STORES.includes(s)?s:null; ls.set('ab.store',store);
   document.documentElement.style.setProperty('--store',COLORS[store]||'#1a1817'); document.documentElement.style.setProperty('--store-ink',INKS[store]||'#fff');
@@ -2635,13 +2677,13 @@ function setTab(t){
   if(!tabOK(t))t='home';
   tab=t; if(!location.hash||/^#[a-z]+$/.test(location.hash))try{history.replaceState(null,'','#'+t)}catch{}
   $$('.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit';
+  $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit'; $('#view-attendance').hidden=t!=='attendance';
   $('#view-news').hidden=t!=='news'; $('#view-home').hidden=t!=='home'; $('#view-tasks').hidden=t!=='tasks'; $('#view-more').hidden=t!=='more'; $('#view-stars').hidden=t!=='stars'; $('#view-schedule').hidden=t!=='schedule'; $('#view-forms').hidden=t!=='forms'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs'; $('#view-perf').hidden=t!=='perf'; $('#view-training').hidden=t!=='training'; $('#view-updates').hidden=t!=='updates'; $('#view-calendar').hidden=t!=='calendar'; $('#view-team').hidden=t!=='team';
   if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='home'){renderHome();loadTasks()} if(t==='tasks'){renderTasks();loadTasks()} if(t==='more')renderMore(); if(t==='stars'){renderStars();ls.set(starSeenKey(),new Date().toISOString());$('#starCount').hidden=true;loadStars()} syncNav(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!can('workorders.submit')||!$('#woForm').hidden;loadWorkOrders()}
   if(t==='news'){markSeen('news');renderNews();loadNews();if(newsExtrasOn)markNewsRead()}
   if(t==='schedule'){renderSchedule();loadShifts(true)}
   if(t==='forms'){fmShowList();loadForms()}
-  if(t==='updates')renderUpdates(); if(t==='calendar')loadCal(); if(t==='training')trLoad(); if(t==='perf')pfLoadMine(); if(t==='team')tmLoad(); if(t==='home'){loadShouts();tmFlagCount();renderSnap();loadTodos();loadHomeCal()}
+  if(t==='updates')renderUpdates(); if(t==='calendar')loadCal(); if(t==='training')trLoad(); if(t==='perf')pfLoadMine(); if(t==='team')tmLoad(); if(t==='attendance')attLoad(); if(t==='perf')attPerf(); if(t==='home'){attHome();loadShouts();tmFlagCount();renderSnap();loadTodos();loadHomeCal()}
   if(t==='tasks'){$('#tkAssignWrap').hidden=!can('tasks.assign');if(can('tasks.assign'))loadAllTasks()}
   if(t==='msgs'){$('#chatLog').dataset.init='';renderMsgs();loadMsgs()}
 }
@@ -3111,6 +3153,7 @@ function wuCard(w,mine){
       <div style="margin-top:10px"><button type="button" class="primary" data-ack="${esc(w.id)}">I've read this write-up</button></div>`:''}
     ${!mine&&w.status==='recommended'&&can('writeups.issue')&&w.employee_id!==me.id?`<label class="f" for="rv-${esc(w.id)}">Note (optional)</label><textarea id="rv-${esc(w.id)}" maxlength="2000" style="min-height:60px"></textarea>
       <div class="row2" style="margin-top:10px"><button type="button" class="ghost" data-review="rejected" data-id="${esc(w.id)}">Don't approve</button><button type="button" class="primary" style="min-height:48px;font-size:16px" data-review="issued" data-id="${esc(w.id)}">Approve and issue</button></div>`:''}
+    ${!mine&&isAdmin()&&can('writeups.issue')&&w.employee_id!==me.id?`<div style="margin-top:10px;text-align:right"><button type="button" class="ghost wudel" data-wudel="${esc(w.id)}" style="color:var(--out)">Delete write-up</button></div>`:''}
   </article>`;
 }
 function renderWriteups(){
@@ -3163,6 +3206,15 @@ $('#wuSave').addEventListener('click',async()=>{
   finally{wuSaving=false;$('#wuSave').disabled=false;delete $('#wuSave').dataset.confirm;if($('#wuSave').textContent==='Saving…')renderWriteups()}
 });
 $('#wuList').addEventListener('click',async e=>{
+  const d=e.target.closest('[data-wudel]');
+  if(d){
+    if(d.disabled)return;
+    if(d.dataset.confirm!=='1'){d.dataset.confirm='1';d.textContent='Tap again to delete for good';setTimeout(()=>{if(d.isConnected&&!d.disabled){d.dataset.confirm='';d.textContent='Delete write-up'}},5000);return}
+    d.disabled=true; d.textContent='Deleting…';
+    const {error}=await withTimeout(sb.rpc('delete_writeup',{p_id:d.dataset.wudel,p_reason:null}),20000).catch(x=>({error:x}));
+    if(error){d.disabled=false;d.dataset.confirm='';d.textContent='Delete write-up';banner($('#globalMsg'),`Couldn't delete (${friendly(error)}).`,'bad');return}
+    banner($('#globalMsg'),'Write-up deleted. A copy is kept in the audit log.','good'); loadWriteups(); return;
+  }
   const a=e.target.closest('[data-ack]'), r=e.target.closest('[data-review]'); if(!a&&!r)return;
   const b=a||r; if(b.disabled)return; b.disabled=true;
   const {error}=a?await sb.rpc('acknowledge_writeup',{p_id:a.dataset.ack,p_comment:$('#ack-'+a.dataset.ack).value})
@@ -3734,6 +3786,7 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+  ['2026-12-16','Attendance: an I’m Running Late button on Home, attendance points that drop off on their own, manager arrival checks and GM review alerts. GMs can now delete write-ups, and the laptop Home no longer leaves gaps.'],
  ['2026-12-16','Announcements can now go to specific roles and locations, like Baton Rouge managers only or Prairieville crew only.','mgr'],
  ['2026-12-16','New loading screen: burgers flipping on the grill and fries in the fryer.','all'],
  ['2026-12-16','The app no longer zooms in when you pinch, double-tap or tap a text box.','all'],
@@ -3898,6 +3951,304 @@ async function loadHomeCal(){
   const up=(data||[]).filter(e=>calShown(e)&&(e.end_date||e.event_date)>=t).slice(0,3);
   $('#homeCal').hidden=!up.length;
   $('#homeCalList').innerHTML=up.map(e=>`<button type="button" class="hnews" data-go="calendar" style="text-align:left"><span class="meta">${esc(evWhen(e))} · ${esc(e.store||'Whole company')}</span><b>${esc(e.title)}</b></button>`).join('');
+}
+
+// ---------- Home layout: two independent columns on laptops ----------
+const HOME_COLS=[['homeTasksCard','homeCrew','homeCal','homeNewsWrap'],['snapCard','spHome','todoCard','homeShout']];
+let homeOrder=null;
+function homeLayout(){
+  const v=$('#view-home'); if(!v)return;
+  if(!homeOrder)homeOrder=[...v.children];
+  const wide=matchMedia('(min-width:1000px)').matches, cols=v.querySelector(':scope>.hcols');
+  if(wide&&!cols){
+    const w=document.createElement('div'); w.className='hcols';
+    HOME_COLS.forEach(ids=>{const c=document.createElement('div');c.className='hcol';ids.forEach(id=>{const el=$('#'+id);if(el)c.appendChild(el)});w.appendChild(c)});
+    v.appendChild(w);
+  }else if(!wide&&cols){
+    homeOrder.forEach(el=>v.appendChild(el)); cols.remove();
+  }
+}
+matchMedia('(min-width:1000px)').addEventListener('change',homeLayout); homeLayout();
+
+// ---------- Attendance ----------
+const ATT_STORES=['Baton Rouge','Prairieville'];
+const ATT_KIND={tardy_notified:'Tardy (called ahead)',tardy:'Tardy (no notice)',early_departure:'Left early (not approved)',absence_notified:'Absence (called out)',ncns:'No-call, no-show',excused:'Excused absence'};
+const ATT_PTS={tardy_notified:1,tardy:2,early_departure:2,absence_notified:3,ncns:6,excused:0};
+const ATT_DAYS={tardy_notified:30,tardy:30,early_departure:30,absence_notified:60,ncns:90,excused:0};
+const ATT_STATUS={pending:'Waiting for arrival',confirmed:'Confirmed',on_time:'Arrived on time',excused:'Excused',reversed:'Reversed'};
+const ATT_WHY=['Traffic','Car trouble','Ride fell through','Family','Feeling sick','Other'];
+const ATT_DECISIONS=['No action','Coaching conversation','Written warning','Final warning','Suspension','Termination','Other'];
+let att={shift:null,why:'',sending:false,lateId:uuid(),sub:'today',rows:[],pts:[],alerts:[],targets:[],settings:null,hist:[],recId:uuid(),recBusy:false,person:null,busy:{}};
+const atm=d=>new Date(d).toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'});
+const adate=d=>new Date(d).toLocaleDateString('en-US',{timeZone:TZ,month:'short',day:'numeric'});
+const hhmm=d=>new Date(d).toLocaleTimeString('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+// A Chicago date + "HH:MM" as a real moment in time.
+function chiAt(date,hm){
+  const g=new Date(`${date}T${hm}:00Z`);
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(g).map(x=>[x.type,x.value]));
+  const asChi=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute);
+  return new Date(g.getTime()-(asChi-g.getTime()));
+}
+// Time picked on the shift's day; past midnight rolls to the next day.
+function attTimeOnShift(startISO,hm){
+  const d=new Date(startISO).toLocaleDateString('en-CA',{timeZone:TZ});
+  let t=chiAt(d,hm); if(t.getTime()<new Date(startISO).getTime()-6*3600e3)t=new Date(t.getTime()+864e5); return t;
+}
+
+// Home: today's shift and "I'm Running Late"
+async function attHome(){
+  const c=$('#attCard'); if(!profile||!c)return;
+  const {data,error}=await sb.rpc('my_shift_today');
+  const s=!error&&(data||[])[0];
+  if(!s||!ATT_STORES.includes(s.store)){c.hidden=true;att.shift=null;return}
+  const keepForm=att.shift&&att.shift.id===s.id&&$('#attLateForm')&&!$('#attLateForm').hidden;
+  att.shift=s; c.hidden=false; if(!keepForm)renderAttHome();
+}
+function renderAttHome(){
+  const s=att.shift, c=$('#attCard'); if(!s)return;
+  const started=new Date(s.start_at)<=new Date();
+  let act='';
+  if(s.late_status==='pending')act=`<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><p class="attnote">Late notice sent · arriving about ${esc(atm(s.eta))}</p><button type="button" class="ghost" data-attlate>Change arrival time</button></div>`;
+  else if(s.late_status)act=`<p class="attnote">${esc(ATT_STATUS[s.late_status]||s.late_status)}</p>`;
+  else act=`<button type="button" class="latebtn" data-attlate>I'm Running Late</button>`;
+  c.innerHTML=`<div class="atthead"><div><span class="kl">Today's shift</span><strong class="attwhen">${esc(atm(s.start_at))} – ${esc(atm(s.end_at))}</strong><span class="attsub"><span class="storetag ${stCls(s.store)}">${esc(s.store)}</span>${s.role?' · '+esc(s.role):''}${started?' · started':''}</span></div>${act}</div><div class="attform" id="attLateForm" hidden></div><div class="banner" id="attHomeB" hidden role="alert"></div>`;
+}
+function attLateForm(){
+  const s=att.shift, f=$('#attLateForm'); if(!s||!f)return;
+  const base=s.eta?new Date(s.eta):new Date(Math.max(Date.now(),new Date(s.start_at).getTime())+15*60e3);
+  f.innerHTML=`<label class="f" for="attEta">When will you get there?</label><input type="time" id="attEta" value="${hhmm(base)}" style="max-width:200px">
+    <label class="f">Why are you running late?</label><div class="whys" id="attWhys">${ATT_WHY.map(x=>`<button type="button" data-why="${esc(x)}" aria-pressed="${att.why===x}">${esc(x)}</button>`).join('')}</div>
+    <textarea id="attWhyTxt" maxlength="300" placeholder="Anything else your manager should know (optional)" style="min-height:60px"></textarea>
+    <p class="hint">Your manager on duty is notified right away. Points only apply if you arrive more than 5 minutes late.</p>
+    <div class="banner" id="attLateB" hidden role="alert"></div>
+    <div class="row2" style="margin-top:8px"><button type="button" class="ghost" data-attcancel>Cancel</button><button type="button" class="primary" data-attsend>Send to my manager</button></div>`;
+  f.hidden=false; $('#attEta').focus();
+}
+$('#attCard').addEventListener('click',async e=>{
+  if(e.target.closest('[data-attlate]')){attLateForm();return}
+  if(e.target.closest('[data-attcancel]')){$('#attLateForm').hidden=true;return}
+  const w=e.target.closest('[data-why]');
+  if(w){att.why=w.dataset.why;$$('#attWhys [data-why]').forEach(b=>b.setAttribute('aria-pressed',b===w));return}
+  const go=e.target.closest('[data-attsend]'); if(!go||att.sending)return;
+  const B=$('#attLateB'), s=att.shift, hm=$('#attEta').value, extra=$('#attWhyTxt').value.trim();
+  if(!hm)return banner(B,'Pick about when you’ll get there.','bad');
+  if(!att.why&&!extra)return banner(B,'Pick a reason or type one.','bad');
+  const eta=attTimeOnShift(s.start_at,hm);
+  if(eta.getTime()<Date.now()-5*60e3)return banner(B,'That time has already passed. Pick a later time.','bad');
+  if(eta.getTime()>new Date(s.end_at).getTime())return banner(B,'Pick a time before your shift ends.','bad');
+  const reason=[att.why,extra].filter(Boolean).join(' · ');
+  att.sending=true; go.disabled=true; go.textContent='Sending…';
+  try{
+    const {error}=await withTimeout(sb.rpc('running_late',{p_id:att.lateId,p_eta:eta.toISOString(),p_reason:reason}),20000);
+    if(error)throw error;
+    att.lateId=uuid(); att.why='';
+    await attHome(); renderAttHome();
+    banner($('#attHomeB'),'Sent. Your manager knows you’re on the way.','good');
+  }catch(err){
+    go.disabled=false; go.textContent='Send to my manager';
+    banner(B,`Not sent (${friendly(err)}). Your answers are still here, so try again.`,'bad');
+  }finally{att.sending=false}
+});
+
+// Manager page
+const attAdmin=()=>can('attendance.admin');
+function attSegs(){
+  const open=att.alerts.filter(a=>a.status==='open').length;
+  const list=[['today','Today'],['points','Points'],['alerts','Alerts'+(open?` (${open})`:'')],['record','Record']].concat(attAdmin()?[['settings','Rules']]:[]);
+  $('#attSeg').innerHTML=list.map(([k,l])=>`<button type="button" data-asub="${k}" aria-pressed="${att.sub===k}">${esc(l)}</button>`).join('');
+}
+$('#attSeg').addEventListener('click',e=>{const b=e.target.closest('[data-asub]');if(!b)return;att.sub=b.dataset.asub;att.person=null;attSegs();attRender()});
+async function attLoad(){
+  const tag=$('#attStoreTag'); tag.textContent=store||''; tag.className='storetag '+stCls(store);
+  const B=$('#attMsg'); B.hidden=true;
+  if(!ATT_STORES.includes(store)){$('#attSeg').innerHTML='';$('#attBody').innerHTML='<p class="empty">Attendance covers Baton Rouge and Prairieville. Pick one of those stores at the top.</p>';return}
+  $('#attBody').innerHTML='<p class="hint">Loading…</p>';
+  const st=store;
+  const [t,p,a,g,se]=await Promise.all([
+    sb.rpc('attendance_today',{p_store:st,p_date:null}),
+    sb.rpc('attendance_points',{p_store:st}),
+    sb.from('attendance_alerts').select('*').eq('store',st).order('created_at',{ascending:false}).limit(100),
+    sb.rpc('attendance_targets',{p_store:st}),
+    sb.from('attendance_settings').select('*').eq('id',1).maybeSingle()]);
+  if(st!==store)return;
+  const err=t.error||p.error||a.error;
+  if(err){$('#attBody').innerHTML=`<p class="empty">Couldn't load attendance (${esc(friendly(err))}).${/function|relation|schema/i.test(err.message||'')?' Run attendance.sql in Supabase first.':''}</p>`;$('#attSeg').innerHTML='';return}
+  att.rows=t.data||[]; att.pts=p.data||[]; att.alerts=a.data||[]; att.targets=g.data||[]; att.settings=se.data||null;
+  if(attAdmin()){const h=await sb.from('attendance_history').select('*').eq('store',st).order('at',{ascending:false}).limit(40);att.hist=h.data||[]}
+  attSegs(); attRender();
+}
+function attRender(){
+  const b=$('#attBody');
+  if(att.person)return attPersonView();
+  if(att.sub==='today')b.innerHTML=attTodayHTML();
+  else if(att.sub==='points')b.innerHTML=att.pts.length?`<section class="card"><p class="hint" style="margin-top:0">Active points only. Tap a name for their full history.</p>${att.pts.map(x=>`<button type="button" class="arow" data-person="${esc(x.employee_id)}" style="width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left"><div><div class="an">${esc(x.employee_name)}</div><div class="as">${x.tardies30} tard${x.tardies30===1?'y':'ies'} in 30 days · next points drop off ${esc(adate(x.next_expiry))}</div></div><span class="apts">${x.points}</span></button>`).join('')}</section>`:'<p class="empty">No one at this store has active points.</p>';
+  else if(att.sub==='alerts')b.innerHTML=attAlertsHTML();
+  else if(att.sub==='record')attRecordForm();
+  else if(att.sub==='settings')b.innerHTML=attSettingsHTML();
+}
+function attTodayHTML(){
+  if(!att.rows.length)return '<p class="empty">No one is on the Homebase schedule here today.</p>';
+  const now=Date.now();
+  return `<section class="card"><p class="hint" style="margin-top:0">Today's Homebase schedule. Confirm arrival times for late notices; points only apply after you confirm.</p>${att.rows.map(r=>{
+    const started=new Date(r.start_at).getTime()<=now, self=r.user_id===me.id, can_=!self&&att.targets.some(t=>t.id===r.user_id);
+    let st='',act='';
+    if(r.status==='pending'){
+      st=`<span class="chip a-pending">Late notice</span> ETA ${esc(atm(r.eta))}${r.reason?' · '+esc(r.reason):''}`;
+      if(can_)act=`<input type="time" id="arr-${esc(r.incident_id)}" value="${hhmm(new Date())}" aria-label="Arrived at"><button type="button" class="primary" data-arrive="${esc(r.incident_id)}" data-start="${esc(r.start_at)}">Confirm arrival</button>`;
+    }else if(r.status){
+      st=`<span class="chip a-${esc(r.status)}">${esc(r.status==='confirmed'?ATT_KIND[r.kind]:ATT_STATUS[r.status])}</span>${r.minutes_late?` ${r.minutes_late} min late`:''}${r.points?` · ${r.points} pt${r.points===1?'':'s'}`:''}`;
+    }else if(started&&can_)act=`<button type="button" class="ghost" data-recfor="${esc(r.user_id)}" data-shift="${esc(r.shift_id)}">Record issue</button>`;
+    return `<div class="arow"><div><div class="an">${esc(r.employee_name)}${self?' (you)':''}</div><div class="as">${esc(atm(r.start_at))} – ${esc(atm(r.end_at))}${r.role?' · '+esc(r.role):''}</div>${st?`<div class="as" style="margin-top:4px">${st}</div>`:''}</div><div class="aact">${act}</div></div>`;
+  }).join('')}</section>`;
+}
+function attAlertsHTML(){
+  if(!att.alerts.length)return '<p class="empty">No attendance alerts.</p>';
+  const opn=att.alerts.filter(a=>a.status==='open'), done=att.alerts.filter(a=>a.status!=='open');
+  const card=a=>`<article class="entry" style="border-left-color:${a.status==='open'?'var(--out)':'var(--line)'}">
+    <div class="meta"><span>${esc(when(a.created_at))}</span><strong>${a.status==='open'?'Needs GM review':'Reviewed'}</strong></div>
+    <h3 style="font-size:18px;margin:4px 0">${esc(a.employee_name)} · ${esc(a.label)}</h3>
+    <p class="hint" style="margin:0">${a.points_at} active point${a.points_at===1?'':'s'} when this was raised. <button type="button" class="link" data-person="${esc(a.employee_id)}">See history</button></p>
+    ${a.status==='open'?(attAdmin()?`<label class="f" for="dec-${a.id}">Decision</label><select id="dec-${a.id}">${opts([['','Pick one'],...ATT_DECISIONS.map(x=>[x,x])],'')}</select>
+      <label class="f" for="dn-${a.id}">Note</label><textarea id="dn-${a.id}" maxlength="1000" style="min-height:60px"></textarea>
+      <div style="margin-top:8px"><button type="button" class="primary" data-review-alert="${a.id}">Mark reviewed</button></div>`:'<p class="hint">A GM or Owner reviews this before any final decision.</p>')
+      :`<p class="note" style="margin:6px 0 0">${esc(a.decision)}${a.note?' · '+esc(a.note):''} — ${esc(a.reviewed_by_name||'')}, ${esc(when(a.reviewed_at))}</p>`}
+  </article>`;
+  return `<p class="hint">Alerts flag a discipline level or ${att.settings?att.settings.tardy_review_count:3} tardies in 30 days. Termination or other final decisions always need a GM or Owner to review first.</p>${opn.map(card).join('')}${done.length?`<h3 class="sech">Reviewed</h3>${done.map(card).join('')}`:''}`;
+}
+function attRecordForm(pre={}){
+  const b=$('#attBody'), kinds=Object.keys(ATT_KIND).filter(k=>k!=='excused'||attAdmin());
+  if(!att.targets.length){b.innerHTML='<p class="empty">There’s no one at this store you can record attendance for.</p>';return}
+  b.innerHTML=`<section class="card"><h3 class="sech" style="margin-top:0">Record attendance <span class="storetag ${stCls(store)}">${esc(store)}</span></h3>
+    <label class="f" for="arEmp">Employee</label><select id="arEmp">${opts([['','Pick a person'],...att.targets.map(t=>[t.id,`${t.full_name} · ${ROLE_NAMES[t.role]||t.role}`])],pre.emp||'')}</select>
+    <label class="f" for="arKind">What happened</label><select id="arKind">${opts([['','Pick one'],...kinds.map(k=>[k,`${ATT_KIND[k]} · ${ATT_PTS[k]} pt${ATT_PTS[k]===1?'':'s'}`])],pre.kind||'')}</select>
+    <div class="row2"><div><label class="f" for="arDate">Business date</label><input type="date" id="arDate" value="${bizNow().date}" max="${bizNow().date}" min="${addDays(bizNow().date,-14)}"></div>
+    <div><label class="f" for="arShift">Shift</label><select id="arShift"><option value="">No shift on file</option></select></div></div>
+    <div id="arArrWrap" hidden><label class="f" for="arArr">Arrived at</label><input type="time" id="arArr" style="max-width:200px"></div>
+    <label class="f" for="arNote">Note</label><textarea id="arNote" maxlength="1000" placeholder="What happened, who was told, anything the GM should know"></textarea>
+    <p class="hint" id="arHint"></p>
+    <div class="banner" id="arB" hidden role="alert"></div>
+    <button type="button" class="primary" id="arSave" style="margin-top:8px">Save record</button></section>`;
+  att.preShift=pre.shift||'';
+  attShifts(); attRecHint();
+}
+async function attShifts(){
+  const emp=$('#arEmp')&&$('#arEmp').value, d=$('#arDate')&&$('#arDate').value, sel=$('#arShift'); if(!sel)return;
+  if(!emp||!d){sel.innerHTML='<option value="">Pick a person first</option>';return}
+  const {data}=await sb.rpc('attendance_shifts',{p_emp:emp,p_store:store,p_date:d});
+  att.recShifts=data||[];
+  sel.innerHTML=opts([['','No shift on file'],...att.recShifts.map(x=>[String(x.id),`${atm(x.start_at)} – ${atm(x.end_at)}${x.role?' · '+x.role:''}`])],att.preShift||(att.recShifts[0]?String(att.recShifts[0].id):''));
+  att.preShift=''; attRecHint();
+}
+function attRecHint(){
+  const k=$('#arKind')&&$('#arKind').value; if(!k)return;
+  const tardy=k==='tardy'||k==='tardy_notified';
+  $('#arArrWrap').hidden=!tardy;
+  if(tardy&&!$('#arArr').value)$('#arArr').value=hhmm(new Date());
+  $('#arHint').textContent=k==='excused'?'Excused absences carry no points.':`${ATT_PTS[k]} point${ATT_PTS[k]===1?'':'s'}, dropping off after ${ATT_DAYS[k]} days. A write-up note is filed for management.`+(tardy?' Pick their shift and arrival time.':'');
+}
+$('#attBody').addEventListener('change',e=>{if(e.target.id==='arEmp'||e.target.id==='arDate')attShifts();if(e.target.id==='arKind')attRecHint()});
+$('#attBody').addEventListener('click',async e=>{
+  const pb=e.target.closest('[data-person]'); if(pb){att.person=pb.dataset.person;attPersonView();return}
+  if(e.target.closest('[data-aback]')){att.person=null;attRender();return}
+  const rf=e.target.closest('[data-recfor]');
+  if(rf){att.sub='record';attSegs();attRecordForm({emp:rf.dataset.recfor,shift:rf.dataset.shift});return}
+  const ar=e.target.closest('[data-arrive]');
+  if(ar){
+    if(ar.disabled)return; const hm=$('#arr-'+ar.dataset.arrive).value; if(!hm)return banner($('#attMsg'),'Pick the time they arrived.','bad');
+    ar.disabled=true; ar.textContent='Saving…';
+    const t=attTimeOnShift(ar.dataset.start,hm);
+    const {data,error}=await withTimeout(sb.rpc('confirm_arrival',{p_id:ar.dataset.arrive,p_arrived:t.toISOString(),p_note:null}),20000).catch(x=>({error:x}));
+    if(error){ar.disabled=false;ar.textContent='Confirm arrival';banner($('#attMsg'),`Not saved (${friendly(error)}).`,'bad');return}
+    banner($('#attMsg'),data&&data.status==='on_time'?'Confirmed on time. No points.':`Confirmed ${data.minutes_late} min late · ${data.points} point${data.points===1?'':'s'}.`,'good'); attLoad(); return;
+  }
+  if(e.target.id==='arSave'){
+    if(att.recBusy)return; const B=$('#arB'), emp=$('#arEmp').value, k=$('#arKind').value, d=$('#arDate').value, sh=$('#arShift').value;
+    if(!emp)return banner(B,'Pick a person.','bad'); if(!k)return banner(B,'Pick what happened.','bad'); if(!d)return banner(B,'Pick the date.','bad');
+    let arr=null;
+    if(k==='tardy'||k==='tardy_notified'){
+      const s=(att.recShifts||[]).find(x=>String(x.id)===sh); if(!s)return banner(B,'Pick their shift so the minutes late can be worked out.','bad');
+      if(!$('#arArr').value)return banner(B,'Pick the time they arrived.','bad'); arr=attTimeOnShift(s.start_at,$('#arArr').value).toISOString();
+    }
+    att.recBusy=true; e.target.disabled=true; e.target.textContent='Saving…';
+    try{
+      const {error}=await withTimeout(sb.rpc('record_incident',{p_id:att.recId,p_employee:emp,p_store:store,p_date:d,p_kind:k,p_shift_id:sh?Number(sh):null,p_arrived:arr,p_note:$('#arNote').value}),20000);
+      if(error)throw error;
+      att.recId=uuid(); banner($('#attMsg'),'Saved.','good'); att.sub='today'; await attLoad();
+    }catch(err){e.target.disabled=false;e.target.textContent='Save record';banner(B,`Not saved (${friendly(err)}). Your entries are still here.`,'bad')}
+    finally{att.recBusy=false}
+    return;
+  }
+  const ra=e.target.closest('[data-review-alert]');
+  if(ra){
+    if(ra.disabled)return; const id=ra.dataset.reviewAlert, dec=$('#dec-'+id).value; if(!dec)return banner($('#attMsg'),'Pick a decision.','bad');
+    ra.disabled=true;
+    const {error}=await sb.rpc('review_alert',{p_id:Number(id),p_decision:dec,p_note:$('#dn-'+id).value});
+    if(error){ra.disabled=false;banner($('#attMsg'),`Not saved (${friendly(error)}).`,'bad');return}
+    banner($('#attMsg'),'Alert reviewed.','good'); attLoad(); return;
+  }
+  const adj=e.target.closest('[data-adj]');
+  if(adj){
+    const id=adj.dataset.id, act=adj.dataset.adj, note=$('#an-'+id).value.trim(), kind=act==='correct'?$('#ak-'+id).value:null;
+    if(!note)return banner($('#attMsg'),'Add a note explaining the change.','bad');
+    if(act==='correct'&&!kind)return banner($('#attMsg'),'Pick the correct type.','bad');
+    if(adj.dataset.confirm!=='1'){adj.dataset.confirm='1';adj.textContent='Tap again';return}
+    adj.disabled=true;
+    const {error}=await sb.rpc('adjust_incident',{p_id:id,p_action:act,p_kind:kind,p_note:note});
+    if(error){adj.disabled=false;adj.dataset.confirm='';banner($('#attMsg'),`Not saved (${friendly(error)}).`,'bad');return}
+    banner($('#attMsg'),'Record updated. The change is kept in the history.','good'); const who=att.person; await attLoad(); att.person=who; attPersonView(); return;
+  }
+  if(e.target.closest('[data-thradd]')){const l=$('#thrList');l.insertAdjacentHTML('beforeend',attThrRow({points:'',label:''}));return}
+  const tr=e.target.closest('[data-thrdel]'); if(tr){tr.closest('.thrrow').remove();return}
+  if(e.target.id==='attSetSave'){
+    const th=$$('#thrList .thrrow').map(r=>({points:Number(r.querySelector('input[type=number]').value),label:r.querySelector('input[type=text]').value.trim()})).filter(x=>x.points||x.label);
+    e.target.disabled=true;
+    const {error}=await sb.rpc('set_attendance_settings',{p_grace:Number($('#attGrace').value),p_review_count:Number($('#attRev').value),p_thresholds:th});
+    e.target.disabled=false;
+    if(error)return banner($('#attMsg'),`Not saved (${friendly(error)}).`,'bad');
+    banner($('#attMsg'),'Rules saved.','good'); attLoad();
+  }
+});
+// One person's standing and history (shared by the manager page and My Performance)
+function attSummaryHTML(sm,mgr){
+  const nx=sm.next?`${sm.next.points-sm.points} more point${sm.next.points-sm.points===1?'':'s'} to ${esc(sm.next.label)}`:'Highest level reached';
+  const hist=(sm.history||[]);
+  const row=h=>{
+    const expired=h.status==='confirmed'&&!h.active, chip=expired?'expired':h.status, lbl=expired?'Expired':h.status==='confirmed'?(h.points+' pt'+(h.points===1?'':'s')):ATT_STATUS[h.status];
+    return `<div class="arow"><div><div class="an">${esc(ATT_KIND[h.kind]||h.kind)}</div><div class="as">${esc(prettyDate(h.business_date))} · ${esc(h.store)}${h.minutes_late?` · ${h.minutes_late} min late`:''}${h.reason?' · '+esc(h.reason):''}</div>
+      ${h.status==='confirmed'&&h.active?`<div class="as">Drops off ${esc(adate(h.expires_at))}</div>`:''}${h.note?`<div class="as">${esc(h.note)}</div>`:''}
+      ${mgr&&attAdmin()&&h.status!=='pending'?`<details style="margin-top:6px"><summary class="link" style="font-size:14px">Change this record</summary>
+        <select id="ak-${esc(h.id)}" style="margin-top:6px">${opts([['','Correct type to…'],...Object.keys(ATT_KIND).map(k=>[k,ATT_KIND[k]])],'')}</select>
+        <textarea id="an-${esc(h.id)}" maxlength="500" placeholder="Why (required, kept in the private history)" style="min-height:56px;margin-top:6px"></textarea>
+        <div class="aact" style="justify-content:flex-start;margin-top:6px"><button type="button" class="ghost" data-adj="excuse" data-id="${esc(h.id)}">Excuse</button><button type="button" class="ghost" data-adj="correct" data-id="${esc(h.id)}">Correct type</button><button type="button" class="ghost" data-adj="reverse" data-id="${esc(h.id)}" style="color:var(--out)">Reverse</button></div></details>`:''}
+      </div><span class="chip a-${esc(chip)}">${esc(lbl)}</span></div>`;
+  };
+  return `<div class="astat"><div><b>${sm.points}</b><span>Active points</span></div><div><b style="font-size:17px">${esc(sm.standing)}</b><span>${nx}</span></div><div><b>${sm.tardies30}</b><span>Tardies in 30 days (review at ${sm.review_count})</span></div><div><b>${sm.ncns90}</b><span>No-call, no-shows in 90 days</span></div></div>
+    ${hist.length?hist.map(row).join(''):'<p class="hint">No attendance records in the last 6 months.</p>'}`;
+}
+async function attPersonView(){
+  const b=$('#attBody'), id=att.person; b.innerHTML='<p class="hint">Loading…</p>';
+  const {data,error}=await sb.rpc('attendance_summary',{p_emp:id});
+  if(att.person!==id)return;
+  const name=(att.targets.find(t=>t.id===id)||att.pts.find(p=>p.employee_id===id)||att.alerts.find(a=>a.employee_id===id)||{}).full_name||(att.pts.find(p=>p.employee_id===id)||att.alerts.find(a=>a.employee_id===id)||{}).employee_name||'Employee';
+  b.innerHTML=`<button type="button" class="link" data-aback>‹ Back</button><section class="card"><h3 class="sech" style="margin-top:0">${esc(name)}</h3>${error?`<p class="empty">Couldn't load (${esc(friendly(error))}).</p>`:attSummaryHTML(data,true)}</section>`;
+}
+const attThrRow=t=>`<div class="thrrow"><input type="number" min="1" max="50" value="${esc(t.points)}" aria-label="Points"><input type="text" maxlength="60" value="${esc(t.label)}" aria-label="Level name"><button type="button" class="ghost" data-thrdel aria-label="Remove">✕</button></div>`;
+function attSettingsHTML(){
+  const s=att.settings||{grace_minutes:5,tardy_review_count:3,thresholds:[]};
+  return `<section class="card"><h3 class="sech" style="margin-top:0">Discipline levels</h3><p class="hint">Reaching a level alerts the GM and store managers. A GM or Owner reviews before any final decision.</p>
+    <div id="thrList">${(s.thresholds||[]).map(attThrRow).join('')}</div><button type="button" class="ghost" data-thradd>＋ Add level</button>
+    <div class="row2" style="margin-top:12px"><div><label class="f" for="attGrace">Grace period (minutes)</label><input type="number" id="attGrace" min="0" max="30" value="${s.grace_minutes}"></div>
+    <div><label class="f" for="attRev">Tardies in 30 days that trigger a review</label><input type="number" id="attRev" min="1" max="10" value="${s.tardy_review_count}"></div></div>
+    <button type="button" class="primary" id="attSetSave" style="margin-top:12px">Save rules</button></section>
+    <section class="card"><h3 class="sech" style="margin-top:0">Points</h3>${Object.keys(ATT_KIND).map(k=>`<div class="arow"><span>${esc(ATT_KIND[k])}</span><span>${ATT_PTS[k]} pt${ATT_PTS[k]===1?'':'s'}${ATT_DAYS[k]?` · ${ATT_DAYS[k]} days`:''}</span></div>`).join('')}</section>
+    <section class="card"><h3 class="sech" style="margin-top:0">Correction history</h3><p class="hint">Private to GMs and the Owner.</p>${att.hist.length?att.hist.map(h=>`<div class="arow"><div><div class="an">${esc((h.before&&h.before.employee_name)||'')} · ${esc(h.action)}</div><div class="as">${esc(ATT_KIND[h.before&&h.before.kind]||'')}${h.after&&h.after.kind!==(h.before&&h.before.kind)?' → '+esc(ATT_KIND[h.after.kind]||''):''} · ${esc(h.note||'')}</div><div class="as">${esc(h.actor_name)} · ${esc(when(h.at))}</div></div></div>`).join(''):'<p class="hint">No changes yet.</p>'}</section>`;
+}
+// My Performance
+async function attPerf(){
+  const c=$('#pfAtt'); if(!c||!profile)return;
+  const {data,error}=await sb.rpc('attendance_summary',{p_emp:null});
+  if(error||!data||(!data.history.length&&!(profile.stores||[]).some(x=>ATT_STORES.includes(x)))){c.hidden=true;return}
+  c.hidden=false; c.innerHTML=`<h3 class="sech" style="margin-top:0">Attendance</h3>${attSummaryHTML(data,false)}<p class="hint">Points drop off on their own: tardies and early departures after 30 days, absences after 60, no-call, no-shows after 90.</p>`;
 }
 
 // ---------- Store snapshot (Owner and GM) ----------
