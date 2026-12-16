@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Atomic Burger Team</title>
 <link rel="icon" type="image/png" href="logo.png">
@@ -513,6 +513,10 @@ main.wrap{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 .storetag,.storetag.br,.storetag.pv,.storetag.vt,.storetag.co{display:inline-flex;align-items:center;gap:5px;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:500}
 .storetag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--store,#5f6670)}
 .storetag.br::before{background:#c8402a}.storetag.pv::before{background:#e0b400}.storetag.vt::before{background:#1d3f8f}.storetag.co::before{background:var(--ink)}
+/* App feel on phones: no pinch or double-tap zoom, and inputs at 16px so iPhone doesn't zoom when you tap a field */
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,label,select{touch-action:manipulation}
+@media (max-width:999px){input,textarea,select,.storesel select{font-size:16px!important}}
 </style>
 </head>
 <body>
@@ -1122,7 +1126,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-16.162457';
+const APP_VERSION='2026-12-16.164045';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1159,6 +1163,8 @@ const VIEWS=['setup','auth','newpw','pending','app'];
 const splashT0=Date.now();
 function hideSplash(){const sp=document.getElementById('splash');if(!sp||sp.dataset.gone)return;sp.dataset.gone='1';setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),450)},Math.max(0,900-(Date.now()-splashT0)))}
 setTimeout(hideSplash,8000);
+['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 if(ls.get('ab.sideCompact'))document.body.classList.add('scompact');
 function show(v){
   VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);
@@ -3617,6 +3623,7 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+ ['2026-12-16','The app no longer zooms in when you pinch, double-tap or tap a text box.','all'],
  ['2026-12-16','New professional look: Inter font, a slim top bar with a store dropdown, a dashboard on Home with key numbers for your role, and a collapsible sidebar on laptops.','all'],
  ['2026-12-16','More is now organized into sections: My Schedule, Training, Performance, Store Operations, Team Management, What’s New and Settings & Profile. Prep and saved entries share one page.','all'],
  ['2026-12-16','New store calendar in More, with what’s coming up on Home.','all'],
