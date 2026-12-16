@@ -8,11 +8,12 @@
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#cc4428">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AB Team">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#1a1817,#f4eee9);--mute:light-dark(#5e5751,#b3a9a1);--line:light-dark(#e4dcd6,#3a302b);--card:light-dark(#faf6f3,#1d1613);--acc:#cc4428;--brand-r:#cc4428;--brand-y:#f2ce14;--ok:light-dark(#11734b,#5fd39b);--low:light-dark(#9a5b00,#ffc062);--out:light-dark(#b3261e,#ff8a80)}
 *{box-sizing:border-box;min-width:0}
@@ -331,6 +332,175 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
 .mhead{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:0 0 10px}
 .mhead h2{display:flex;align-items:center;gap:10px;margin:4px 0 0;font-size:22px}
 .mhead h2 svg{width:26px;height:26px}
+/* screen-reader only */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* ================= Design system v2: corporate operations look ================= */
+:root{color-scheme:light;--bg:#ffffff;--page:#f5f6f8;--ink:#1f2328;--mute:#5f6670;--line:#e2e5e9;--line2:#eef0f3;--card:#ffffff;--acc:#c8402a;--acc-ink:#fff;--acc-soft:#fbeeeb;
+  --ok:#15803d;--low:#b45309;--out:#b91c1c;--r:8px;--r-sm:6px;--sh:0 1px 2px rgba(16,24,40,.05);--sh2:0 4px 12px rgba(16,24,40,.08);--hdr:56px}
+html{background:var(--page)}
+body{background:var(--page);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.015em;line-height:1.25}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* top bar */
+header{position:sticky;top:0;z-index:70;background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) 0 0;box-shadow:var(--sh)}
+header .wrap{max-width:none}
+header .top{align-items:center;min-height:var(--hdr);gap:10px}
+.hb{gap:10px;min-width:0}.hlogo{width:30px;height:30px;box-shadow:0 0 0 1px var(--line)}
+header .brand{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);opacity:1}
+header h1{font-size:16px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.inapp header h1{display:none}
+.stores{display:none!important}
+#hdrPad{display:none}
+.storesel{display:none;align-items:center;gap:6px;position:relative}
+body.inapp .storesel{display:flex}
+.storesel[hidden]{display:none!important}
+header .top>.hb{flex:none}
+.storesel{margin-right:auto}
+@media (max-width:560px){body.inapp header .brand{display:none}}
+.storesel svg{position:absolute;left:10px;width:16px;height:16px;color:var(--mute);pointer-events:none}
+.storesel select{min-height:36px;height:36px;width:auto;max-width:210px;padding:0 30px 0 32px;font-size:14px;font-weight:600;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235f6670' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;appearance:none;-webkit-appearance:none;cursor:pointer}
+.storesel select:hover{border-color:#c9ced5}
+header .who{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);opacity:1}
+header .who #whoName{display:none}
+header .who .whoav{width:32px;height:32px;min-height:32px;margin:0;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600;overflow:hidden;border:0;padding:0;flex:none}
+.whoav img{width:100%;height:100%;object-fit:cover}
+header .who button#signOut{border:1px solid var(--line);color:var(--ink);border-radius:var(--r-sm);min-height:32px;margin:0}
+/* page */
+main.wrap{max-width:720px;padding-top:16px}
+section.card,.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin:0 0 12px}
+section.card h2,.card h2{font-size:16px;font-weight:600;margin-bottom:2px}
+.sech{font-size:15px;font-weight:600;margin:20px 0 8px;letter-spacing:-.01em}
+h2.sech{font-size:18px}
+.hint{font-size:13px;color:var(--mute)}
+label.f{font-size:13px;font-weight:500;color:var(--ink);margin:12px 0 5px}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=number],input[type=tel],input[type=time],input[type=search],textarea,select{min-height:42px;padding:8px 11px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--bg);font-size:15px;box-shadow:inset 0 1px 1px rgba(16,24,40,.03)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(200,64,42,.15)}
+.primary{min-height:44px;border-radius:var(--r-sm);font-size:15px;font-weight:600;background:var(--acc);box-shadow:var(--sh)}
+.primary:hover{background:#b23824}
+.ghost{min-height:40px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--bg);font-weight:500;font-size:14px;padding:0 14px;box-shadow:var(--sh)}
+.ghost:hover{background:var(--page)}
+.link{color:var(--acc);text-decoration:none;font-weight:500;font-size:14px;min-height:36px}
+.link:hover{text-decoration:underline}
+.banner{border-radius:var(--r-sm);padding:10px 14px;font-weight:500;font-size:14px}
+.banner.bad{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+.banner.good{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534}
+.banner.info{background:var(--bg);border:1px solid var(--line);color:var(--mute)}
+.badge{background:var(--acc);color:#fff;font-weight:600;font-size:11px;border-radius:999px;padding:1px 7px;line-height:16px}
+.storetag{border-radius:4px;font-size:12px;font-weight:600;padding:1px 7px;vertical-align:1px}
+.seg{gap:0;border:1px solid var(--line);border-radius:var(--r-sm);padding:3px;background:var(--page)}
+.seg button{min-height:36px;border:0;border-radius:4px;background:transparent;font-weight:500;font-size:14px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:var(--sh2);border:0}
+.chip{font-size:12px;font-weight:600;border-radius:4px;padding:2px 8px;border:1px solid currentColor}
+.check{font-weight:500;min-height:44px}.check input{width:20px;height:20px}
+.stepper button{min-height:44px;border:1px solid var(--line);border-radius:var(--r-sm);font-size:20px}.stepper input{min-height:44px;font-size:18px}
+.filebtn{min-height:44px;border:1px dashed #c9ced5;border-radius:var(--r-sm);font-weight:500;font-size:14px;color:var(--mute)}
+.entry{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--store);border-radius:var(--r);box-shadow:var(--sh)}
+.entry h3{font-size:16px;font-weight:600}
+.empty{font-size:14px}
+.done .tick{width:48px;height:48px;line-height:48px;font-size:24px}.done h2{font-size:22px}
+/* lists and rows */
+.task,.mrow,.hnews,.conv,.shrow,.tmperson,.trcard,.staritem{border:1px solid var(--line);border-radius:var(--r);background:var(--bg);box-shadow:var(--sh)}
+.mrow{min-height:60px;padding:12px 14px}
+.mrow:hover,.task:hover,.hnews:hover,.conv:hover{border-color:#c9ced5}
+.mrow svg{width:20px;height:20px;color:var(--mute);padding:8px;box-sizing:content-box;background:var(--page);border-radius:var(--r-sm)}
+.mrow b{font-weight:600;font-size:15px}.tl small{font-size:13px}
+.chev{font-size:18px}
+.mehead{padding:8px 2px 14px}.mehead b{font-size:17px;font-weight:600}
+.mehead .avatar{background:var(--ink);color:#fff;font-weight:600;font-size:15px;width:46px;height:46px}
+.mhead h2{font-size:18px;font-weight:600}.mhead h2 svg{width:20px;height:20px;color:var(--mute)}
+.task .tbox{border-radius:4px;width:20px;height:20px;border:1.5px solid #c9ced5}
+.segtabs{gap:0;border-bottom:1px solid var(--line);margin:8px 0 14px;padding:0}
+.segtabs button{flex:0 0 auto;min-height:40px;border:0;border-radius:0;background:none;color:var(--mute);font-weight:500;font-size:14px;padding:0 14px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.segtabs button[aria-current]{background:none;color:var(--ink);border-bottom-color:var(--acc)}
+#moreBack .link{color:var(--mute);padding-left:0}
+.bubble{border-radius:12px 12px 12px 3px}.bubble.mine{background:var(--acc);border-color:var(--acc);color:#fff;border-radius:12px 12px 3px 12px}
+.av{background:var(--ink);color:#fff;font-weight:600}
+.pst,.trst{font-size:11.5px;font-weight:600;border-radius:4px;padding:2px 8px}
+.ob{font-weight:600;border-radius:4px}
+.starhero,section.card.starhero{background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.starhero .big{font-size:30px;font-weight:700}
+/* bottom bar (phone) */
+.bnav{bottom:0;left:0;right:0;transform:none;width:100%;border-radius:0;border:0;border-top:1px solid var(--line);background:rgba(255,255,255,.96);backdrop-filter:saturate(1.6) blur(10px);box-shadow:none;padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+.bnav button{min-height:52px;border-radius:var(--r-sm);font-size:11px;font-weight:500;color:var(--mute)}
+.bnav button svg{width:22px;height:22px}
+.bnav button[aria-current=page]{background:none;color:var(--acc)}
+.bnav .dot{top:6px;width:8px;height:8px;border:0;background:var(--acc)}
+main.wrap{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.updbar{border-radius:var(--r);background:var(--ink);bottom:calc(76px + env(safe-area-inset-bottom))}
+/* welcome tour + splash */
+.welcard{border-radius:12px 12px 0 0}.welcard h2{font-size:20px}.welcard p{font-size:15px}
+#splash{background:#fff;color:var(--ink)}#splash img{box-shadow:none;width:84px;height:84px}
+#splash .sbrand{font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:18px;letter-spacing:-.01em}
+#splash .spin{border-color:var(--line);border-top-color:var(--acc);width:22px;height:22px;border-width:2px}
+.auth h2{font-size:22px}.logo{width:72px;height:72px}
+/* ---------- laptop: sidebar ---------- */
+@media (min-width:1000px){
+  #side{width:248px;background:var(--bg);border-right:1px solid var(--line);padding:0 10px 12px;gap:1px;transition:width .15s}
+  #side .sbr{height:var(--hdr);padding:0 8px;margin:0 -10px 8px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600;gap:10px}
+  #side .sbr img{width:28px;height:28px;border-radius:50%}
+  #side .sbr .sbt{flex:1;white-space:nowrap;overflow:hidden}
+  #side .sbr .scollapse{width:32px;min-height:32px;padding:0;justify-content:center;border-radius:var(--r-sm);color:var(--mute)}
+  #side button{min-height:36px;font-size:14px;font-weight:500;border-radius:var(--r-sm);color:#3d434b;gap:10px;padding:0 10px}
+  #side button svg{width:18px;height:18px;color:var(--mute)}
+  #side button:hover{background:var(--page)}
+  #side button[aria-current=page]{background:var(--acc-soft);color:var(--acc)}
+  #side button[aria-current=page] svg{color:var(--acc)}
+  #side .sgrp{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:30px;margin-top:10px;padding:0 10px;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--mute);text-transform:uppercase;background:none;border:0;cursor:pointer}
+  #side .sgrp:hover{background:none;color:var(--ink)}
+  #side .sgrp i{font-style:normal;transition:transform .15s;font-size:10px}
+  #side .sgrp[aria-expanded=false] i{transform:rotate(-90deg)}
+  #side .sbody[hidden]{display:none}
+  #side .sbadge{background:var(--acc);font-weight:600;font-size:11px}
+  body:has(#bnav:not([hidden])) header{margin-left:248px;transition:margin .15s}
+  body:has(#bnav:not([hidden])) header .wrap,body:has(#bnav:not([hidden])) main.wrap,body:has(#bnav:not([hidden])) footer#foot{max-width:1120px;margin-left:max(272px,calc(248px + (100vw - 248px - 1120px)/2))}
+  body:has(#bnav:not([hidden])) header .wrap{margin-left:0;max-width:none;padding:0 24px}
+  body.inapp:has(#bnav:not([hidden])) header .hb{display:none}
+  #side .sbr{height:calc(var(--hdr) + 1px)}
+  body.scompact #side{width:68px}
+  body.scompact #side .sbr .sbt,body.scompact #side button span,body.scompact #side .sgrp,body.scompact #side .sbadge{display:none}
+  body.scompact #side .sbody[hidden]{display:flex}
+  body.scompact #side .sbody{display:flex;flex-direction:column;gap:1px;border-top:1px solid var(--line2);margin-top:6px;padding-top:6px}
+  body.scompact #side button{justify-content:center;padding:0}
+  body.scompact #side .sbr{justify-content:center}body.scompact #side .sbr img{display:none}
+  body.scompact:has(#bnav:not([hidden])) header{margin-left:68px}
+  body.scompact:has(#bnav:not([hidden])) main.wrap,body.scompact:has(#bnav:not([hidden])) footer#foot{margin-left:max(92px,calc(68px + (100vw - 68px - 1120px)/2))}
+  #moreList{gap:0 12px}
+  main.wrap{padding-top:24px}
+}
+
+/* ---------- Home dashboard ---------- */
+.hello{padding:4px 0 12px}
+.hirow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.hello h2{font-size:22px;font-weight:600;color:var(--ink);letter-spacing:-.02em}
+.hello p{font-size:13px;margin:2px 0 0}
+.hello .line{font-size:13px;font-weight:400;color:var(--mute);border-left:0;padding-left:0;margin-top:6px}
+.dashrole{font-size:12px;font-weight:600;color:var(--mute);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.kpis[hidden]{display:none}
+.kpi{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;box-shadow:var(--sh);min-height:92px;position:relative;overflow:hidden}
+.kpi:hover{border-color:#c9ced5}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent}
+.kpi.warn::before{background:#d97706}.kpi.bad::before{background:var(--out)}
+.kpi .kl{font-size:12px;font-weight:500;color:var(--mute)}
+.kpi .kv{font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.15;color:var(--ink)}
+.kpi .kv small{font-size:13px;font-weight:500;color:var(--mute)}
+.kpi .ks{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.snapli{display:flex;align-items:baseline;gap:6px;font-size:14px;padding:4px 0}
+.snapli .sdotx{width:6px;height:6px;border-radius:50%;background:#c9ced5;flex:none;transform:translateY(-2px)}
+.snapli.od .sdotx{background:var(--out)}.snapli.od small{color:var(--out)}
+.snapsec h4{font-size:13px;font-weight:600;color:var(--ink);text-transform:none}
+.homestar{display:grid;gap:2px;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--brand-y);border-radius:var(--r);padding:12px 14px;margin:0 0 12px;box-shadow:var(--sh);font-size:14px}
+.homeshift{border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px}
+@media (min-width:640px){.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+@media (min-width:1000px){
+  #view-home:not([hidden]){grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 16px}
+  #view-home>.hello,#view-home>.kpis{grid-column:1/-1}
+  #view-home>#snapCard{order:3}#view-home>section.card:has(#homeTasks){order:2}#view-home>#homeCrew{order:4}#view-home>#spHome{order:5}
+  #view-home>#todoCard{order:6}#view-home>#homeCal{order:7}#view-home>#homeNewsWrap{order:8}#view-home>#homeShout{order:9}
+  #view-home>.hello{order:0}#view-home>.kpis{order:1}#view-home>#phoneCard{order:10;grid-column:1/-1}
+  #view-home>.homeshift,#view-home>.homestar{order:1;margin-bottom:12px}
+}
+.staritem .st,.starhero .big span,.tally span{color:#d4a106}
 </style>
 </head>
 <body>
@@ -339,7 +509,8 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
   <div class="wrap">
     <div class="top">
       <div class="hb"><img src="logo.png" alt="" width="44" height="44" class="hlogo" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='logo.png?r='+Date.now()}"><div><div class="brand">Atomic Burger Team</div><h1 id="storeTitle">Sign in</h1></div></div>
-      <div class="who" id="whoBox" hidden><div id="whoName"></div><button type="button" id="signOut" hidden>Sign out</button></div>
+      <label class="storesel" id="storeSelWrap"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9.5 5.5 5h13L20 9.5"/><path d="M4 9.5h16v1a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0z"/><path d="M5.5 12.5V20h13v-7.5"/></svg><span class="sr">Store</span><select id="storeSel" aria-label="Store"></select></label>
+      <div class="who" id="whoBox" hidden><div id="whoName"></div><button type="button" class="whoav" id="whoAv" aria-label="Your profile and settings" hidden></button><button type="button" id="signOut" hidden>Sign out</button></div>
     </div>
     <div class="stores" role="group" aria-label="Store" id="storeBtns" hidden>
       <button type="button" data-store="Baton Rouge" aria-pressed="false">Baton Rouge</button>
@@ -412,18 +583,18 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
     <div id="moreBack" hidden><button type="button" class="link" id="backMore">‹ More</button><div class="segtabs" id="segTabs" role="tablist" hidden></div></div>
     <div id="view-home" hidden>
       <section class="hello">
-        <h2 id="hiText">Hi!</h2>
-        <p id="hiDate"></p>
+        <div class="hirow"><div><h2 id="hiText">Hi!</h2><p id="hiDate"></p></div><span class="dashrole" id="dashRole"></span></div>
         <p class="line" id="hiLine"></p>
       </section>
+      <section class="kpis" id="kpis" aria-label="Today at a glance" hidden></section>
       <section class="card" id="todoCard" hidden>
-        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 style="margin:0">My to-do</h2><span class="hint" style="margin:0">🔒 Only you can see this</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 style="margin:0">My to-do</h2><span class="hint" style="margin:0">Private to you</span></div>
         <div class="banner" id="todoMsg" hidden role="alert"></div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><input type="text" id="todoNew" maxlength="200" placeholder="Add something to do" style="flex:1 1 100%;min-width:0"><label style="flex:1;display:flex;align-items:center;gap:6px;font-size:14px;color:#6b6460">Due<input type="date" id="todoDue" aria-label="Due date (optional)" style="flex:1;min-width:0"></label><button type="button" class="primary" id="todoAdd" style="flex:none;width:auto;padding:0 22px">Add</button></div>
         <div id="todoList" style="margin-top:8px"></div>
       </section>
       <section class="card" id="snapCard" hidden>
-        <h3 class="sech" style="margin:0 0 8px">Store snapshot <span class="storetag" id="snapStore"></span></h3>
+        <h3 class="sech" style="margin:0 0 8px">Workforce and store status <span class="storetag" id="snapStore"></span></h3>
         <div id="snapBody"></div>
       </section>
       <section class="card" id="phoneCard" hidden>
@@ -434,7 +605,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
         <button type="button" class="primary" id="phHomeSave" style="margin-top:10px">Save number</button>
       </section>
       <button type="button" class="homeshift" id="homeShift" data-go="schedule" hidden></button>
-      <section class="card" id="homeShout" hidden><h3 class="sech" style="margin:0 0 4px">🎉 Shout-outs</h3><div id="homeShoutList"></div></section>
+      <section class="card" id="homeShout" hidden><h3 class="sech" style="margin:0 0 4px">Team shout-outs</h3><div id="homeShoutList"></div></section>
       <section class="card" id="homeCrew" hidden>
         <div class="hrow"><h3 class="sech" style="margin:0">Working today</h3><button type="button" class="link" data-go="schedule">Schedule</button></div>
         <div id="homeCrewBody"></div>
@@ -494,7 +665,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
     <div id="view-more" hidden>
       <div class="mehead" id="meHead"></div>
       <div class="avedit" id="avEdit" hidden>
-        <label class="ghost" style="display:inline-grid;place-items:center" for="avIn">📷 Choose a photo</label>
+        <label class="ghost" style="display:inline-grid;place-items:center" for="avIn">Choose a photo</label>
         <input type="file" id="avIn" accept="image/*" hidden>
         <button type="button" class="ghost" id="avRemove">Remove photo</button>
         <button type="button" class="link" id="avCancel">Cancel</button>
@@ -607,7 +778,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
         <div id="nPrevWrap" hidden><div class="f" style="margin-top:10px">Preview</div><div class="entry annbody" id="nPrev"></div></div>
         <label class="f">Photos (up to 4)</label>
         <div id="nThumbs" class="annthumbs"></div>
-        <label class="ghost addphoto" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">📷 Add photos<input type="file" id="nPhotos" accept="image/*" multiple hidden></label>
+        <label class="ghost addphoto" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">Add photos<input type="file" id="nPhotos" accept="image/*" multiple hidden></label>
         <label class="f" for="nStore">Who sees it</label><select id="nStore"></select>
         <div style="margin-top:14px"><button type="button" class="primary" id="nPost">Post announcement</button></div>
       </section>
@@ -658,7 +829,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
 
     <div id="view-reports" hidden>
       <div id="rpPick" class="banner info" hidden>Tap your store above to write a shift report.</div>
-      <div class="rpwo" id="rpWoBar" hidden><button type="button" class="ghost" id="rpWoBtn">🛠 Submit Work Order</button></div>
+      <div class="rpwo" id="rpWoBar" hidden><button type="button" class="ghost" id="rpWoBtn">Submit work order</button></div>
       <section class="card" id="rpForm" hidden>
         <h2>Shift report</h2>
         <dl class="rpmeta"><dt>Store</dt><dd><span class="storetag" data-storename></span></dd><dt>Manager</dt><dd id="rpManager"></dd></dl>
@@ -798,7 +969,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
 
     <div id="view-stars" hidden>
       <section class="card starhero">
-        <div class="big"><span aria-hidden="true">⭐</span> <b id="starTotal">0</b></div>
+        <div class="big"><span aria-hidden="true">★</span> <b id="starTotal">0</b></div>
         <div><b>Gold Star<span id="starPl">s</span> in <span id="starMonthName"></span></b><small id="starAll"></small></div>
       </section>
       <h2 class="sech">My Gold Stars</h2>
@@ -815,7 +986,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
         <label class="check" style="margin-top:10px"><input type="checkbox" id="starShout"> Also share a team shout-out (only their name and this reason)</label>
         <div class="ideas" id="starIdeas"></div>
         <div id="starFail" class="banner" hidden role="status" style="margin-top:12px"></div>
-        <div style="margin-top:12px"><button type="button" class="primary" id="starSave">Award ⭐ Gold Star</button></div>
+        <div style="margin-top:12px"><button type="button" class="primary" id="starSave">Award Gold Star</button></div>
       </section>
       <div id="starAllWrap" hidden>
         <h2 class="sech">Stars across stores</h2>
@@ -885,7 +1056,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
 
     <div id="view-people" hidden>
       <div id="invWrap" hidden style="margin-bottom:14px">
-        <button type="button" class="ghost" id="invOpen" style="width:100%">✉️ Invite by email</button>
+        <button type="button" class="ghost" id="invOpen" style="width:100%">Invite by email</button>
         <section class="card" id="invForm" hidden>
           <h2>Invite someone</h2>
           <p class="hint">They get a link. When they create their account with this email, they start with the role and stores you pick here.</p>
@@ -939,7 +1110,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-16.161253';
+const APP_VERSION='2026-12-16.162317';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -976,10 +1147,11 @@ const VIEWS=['setup','auth','newpw','pending','app'];
 const splashT0=Date.now();
 function hideSplash(){const sp=document.getElementById('splash');if(!sp||sp.dataset.gone)return;sp.dataset.gone='1';setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),450)},Math.max(0,900-(Date.now()-splashT0)))}
 setTimeout(hideSplash,8000);
+if(ls.get('ab.sideCompact'))document.body.classList.add('scompact');
 function show(v){
   VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);
   const inApp=v==='app';
-  $('#storeBtns').hidden=!inApp; $('#hdrPad').hidden=inApp; $('#foot').hidden=!inApp;
+  $('#storeBtns').hidden=!inApp; $('#hdrPad').hidden=inApp; $('#foot').hidden=!inApp; document.body.classList.toggle('inapp',inApp); $('#whoAv').hidden=!inApp;
   $('#whoBox').hidden=!(v==='app'||v==='pending'); $('#signOut').hidden=v!=='pending'; $('#bnav').hidden=!inApp; hideSplash();
   if(!inApp){document.documentElement.style.removeProperty('--store');$('#storeTitle').textContent=v==='pending'?'Almost in':'Sign in'}
 }
@@ -1114,6 +1286,8 @@ async function route(force){
   loadWriteups(); $('#wuDate').value=$('#wuDate').value||bizNow().date; $('#wuDate').max=local().date;
   if(!$('#wuCat').options.length){$('#wuCat').innerHTML=opts([['','Pick one'],...WU_CATS.map(x=>[x,x])],'');$('#wuLevel').innerHTML=opts([['','Pick one'],...WU_LEVELS.map(x=>[x,x])],'')}
   $$('#storeBtns button').forEach(b=>b.disabled=!myStores().includes(b.dataset.store));
+  $('#storeSel').innerHTML=(store?'':'<option value="">Choose a store</option>')+myStores().map(x=>`<option${x===store?' selected':''}>${esc(x)}</option>`).join('');
+  $('#storeSelWrap').hidden=!myStores().length; hdrAvatar();
   if(!can('prep.view_history'))$('#fDate').min=addDays(bizNow().date,-1); else $('#fDate').removeAttribute('min');
   if(!myStores().length)banner($('#globalMsg'),'You don\u2019t have a store assigned yet. Ask your General Manager.','info');
   if(!form)initForm();
@@ -1366,7 +1540,7 @@ async function loadReports(){
     q.order('business_date',{ascending:false}).order('created_at',{ascending:false}).limit(fd?100:40)]);
   if(seq!==rpSeq)return;
   if(a.error||b.error){$('#rpList').innerHTML=`<p class="empty">Couldn't load reports (${esc(friendly(a.error||b.error))}).</p>`;return}
-  rpOpen=a.data||[]; rpRows=b.data||[]; renderReports();
+  rpOpen=a.data||[]; rpRows=b.data||[]; renderReports(); if(tab==='home')renderKpis();
 }
 function rpCard(r,open){
   const secs=RP_SECTIONS.map(([k,n])=>`<dt>${esc(n.split(' ')[0])}</dt><dd>${r[k]?esc(r[k]):'<span class="hint">None</span>'}</dd>`).join('');
@@ -1378,7 +1552,7 @@ function rpCard(r,open){
     <dl>${secs}</dl>
     ${(r.photo_paths||[]).length?`<button type="button" class="link" data-photos="${r.id}">Show ${r.photo_paths.length} photo${r.photo_paths.length>1?'s':''}</button><div class="photos" id="rpp-${r.id}"></div>`:''}
     ${can('workorders.submit')&&myStores().includes(r.store)?`<div style="margin-top:6px"><button type="button" class="link" data-wofrom="${r.id}" data-wolabel="${esc(prettyDate(r.business_date)+' '+r.shift)}" data-wostore="${esc(r.store)}">Create Work Order from this report</button></div>`:''}
-    ${can('stars.award')&&r.submitted_by&&r.submitted_by!==me.id?`<div><button type="button" class="link" data-star="${esc(r.submitted_by)}" data-sstore="${esc(r.store)}" data-sreport="${r.id}" data-slabel="${esc(r.submitted_name+'’s '+r.shift+' shift report, '+prettyDate(r.business_date))}">⭐ Give ${esc(r.submitted_name.split(' ')[0])} a star</button></div>`:''}
+    ${can('stars.award')&&r.submitted_by&&r.submitted_by!==me.id?`<div><button type="button" class="link" data-star="${esc(r.submitted_by)}" data-sstore="${esc(r.store)}" data-sreport="${r.id}" data-slabel="${esc(r.submitted_name+'’s '+r.shift+' shift report, '+prettyDate(r.business_date))}">★ Give ${esc(r.submitted_name.split(' ')[0])} a star</button></div>`:''}
     ${r.resolved_at?`<p class="hint" style="margin-top:8px">Handoff handled by ${esc(r.resolved_name)} ${when(r.resolved_at)}${r.resolve_note?`: ${esc(r.resolve_note)}`:''}</p>`:''}
     ${open?(rpResolving===r.id?`<label class="f" for="rpRes">What was done? (optional)</label><textarea id="rpRes" maxlength="1000"></textarea>
       <div class="row2" style="margin-top:8px"><button type="button" class="ghost" data-cancel="1">Cancel</button><button type="button" class="primary" style="min-height:48px;font-size:16px" data-resolve="${r.id}">Confirm handled</button></div>`
@@ -1527,7 +1701,7 @@ async function loadWorkOrders(){
   const {data,error}=await q.order('created_at',{ascending:false}).limit(100);
   if(seq!==woSeq)return;
   if(error){$('#woList').innerHTML=`<p class="empty">Couldn't load work orders (${esc(friendly(error))}).</p>`;return}
-  woRows=data||[];
+  woRows=data||[]; if(tab==='home')renderKpis();
   const ids=woRows.map(w=>w.id); woUpdates={};
   if(ids.length){const u=await sb.from('work_order_updates').select('*').in('work_order_id',ids).order('created_at',{ascending:true});(u.data||[]).forEach(x=>(woUpdates[x.work_order_id]=woUpdates[x.work_order_id]||[]).push(x))}
   if(seq!==woSeq)return;
@@ -1544,7 +1718,7 @@ function woCard(w){
     <p class="note">${esc(w.details)}</p>
     ${ex.length?`<dl>${ex.map(([k,v])=>`<dt>${esc(labels[k]||k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}
     <p class="hint" style="margin-top:8px">By ${esc(w.created_name)} · ${when(w.created_at)}${w.shift_report_id?' · <button type="button" class="link" data-report="'+w.shift_report_id+'">From a shift report</button>':''}</p>
-    ${can('stars.award')&&w.created_by&&w.created_by!==me.id?`<div><button type="button" class="link" data-star="${esc(w.created_by)}" data-sstore="${esc(w.store)}" data-swo="${w.id}" data-slabel="${esc('Work order #'+w.number+': '+w.title)}">⭐ Give ${esc(w.created_name.split(' ')[0])} a star</button></div>`:''}
+    ${can('stars.award')&&w.created_by&&w.created_by!==me.id?`<div><button type="button" class="link" data-star="${esc(w.created_by)}" data-sstore="${esc(w.store)}" data-swo="${w.id}" data-slabel="${esc('Work order #'+w.number+': '+w.title)}">★ Give ${esc(w.created_name.split(' ')[0])} a star</button></div>`:''}
     ${(w.photo_paths||[]).length?`<button type="button" class="link" data-wophotos="${w.id}">Show ${w.photo_paths.length} photo${w.photo_paths.length>1?'s':''}</button><div class="photos" id="wop-${w.id}"></div>`:''}
     ${ups.length?`<div class="woups">${ups.map(u=>`<div class="woup"><div class="bm">${esc(u.author_name)} · ${when(u.created_at)}${u.status?` · <b>${esc(u.status)}</b>`:''}</div>${u.note?`<div class="bt">${esc(u.note)}</div>`:''}</div>`).join('')}</div>`:''}
     ${mgr?(woEditing===w.id?`<div class="editor"><label class="f">Status</label><div class="seg wost" data-wo="${w.id}">${WO_STATUS.map(s=>`<button type="button" data-v="${s}" aria-pressed="${s===w.status}">${s}</button>`).join('')}</div>
@@ -1589,6 +1763,8 @@ const MAIN_TABS=['home','news','msgs','tasks'];
 const ALWAYS_TABS=['home','tasks','more','stars','schedule','forms','perf','training','updates','calendar'];
 const ICON={
   ops:'<path d="M4 9.5 5.5 5h13L20 9.5"/><path d="M4 9.5h16v1a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0z"/><path d="M5.5 12.5V20h13v-7.5"/><path d="M10 20v-4.5h4V20"/>',
+  collapse:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9 4.5v15M15 10l-2 2 2 2"/>',
+  expand:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9 4.5v15M13 10l2 2-2 2"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M6 18l1.4-1.4M16.6 7.4 18 6"/>',
   home:'<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>',
   news:'<path d="M4 7.5h3.5L15 4v16l-7.5-3.5H4z"/><path d="M18 9.5a3.5 3.5 0 0 1 0 5"/>',
@@ -1662,16 +1838,21 @@ function renderSide(){
   const el=$('#side'); if(!el||!profile)return;
   const mainL=[['home','Home'],['news','News'],['msgs','Messages'],['tasks','Tasks']].filter(([k])=>tabOK(k));
   const dotOn={news:shown('#newsCount'),msgs:shown('#msgCount'),tasks:taskList().some(x=>!x.done&&x.urgent!==false)};
-  const btn=(k,l,extra='')=>`<button type="button" data-side="${k}"${tab===k?' aria-current="page"':''}>${svg(k)}<span>${esc(l)}</span>${extra}</button>`;
-  const more=MORE_GROUPS.filter(g=>grpItems(g).length).map(g=>`<div class="sgrp">${esc(g[1])}</div>`+grpItems(g).map(k=>{const it=MORE_ITEMS.find(x=>x[0]===k)||[k,k];const go=itemGo(k);const bd=itemBadge(k);
-    return `<button type="button" data-side="${go}"${(tab===go||(k==='prep'&&tab==='saved'))?' aria-current="page"':''}>${svg(k)}<span>${esc(it[1])}</span>${bd?`<span class="sbadge">${bd}</span>`:''}</button>`}).join(''));
-  el.innerHTML=`<div class="sbr"><img src="logo.png" alt="">Atomic Burger Team</div>`+mainL.map(([k,l])=>btn(k,l,dotOn[k]?'<i class="sdot" aria-label="new"></i>':'')).join('')
+  const btn=(k,l,extra='')=>`<button type="button" data-side="${k}" title="${esc(l)}"${tab===k?' aria-current="page"':''}>${svg(k)}<span>${esc(l)}</span>${extra}</button>`;
+  const closed=ls.get('ab.sideClosed')||[];
+  const more=MORE_GROUPS.filter(g=>grpItems(g).length).map(g=>{const shut=closed.includes(g[0])&&!grpItems(g).some(k=>k===tab||(k==='prep'&&tab==='saved'));
+    return `<button type="button" class="sgrp" data-sgrp="${g[0]}" aria-expanded="${!shut}"><span>${esc(g[1])}</span><i aria-hidden="true">▾</i></button><div class="sbody"${shut?' hidden':''}>`+grpItems(g).map(k=>{const it=MORE_ITEMS.find(x=>x[0]===k)||[k,k];const go=itemGo(k);const bd=itemBadge(k);
+    return `<button type="button" data-side="${go}" title="${esc(it[1])}"${(tab===go||(k==='prep'&&tab==='saved'))?' aria-current="page"':''}>${svg(k)}<span>${esc(it[1])}</span>${bd?`<span class="sbadge">${bd}</span>`:''}</button>`}).join('')+'</div>'});
+  const cmp=document.body.classList.contains('scompact');
+  el.innerHTML=`<div class="sbr"><img src="logo.png" alt=""><span class="sbt">Atomic Burger Team</span><button type="button" class="scollapse" data-sact="compact" aria-label="${cmp?'Expand menu':'Collapse menu'}" title="${cmp?'Expand menu':'Collapse menu'}">${svg(cmp?'expand':'collapse')}</button></div>`+mainL.map(([k,l])=>btn(k,l,dotOn[k]?'<i class="sdot" aria-label="new"></i>':'')).join('')
     +more.join('')
     +`<div class="sfoot"><button type="button" data-sact="more">${svg('more')}<span>Settings &amp; profile</span></button><button type="button" data-sact="out">${svg('out')}<span>Sign out</span></button></div>`;
 }
 $('#side').addEventListener('click',e=>{
+  const gb=e.target.closest('[data-sgrp]'); if(gb){const id=gb.dataset.sgrp, c=new Set(ls.get('ab.sideClosed')||[]); c.has(id)?c.delete(id):c.add(id); ls.set('ab.sideClosed',[...c]); const body=gb.nextElementSibling; const open=c.has(id); gb.setAttribute('aria-expanded',String(!open)); if(body)body.hidden=open; return}
   const b=e.target.closest('[data-side]'); if(b){setTab(b.dataset.side);window.scrollTo(0,0);return}
   const a=e.target.closest('[data-sact]'); if(!a)return;
+  if(a.dataset.sact==='compact'){const on=!document.body.classList.contains('scompact');document.body.classList.toggle('scompact',on);ls.set('ab.sideCompact',on);renderSide();return}
   if(a.dataset.sact==='more'){moreGrp='g-set';setTab('more');window.scrollTo(0,0)} if(a.dataset.sact==='out')$('#signOut').click();
 });
 const tabOK=t=>ALWAYS_TABS.includes(t)||!!$(`.tabs [data-tab="${t}"]`)&&!$(`.tabs [data-tab="${t}"]`).hidden;
@@ -1751,27 +1932,60 @@ function renderTasks(){
   renderMyTasks();
   if(tab==='home')renderHome();
 }
+// ---------- Dashboard KPIs (role-specific) ----------
+const isLeadUp=()=>!!profile&&['owner','gm','lead_manager','shift_manager'].includes(profile.role);
+function renderKpis(){
+  const el=$('#kpis'); if(!el)return; if(!profile||profile.status!=='active'){el.hidden=true;return}
+  const st=store, now=new Date(), today=pfToday();
+  const k=(label,val,sub,go,tone='')=>`<button type="button" class="kpi${tone?' '+tone:''}"${go?` data-go="${go}"`:''}><span class="kl">${esc(label)}</span><span class="kv">${val}</span><span class="ks">${sub}</span></button>`;
+  const onNow=(shiftsStore||[]).filter(x=>(!st||x.store===st)&&!x.is_open&&new Date(x.start_at)<=now&&new Date(x.end_at)>now);
+  const dm=+($('#msgCount').hidden?0:$('#msgCount').textContent)||0;
+  const cards=[];
+  if(isLeadUp()){
+    const sp=spData&&spData.store===st?spData:null, left=sp?sp.today_total-sp.today_done:null;
+    cards.push(k('Tasks today',sp?`${left}<small> left</small>`:'–',sp?(sp.today_total?`${sp.today_done} of ${sp.today_total} done`:'Nothing due'):'No task data yet','tasks',left?'warn':''));
+    cards.push(k('On shift now',String(onNow.length),onNow.length?esc(onNow.slice(0,2).map(x=>(x.employee_name||'').split(' ')[0]).join(', '))+(onNow.length>2?` +${onNow.length-2}`:''):'From Homebase','schedule'));
+    if(can('workorders.submit')||can('workorders.manage')){const open=(woRows||[]).filter(w=>w.store===st&&w.status!=='Resolved'), urg=open.filter(w=>w.priority==='Urgent').length;
+      cards.push(k('Open work orders',String(open.length),urg?`${urg} urgent`:open.length?'None urgent':'All clear','workorders',urg?'bad':''))}
+    if(can('reports.submit')||can('reports.review')){const td=(rpRows||[]).filter(r=>r.store===st&&r.business_date===today), has=sh=>td.some(r=>r.shift===sh);
+      const ho=(rpOpen||[]).filter(r=>r.store===st).length;
+      cards.push(k('Shift reports',`${td.length}<small> / 2</small>`,`AM ${has('AM')?'in':'due'} · PM ${has('PM')?'in':'due'}${ho?` · ${ho} handoff${ho>1?'s':''}`:''}`,'reports',ho?'warn':''))}
+    cards.push(k('Unread messages',String(dm),dm?'Waiting on you':'All caught up','msgs',dm?'warn':''));
+  }else{
+    const open=taskList().filter(x=>!x.done);
+    const nx=(shiftsMine||[]).filter(x=>new Date(x.end_at)>now).sort((a,b)=>a.start_at<b.start_at?-1:1)[0];
+    const myS=(typeof stars!=='undefined'?stars:[]).filter(x=>x.employee_id===me.id&&monthOf(x.created_at)===today.slice(0,7)).length;
+    cards.push(k('My tasks',String(open.length),open.length?'Still to do today':'All done','tasks',open.length?'warn':''));
+    cards.push(k('Next shift',nx?esc(new Date(nx.start_at).toLocaleDateString('en-US',{timeZone:TZ,weekday:'short'})):'–',nx?esc(prettyTime(nx.start_at)+' – '+prettyTime(nx.end_at)):'None scheduled','schedule'));
+    cards.push(k('Gold Stars',String(myS),'This month','stars'));
+    cards.push(k('Messages',String(dm),dm?'Unread':'All caught up','msgs',dm?'warn':''));
+  }
+  el.innerHTML=cards.join(''); el.hidden=false;
+}
 function renderHome(){
   if(!profile)return;
+  $('#dashRole').textContent=(['owner','gm'].includes(profile.role)?'Operations overview':isLeadUp()?'Manager dashboard':'My shift')+(store?' · '+store:'');
+  renderKpis();
   $('#phoneCard').hidden=!!profile.phone||profile.status!=='active'; renderHomeCrew();
   const l=local(), h=l.hour, first=(profile.full_name||'').split(' ')[0]||'there';
-  $('#hiText').textContent=`${h<12&&h>=CUTOFF?'Good morning':h<17&&h>=12?'Good afternoon':'Good evening'}, ${first}!`;
-  $('#hiDate').textContent=new Date().toLocaleDateString('en-US',{timeZone:TZ,weekday:'long',month:'long',day:'numeric'})+(store?` · ${store}`:'');
+  $('#hiText').textContent=`${h<12&&h>=CUTOFF?'Good morning':h<17&&h>=12?'Good afternoon':'Good evening'}, ${first}`;
+  $('#hiDate').textContent=new Date().toLocaleDateString('en-US',{timeZone:TZ,weekday:'long',month:'long',day:'numeric',year:'numeric'});
   const doy=Math.floor((Date.UTC(...l.date.split('-').map((v,i)=>i===1?v-1:+v))-Date.UTC(+l.date.slice(0,4),0,0))/864e5);
   $('#hiLine').textContent=LINES[doy%LINES.length];
   const list=taskList(), open=list.filter(x=>!x.done);
   $('#homeTasks').innerHTML=list.length?list.slice(0,4).map(taskRow).join('')+(list.length>4?`<button type="button" class="link" data-go="tasks">See all ${list.length}</button>`:''):'<p class="hint">Nothing on your list right now.</p>';
-  $('#homeTaskHead').textContent=open.length?`Today · ${open.length} to do`:'Today · all done';
+  $('#homeTaskHead').textContent=(isLeadUp()?'Priorities':'Today')+(open.length?` · ${open.length} open`:' · all clear');
   const myS=(typeof stars!=='undefined'?stars:[]).filter(x=>x.employee_id===me.id), seenS=ls.get(starSeenKey())||'';
   const freshS=myS.filter(x=>x.created_at>seenS), monthS=myS.filter(x=>monthOf(x.created_at)===l.date.slice(0,7)).length;
   const hs=$('#homeStar'); hs.hidden=!freshS.length&&!monthS;
-  hs.innerHTML=freshS.length?`<b>⭐ You got a Gold Star from ${esc(freshS[0].awarded_name)}!</b>${esc(freshS[0].reason)}`:`<b>⭐ ${monthS} Gold Star${monthS>1?'s':''} this month</b>Keep it up!`;
+  hs.innerHTML=freshS.length?`<b>New Gold Star from ${esc(freshS[0].awarded_name)}</b>${esc(freshS[0].reason)}`:`<b>${monthS} Gold Star${monthS>1?'s':''} this month</b>Keep it up.`;
   const n=(typeof news!=='undefined'?news:[]).filter(a=>!a.store||!store||a.store===store);
   $('#homeNewsWrap').hidden=!can('announcements.read');
   $('#homeNews').innerHTML=n.length?n.slice(0,2).map(a=>`<button type="button" class="hnews" data-go="news"><span class="meta">${a.store?esc(a.store):'All stores'} · ${when(a.created_at)}</span><b>${esc(a.title)}</b>${a.body?`<span class="hb2">${esc(a.body.slice(0,140))}${a.body.length>140?'…':''}</span>`:''}</button>`).join(''):'<p class="hint">No announcements yet.</p>';
 }
 function renderMore(){
   const role=ROLE_NAMES[profile.role]||'', stores=myStores().join(' & ')||'No store yet';
+  hdrAvatar();
   const ini=(profile.full_name||me.email||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
   $('#meHead').innerHTML=`<button type="button" class="avbtn" id="avBtn" aria-label="Change your photo"><span class="avatar">${avMap[me.id]?`<img src="${esc(avMap[me.id])}" alt="">`:esc(ini)}</span><i aria-hidden="true">✎</i></button><span><b>${esc(profile.full_name||me.email)}</b><small>${esc(role)} · ${esc(stores)}</small></span>`;
   $('#avEdit').hidden=!avOpen; $('#avRemove').hidden=!profile.avatar_path&&!avMap[me.id];
@@ -1863,7 +2077,7 @@ async function loadShifts(kick){
     safe(sb.rpc('shift_sync_status'))]);
   if(seq!==shSeq)return;
   if(a&&!a.error)shiftsMine=a.data||[];
-  shiftsStore=b&&!b.error?b.data||[]:[];
+  shiftsStore=b&&!b.error?b.data||[]:[]; if(tab==='home')setTimeout(renderKpis,0);
   shStatus=c&&!c.error?c.data:null;
   renderHomeShift(); renderHomeCrew(); if(tab==='schedule')renderSchedule(); if(tab==='home'&&typeof renderSnap==='function')renderSnap();
 }
@@ -1925,7 +2139,7 @@ let spData=null, spSeq=0;
 async function loadStoreProgress(){
   if(!profile||profile.status!=='active'||!store||!myStores().includes(store)){spData=null;renderStoreProgress();return}
   const seq=++spSeq, r=await sb.rpc('store_task_progress',{p_store:store}).then(x=>x,()=>({error:true}));
-  if(seq!==spSeq)return; spData=r.error?null:{...r.data,store}; renderStoreProgress();
+  if(seq!==spSeq)return; spData=r.error?null:{...r.data,store}; renderStoreProgress(); if(tab==='home')renderKpis();
 }
 function renderStoreProgress(){
   const d=spData, show=!!d&&d.week_total>0;
@@ -1949,7 +2163,7 @@ function renderMyTasks(){
       <b>${t.overdue&&!done?'<span class="tkflag">OVERDUE</span>':''}${esc(t.title)}</b><small>${esc(tkSub(t))}${t.created_name?' · from '+esc(t.created_name):''}</small>
       ${t.details?`<p class="tkd">${esc(t.details)}</p>`:''}
       ${done?`<div class="tkok">✓ Done by ${esc(t.done_name||'someone')} at ${esc(prettyTime(t.done_at))}</div>${t.done_name===profile.full_name?`<button type="button" class="link" data-tkundo="${t.done_id}">Undo</button>`:''}`
-      :`<div class="tkact">${t.needs_photo||st.file?`<label class="ghost" style="display:flex;align-items:center">📷 ${st.file?'Change':'Add'} photo<input type="file" accept="image/*" capture="environment" data-tkfile="${t.id}" hidden></label>`:''}<button type="button" class="primary" data-tkgo="${t.id}"${st.busy?' disabled':''}>${st.busy?'Saving…':'Done'}</button></div>
+      :`<div class="tkact">${t.needs_photo||st.file?`<label class="ghost" style="display:flex;align-items:center">${st.file?'Change':'Add'} photo<input type="file" accept="image/*" capture="environment" data-tkfile="${t.id}" hidden></label>`:''}<button type="button" class="primary" data-tkgo="${t.id}"${st.busy?' disabled':''}>${st.busy?'Saving…':'Done'}</button></div>
         ${st.file?`<div class="tkphotoname">Photo ready: ${esc(st.file.name||'photo')}</div>`:t.needs_photo?'<div class="tkphotoname">A photo is required for this one.</div>':''}
         <div class="err" ${st.err?'':'hidden'}>${esc(st.err||'')}</div>`}</div>`}).join('');
 }
@@ -2028,7 +2242,7 @@ function renderAllTasks(){
   const rows=tkAll.filter(t=>t.store===$('#tkfStore').value), done=rows.filter(t=>t.done_id).length, od=rows.filter(t=>t.overdue&&!t.done_id).length;
   $('#tkSum').textContent=rows.length?`${done} of ${rows.length} done${od?` · ${od} overdue`:''}`:'';
   $('#tkAll').innerHTML=rows.length?rows.map(t=>`<div class="tkcard${t.overdue&&!t.done_id?' overdue':''}" data-tka="${t.id}">
-    <b>${t.overdue&&!t.done_id?'<span class="tkflag">OVERDUE</span>':''}${esc(t.title)}</b><small>${esc(tkWho(t))} · ${esc(tkWhen(t))}${tkTime(t)?' · '+esc(tkTime(t)):''}${t.needs_photo?' · 📷 photo':''}</small>
+    <b>${t.overdue&&!t.done_id?'<span class="tkflag">OVERDUE</span>':''}${esc(t.title)}</b><small>${esc(tkWho(t))} · ${esc(tkWhen(t))}${tkTime(t)?' · '+esc(tkTime(t)):''}${t.needs_photo?' · photo required':''}</small>
     ${t.done_id?`<div class="tkok">✓ Done by ${esc(t.done_name)} at ${esc(prettyTime(t.done_at))}</div>${t.photo_path?`<button type="button" class="link" data-tkpic="${esc(t.photo_path)}">See photo</button>`:''}`:`<small style="margin-top:8px">${t.overdue?'Not done yet':'Not done yet'}</small>`}
     <div class="tkact">${t.done_id?`<button type="button" class="ghost" data-tkundo2="${t.done_id}">Mark not done</button>`:''}<button type="button" class="ghost" data-tkstop="${t.id}">${t.repeat==='once'?'Remove':'Stop repeating'}</button></div></div>`).join('')
     :'<p class="empty">No tasks for this store that day.</p>';
@@ -2202,11 +2416,11 @@ function welBuild(){
   const mgr=can('reports.submit')||can('prep.record');
   const li=(k,t,d)=>`<li>${svg(k)}<span><b>${t}</b>${d}</span></li>`;
   welPages=[
-    `<div class="wico" aria-hidden="true">🍔</div><h2 id="welT">Welcome to Atomic Burger Team</h2><p>This is our team app for Baton Rouge, Prairieville and Veterans. Your schedule, announcements, messages and today’s to-dos are all in one place, right on your phone.</p><p>Take 30 seconds to see how it works.</p>`,
+    `<div class="wico" aria-hidden="true"><img src="logo.png" alt="" width="44" height="44"></div><h2 id="welT">Welcome to Atomic Burger Team</h2><p>This is our team app for Baton Rouge, Prairieville and Veterans. Your schedule, announcements, messages and today’s to-dos are all in one place, right on your phone.</p><p>Take 30 seconds to see how it works.</p>`,
     `<h2 id="welT">Getting around</h2><p>Use the bar at the bottom of the screen:</p><ul>${li('home','Home','Your greeting, your next shift and what’s on for today.')}${li('news','News','Announcements and updates from management.')}${li('msgs','Messages','Message the managers privately. Questions, requests or concerns.')}${li('tasks','Tasks','What needs doing today. Tap one to go straight there.')}${li('more','More','Everything else, like your schedule and Gold Stars.')}</ul>`,
     mgr?`<h2 id="welT">During your shift</h2><ul>${can('prep.record')?li('prep','Record prep','Fill in the prep tracker each AM and PM.'):''}${can('reports.submit')?li('reports','Shift report','Submit it before you leave, including anything the next manager needs to handle.'):''}${can('workorders.submit')?li('workorders','Work orders','Broken equipment or running low? Send a work order right away.'):''}${li('schedule','Schedule','See who’s working at your store, straight from Homebase.')}</ul>`
        :`<h2 id="welT">What you can do here</h2><ul>${li('schedule','Check your schedule','Your upcoming shifts, straight from Homebase.')}${li('news','Stay in the loop','Read announcements so you never miss an update.')}${li('msgs','Reach a manager','Send a message any time you need something.')}${li('stars','Earn Gold Stars','Managers recognize great work. Your stars show up here.')}</ul>`,
-    `<div class="wico" aria-hidden="true">📲</div><h2 id="welT">Two quick tips</h2><ul>${li('bell','Turn on notifications','So you hear about new messages and announcements. Find it in More, then Notifications.')}${li('home','Add it to your home screen','iPhone: tap Share, then Add to Home Screen. Android: tap the ⋮ menu, then Add to Home screen.')}</ul><p style="margin-top:12px">You can see this tour again any time in More, then How to use this app.</p>`];
+    `<h2 id="welT">Two quick tips</h2><ul>${li('bell','Turn on notifications','So you hear about new messages and announcements. Find it in More, then Notifications.')}${li('home','Add it to your home screen','iPhone: tap Share, then Add to Home Screen. Android: tap the ⋮ menu, then Add to Home screen.')}</ul><p style="margin-top:12px">You can see this tour again any time in More, then How to use this app.</p>`];
 }
 function welPaint(){
   $('#welBody').innerHTML=welPages[welI];
@@ -2239,7 +2453,7 @@ async function loadStars(){
 }
 function starItem(s,showWho){
   const link=s.shift_report_id?' · from a shift report':s.work_order_id?' · from a work order':'';
-  return `<div class="staritem"><span class="st" aria-hidden="true">⭐</span><div><b>${showWho?esc(s.employee_name)+': ':''}${esc(s.reason)}</b><small>From ${esc(s.awarded_name)} · ${when(s.created_at)} · ${esc(s.store)}${link}</small></div></div>`;
+  return `<div class="staritem"><span class="st" aria-hidden="true">★</span><div><b>${showWho?esc(s.employee_name)+': ':''}${esc(s.reason)}</b><small>From ${esc(s.awarded_name)} · ${when(s.created_at)} · ${esc(s.store)}${link}</small></div></div>`;
 }
 function renderStars(){
   if(!me)return;
@@ -2260,7 +2474,7 @@ function renderStars(){
   if(!fm.value)fm.value=m; fm.max=m;
   const rows=stars.filter(s=>(!fs.value||s.store===fs.value)&&(!fe.value||s.employee_id===fe.value)&&(!fm.value||monthOf(s.created_at)===fm.value));
   const tally=[...rows.reduce((acc,s)=>acc.set(s.employee_id,{n:s.employee_name,store:s.store,c:(acc.get(s.employee_id)?.c||0)+1}),new Map()).values()].sort((a,b)=>b.c-a.c);
-  $('#starTally').innerHTML=tally.length?tally.map(t=>`<div class="tally"><b>${esc(t.n)}</b><span>${'⭐'.repeat(Math.min(t.c,5))}${t.c>5?' +'+(t.c-5):''} <small>${t.c}</small></span></div>`).join(''):'';
+  $('#starTally').innerHTML=tally.length?tally.map(t=>`<div class="tally"><b>${esc(t.n)}</b><span>${'★'.repeat(Math.min(t.c,5))}${t.c>5?' +'+(t.c-5):''} <small>${t.c}</small></span></div>`).join(''):'';
   $('#starList').innerHTML=rows.length?rows.map(s=>starItem(s,true)).join(''):'<p class="empty">No stars match these filters.</p>';
   starPaintForm();
 }
@@ -2297,12 +2511,12 @@ $('#starSave').addEventListener('click',async()=>{
     const {error}=await withTimeout(sb.rpc('award_star',{p_id:star.id,p_employee:star.employee,p_store:star.store,p_reason:star.reason.trim(),p_report:star.report,p_work_order:star.wo}),20000);
     if(error)throw error;
     const who=starTargets.find(x=>x.id===star.employee)?.full_name||'them';
-    if($('#starShout').checked){const {error:e2}=await sb.rpc('share_shoutout',{p_star:star.id});$('#starShout').checked=false;if(e2)banner($('#starFail'),`⭐ Gold Star awarded to ${who}, but the shout-out didn’t go out (${friendly(e2)}).`,'bad')}
-    banner($('#starFail'),`⭐ Gold Star awarded to ${who}. They’ll see who it’s from and why.`,'good');
+    if($('#starShout').checked){const {error:e2}=await sb.rpc('share_shoutout',{p_star:star.id});$('#starShout').checked=false;if(e2)banner($('#starFail'),`Gold Star awarded to ${who}, but the shout-out didn’t go out (${friendly(e2)}).`,'bad')}
+    banner($('#starFail'),`Gold Star awarded to ${who}. They’ll see who it’s from and why.`,'good');
     star=null; starPaintForm(); loadStars();
   }catch(err){
     banner($('#starFail'),`Not awarded (${friendly(err)}). Your entry is still here. Try again.`,'bad');
-  }finally{starSaving=false;btn.disabled=false;btn.textContent='Award ⭐ Gold Star'}
+  }finally{starSaving=false;btn.disabled=false;btn.textContent='Award Gold Star'}
 });
 // "Give a star" from People, shift reports and work orders
 document.addEventListener('click',e=>{
@@ -2317,6 +2531,7 @@ function setStore(s){setTimeout(()=>{if(typeof loadStoreProgress==='function'&&p
   document.documentElement.style.setProperty('--store',COLORS[store]||'#1a1817'); document.documentElement.style.setProperty('--store-ink',INKS[store]||'#fff');
   $('#storeTitle').textContent=store||'Choose a store';
   $$('#storeBtns button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.store===store));
+  {const sel=$('#storeSel'); if(store&&![...sel.options].some(o=>o.value===store)&&profile)sel.innerHTML=myStores().map(x=>`<option>${esc(x)}</option>`).join(''); if(store)sel.value=store; const bl=sel.querySelector('option[value=""]'); if(store&&bl)bl.remove();}
   $$('[data-storename]').forEach(e=>e.textContent=store||'');
   const has=!!store, ok=PREP_STORES.includes(store);
   $('#pickStore').hidden=has; $('#noList').hidden=!has||ok;
@@ -2341,6 +2556,10 @@ function setTab(t){
   if(t==='msgs'){$('#chatLog').dataset.init='';renderMsgs();loadMsgs()}
 }
 $$('#storeBtns button').forEach(b=>b.addEventListener('click',()=>setStore(b.dataset.store)));
+$('#storeSel').addEventListener('change',e=>{if(e.target.value)setStore(e.target.value)});
+function hdrAvatar(){const b=$('#whoAv'); if(!b||!profile)return; const ini=(profile.full_name||me?.email||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const url=typeof avMap!=='undefined'&&me&&avMap[me.id]; b.innerHTML=url?`<img src="${esc(url)}" alt="">`:esc(ini); b.title=profile.full_name||'';}
+$('#whoAv').addEventListener('click',()=>{moreGrp='g-set';setTab('more');window.scrollTo(0,0)});
 $$('.tabs [data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
 
 // ---------- prep form ----------
@@ -2526,7 +2745,7 @@ function newsExtras(a){
   const c=rxCounts[a.id]||{};
   const bar=`<div class="rx" role="group" aria-label="Reactions">${RX.map(e=>{const on=rxMine.has(a.id+'|'+e),n=c[e]||0;return `<button type="button" data-rx="${esc(a.id)}" data-e="${e}" aria-pressed="${on}" aria-label="${e} ${n}">${e}${n?`<small>${n}</small>`:''}</button>`}).join('')}</div>`;
   const sc=seenCounts[a.id];
-  const seen=sc?`<div><button type="button" class="link seenbtn" data-seen="${esc(a.id)}">👁 Seen by ${sc.read_count} of ${sc.audience}</button><div class="seenlist" id="seen-${esc(a.id)}" hidden></div></div>`:'';
+  const seen=sc?`<div><button type="button" class="link seenbtn" data-seen="${esc(a.id)}">Seen by ${sc.read_count} of ${sc.audience}</button><div class="seenlist" id="seen-${esc(a.id)}" hidden></div></div>`:'';
   return bar+seen;
 }
 function renderNews(){
@@ -2657,7 +2876,7 @@ function renderMsgs(){
   $('#mcView').hidden=!mcStore; $('#mcList').hidden=!mcOn||!!mcStore||(mgr&&!!openPerson);
   if(mcOn&&!mcStore){
     $('#mcList').innerHTML=`<h3 class="sech" style="margin-top:0">Managers’ updates</h3>`+(myStores().includes(store)?[store]:myStores().slice(0,1)).map(st=>{const l=mcNotes.filter(n=>n.store===st).at(-1),u=mcUnread(st);
-      return `<button type="button" class="conv" data-mc="${esc(st)}"><span class="pn">📌 Managers · ${esc(st)}${u?`<span class="badge">${u}</span>`:''}</span><span class="pe">${l?esc((l.author_id===me.id?'You':l.author_name)+': '+l.body.slice(0,80)):'No updates yet'}</span></button>`}).join('')+`<h3 class="sech">${mgr?'Staff messages':'Your messages'}</h3>`;
+      return `<button type="button" class="conv" data-mc="${esc(st)}"><span class="pn">Managers · ${esc(st)}${u?`<span class="badge">${u}</span>`:''}</span><span class="pe">${l?esc((l.author_id===me.id?'You':l.author_name)+': '+l.body.slice(0,80)):'No updates yet'}</span></button>`}).join('')+`<h3 class="sech">${mgr?'Staff messages':'Your messages'}</h3>`;
   }
   if(mcStore){
     if(tab==='msgs')markSeen('mc.'+mcStore);
@@ -2907,7 +3126,7 @@ let pf={period:'week',ref:null,data:null}, tm={sub:'people',emp:null,period:'wee
 function pfRows(d,mgr,cat){
   const flag=(type,ref,label)=>mgr?'':`<button type="button" class="ghost" data-pfflag="${type}" data-ref="${esc(ref)}" data-label="${esc(label)}">Flag as incorrect</button>`;
   const acts=x=>x?`<div class="pfacts">${x}</div>`:'';
-  const obs=(d.observations||[]).filter(o=>o.category===cat).map(o=>`<div class="pfrow"><b>${o.kind==='strong'?'👍 Strong work':'📝 To work on'}</b> ${esc(o.note)}${o.next?`<div class="pfmeta">Next step: ${esc(o.next)}</div>`:''}<div class="pfmeta">${esc(o.by)} · ${esc(pfAt(o.at))}</div>${acts(mgr?`<button type="button" class="ghost" data-obvoid="${esc(o.id)}">Remove</button>`:flag('observation',o.id,'Note: '+o.note.slice(0,60)))}</div>`).join('');
+  const obs=(d.observations||[]).filter(o=>o.category===cat).map(o=>`<div class="pfrow"><b>${o.kind==='strong'?'Strong work':'To work on'}</b> ${esc(o.note)}${o.next?`<div class="pfmeta">Next step: ${esc(o.next)}</div>`:''}<div class="pfmeta">${esc(o.by)} · ${esc(pfAt(o.at))}</div>${acts(mgr?`<button type="button" class="ghost" data-obvoid="${esc(o.id)}">Remove</button>`:flag('observation',o.id,'Note: '+o.note.slice(0,60)))}</div>`).join('');
   if(cat==='tasks'){
     const OUT={on_time:['On time','ok'],late:['Late','mid'],missed:['Not done','bad'],open:['Still open','na']};
     const ver=x=>x.verify==='verified'?`<span class="ob ok">Verified${x.verified_by?' by '+esc(x.verified_by):''}</span>`:x.verify==='correction'?`<span class="ob bad">Needs correction</span>`:x.verify==='corrected'?`<span class="ob ok">Corrected</span>`:'';
@@ -2916,7 +3135,7 @@ function pfRows(d,mgr,cat){
     return r+sh+obs;
   }
   if(cat==='quality')return (d.quality.rows||[]).map(q=>{const r=PF_RES[q.result]||PF_RES.not_checked;return `<div class="pfrow"><b>${esc(PF_CHECK[q.type]||q.type)}</b>${q.station?' · '+esc(q.station):''}${q.task?' · '+esc(q.task):''} <span class="ob ${r[1]}">${r[0]}</span>${q.corrected_at?'<span class="ob ok">Corrected</span>':''}${q.note?`<div class="pfmeta">${q.result==='needs_correction'?'What to fix: ':''}${esc(q.note)}</div>`:''}<div class="pfmeta">${esc(pfDay(q.date))} · checked by ${esc(q.by)}${q.corrected_at?' · corrected '+esc(pfAt(q.corrected_at))+(q.corrected_note?' ('+esc(q.corrected_note)+')':''):''}</div>${acts(mgr?`${q.result==='needs_correction'&&!q.corrected_at?`<button type="button" class="ghost" data-qrecheck="${esc(q.id)}">Rechecked: corrected</button>`:''}<button type="button" class="ghost" data-qfix="${esc(q.id)}">Fix this record</button>`:flag('check',q.id,(PF_CHECK[q.type]||'Check')+' ('+pfShort(q.date)+')'))}</div>`}).join('')+obs;
-  if(cat==='teamwork')return (d.stars.rows||[]).map(g=>`<div class="pfrow">⭐ <b>${esc(g.reason)}</b><div class="pfmeta">From ${esc(g.by)} · ${esc(pfAt(g.at))}</div></div>`).join('')+obs;
+  if(cat==='teamwork')return (d.stars.rows||[]).map(g=>`<div class="pfrow">★ <b>${esc(g.reason)}</b><div class="pfmeta">From ${esc(g.by)} · ${esc(pfAt(g.at))}</div></div>`).join('')+obs;
   if(cat==='training'){
     let last=''; return (d.training.rows||[]).map(t=>{const head=t.store+' '+t.side;const h=head!==last?`<div class="pfmeta" style="margin-top:10px;font-weight:800;text-transform:uppercase">${esc(t.store)} · ${esc(t.side)}</div>`:'';last=head;
       const tag=t.status==='signed_off'?'ok':t.status==='in_training'?'mid':'na';
@@ -2938,7 +3157,7 @@ function pfHtml(d,mgr){
   const qs=Q.checked===1?(Q.passed?'the quality check':'0 of 1 quality checks'):Q.passed===Q.checked?`all ${Q.checked} quality checks`:`${Q.passed} of ${Q.checked} quality checks`;
   const dot=x=>/[.!?]$/.test(x)?x:x+'.';
   const sum=[T.assigned?lines.tasks.split('.')[0]+(Q.checked?` and passed ${qs}`:'')+'.':'',
-    star?`⭐ Gold Star from ${esc(star.by)}: ${esc(dot(star.reason))}`:'', focus?`${d.period==='month'?'This month':'This week'}, focus on: ${esc(focus.next)}`:''].filter(Boolean).join(' ');
+    star?`Gold Star from ${esc(star.by)}: ${esc(dot(star.reason))}`:'', focus?`${d.period==='month'?'This month':'This week'}, focus on: ${esc(focus.next)}`:''].filter(Boolean).join(' ');
   const card=c=>`<section class="card pfcat"><h2>${PF_CAT[c]} ${pfPill(d[c].status)}</h2><p class="pfline">${lines[c]}</p>${d[c].status==='getting_started'?'<p class="hint" style="margin:0">Getting Started means there isn’t enough activity yet to rate this.</p>':''}${d[c].next?`<div class="pfnext"><b>Next step:</b> ${esc(d[c].next)}</div>`:''}${cnt[c]?`<details><summary>See the activity (${cnt[c]})</summary>${pfRows(d,mgr,c)}</details>`:''}</section>`;
   const flags=(d.flags||[]).length?`<section class="card"><h2 style="margin:0 0 6px;font-size:18px">${mgr?'Flags from '+esc(first):'Records you flagged'}</h2>${d.flags.map(f=>`<div class="pfrow"><b>${esc(f.label)}</b> <span class="ob ${f.status==='open'?'mid':f.status==='fixed'?'ok':'na'}">${f.status==='open'?'Waiting for a manager':f.status==='fixed'?'Fixed':'Kept as is'}</span><div class="pfmeta">“${esc(f.note)}”${f.reply?` · Reply from ${esc(f.by)}: ${esc(f.reply)}`:''}</div></div>`).join('')}</section>`:'';
   return (sum?`<section class="card"><p class="pfsum" style="margin:0">${sum}</p></section>`:'')+['tasks','quality','teamwork','training'].map(card).join('')+flags;
@@ -3008,7 +3227,7 @@ async function tmPerson(){
   tm.data=data; const name=data.employee.name;
   el.innerHTML=`<p style="margin:0 0 8px"><button type="button" class="link" data-back>‹ All people</button></p>
     <section class="card"><h2 style="margin:0">${esc(name)}</h2><p class="hint" style="margin:2px 0 10px">${esc(ROLE_NAMES[data.employee.role]||'')} · ${esc((data.employee.stores||[]).join(', '))}</p>
-    <div style="display:grid;gap:8px"><button type="button" class="ghost" data-addq>＋ Quality check</button><button type="button" class="ghost" data-addo>＋ Note (strong work or to work on)</button><button type="button" class="ghost" data-star="${esc(data.employee.id)}" data-sstore="${esc(store)}">⭐ Give a Gold Star</button></div></section>
+    <div style="display:grid;gap:8px"><button type="button" class="ghost" data-addq>＋ Quality check</button><button type="button" class="ghost" data-addo>＋ Note (strong work or to work on)</button><button type="button" class="ghost" data-star="${esc(data.employee.id)}" data-sstore="${esc(store)}">★ Give a Gold Star</button></div></section>
     <div class="seg" id="tmPeriod" role="group" aria-label="Period"><button type="button" data-v="week" aria-pressed="${tm.period==='week'}">Week</button><button type="button" data-v="month" aria-pressed="${tm.period==='month'}">Month</button></div>
     <div class="pfnav"><button type="button" class="ghost" data-move="-1">‹ Earlier</button><b>${esc(pfRange(data))}</b><button type="button" class="ghost" data-move="1"${tm.ref>=pfToday()?' disabled':''}>Later ›</button></div>
     ${pfHtml(data,true)}`;
@@ -3042,7 +3261,7 @@ $('#tmPeople').addEventListener('click',e=>{
     return;
   }
   if(t.closest('[data-addo]')){
-    const box=pfInline(t.closest('[data-addo]'),`<label class="f" style="margin-top:0">Type</label>${pfSegHtml('kind',[['strong','👍 Strong work'],['improve','📝 To work on']])}
+    const box=pfInline(t.closest('[data-addo]'),`<label class="f" style="margin-top:0">Type</label>${pfSegHtml('kind',[['strong','Strong work'],['improve','To work on']])}
       <label class="f">Area</label><select data-cat>${Object.entries(PF_CAT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
       <label class="f">What you saw</label><textarea maxlength="500" data-note placeholder="Be specific: what happened, when"></textarea>
       <label class="f">Next step <span class="hint" style="display:inline">(required for To work on)</span></label><input type="text" maxlength="200" data-next placeholder="e.g. Restock sauces before 4 PM">
@@ -3178,7 +3397,7 @@ async function trLoad(){
 }
 
 // ---------- Training cards ----------
-const TR_ICON={new_hire:'👋',foh:'🛎️',boh:'🍔',shift_mgr:'📋'};
+const TR_ICON={new_hire:'NH',foh:'FOH',boh:'BOH',shift_mgr:'MGR'};
 const TR_DOT={assigned:'#9aa0a6',in_progress:'#f6c90e',ready:'#2b7de9',signed_off:'#1e9e5a',draft:'#9aa0a6',published:'#1e9e5a'};
 let trCovUrls={};
 const trCoverPath=m=>((m&&m.media)||[]).find(x=>x.kind==='photo'&&/^cover$/i.test(x.label||''))?.path||null;
@@ -3191,13 +3410,13 @@ function trMeta(m,area){const q=((m&&m.quiz)||[]).length, k=((m&&m.checklist)||[
   const mins=Math.max(2,Math.round(words/180+q*0.5+k*3));
   return [TR_AREA[area||(m&&m.area)]||'', '1 lesson', q?`${q} question${q>1?'s':''}`:'', k?`${k} skill${k>1?'s':''}`:'', `~${mins} min`].filter(Boolean).join(' • ')}
 function trCov(m,area,left,right){const pth=trCoverPath(m), url=pth&&trCovUrls[pth], ar=area||(m&&m.area)||'foh';
-  return `<div class="cov a-${esc(ar)}">${url?`<img src="${esc(url)}" alt="" loading="lazy">`:`<div class="ph" aria-hidden="true">${TR_ICON[ar]||'📘'}<small>${esc(TR_AREA[ar]||'')}</small></div>`}
+  return `<div class="cov a-${esc(ar)}">${url?`<img src="${esc(url)}" alt="" loading="lazy">`:`<div class="ph" aria-hidden="true">${TR_ICON[ar]||'TR'}<small>${esc(TR_AREA[ar]||'')}</small></div>`}
     <div class="bdg l">${left}</div><div class="bdg r">${right}</div></div>`}
-const trKind=m=>((m&&m.checklist)||[]).length?'<span class="cert">🏅 Sign-off</span>':'<span class="cert">📖 Lesson</span>';
+const trKind=m=>((m&&m.checklist)||[]).length?'<span class="cert">Sign-off</span>':'<span class="cert">Lesson</span>';
 function trCardA(a,m,mgr){
   const fresh=a.status==='assigned'&&a.assigned_at&&(Date.now()-new Date(a.assigned_at))<3*864e5;
   const n=a.checklist_n, done=Object.keys(a.practiced||{}).length;
-  const left=`${fresh?'<span class="new">✦ New</span>':''}<span class="dot" style="--c:${TR_DOT[a.status]}">${esc(TR_ST[a.status]||a.status)}</span>`;
+  const left=`${fresh?'<span class="new">New</span>':''}<span class="dot" style="--c:${TR_DOT[a.status]}">${esc(TR_ST[a.status]||a.status)}</span>`;
   const who=mgr?`${av(a.employee_id,a.employee_name)}<b>${esc(a.employee_name)}</b><span>· ${n?`${done}/${n} skills`:'Lesson only'}</span>`
                :`<span>${a.status==='signed_off'?'Signed off by':'Assigned by'}</span><b>${esc(a.status==='signed_off'?(a.signed_off_name||'Manager'):(a.assigned_name||'Manager'))}</b>`;
   return `<div class="trc" data-tra="${esc(a.id)}">${trCov(m,a.area,left,trKind(m))}
@@ -3206,7 +3425,7 @@ function trCardA(a,m,mgr){
     <div class="who">${who}<span style="margin-left:auto">${trDue(a)}</span></div>
     <button type="button" class="go">${a.status==='signed_off'?'Review module':a.status==='ready'&&mgr?'Check off':'View module'}</button></div></div>`}
 function trCardM(m,ed){
-  const left=`<span class="dot" style="--c:${TR_DOT[m.status]}">${m.status==='published'?'Published':'Draft'}</span>${/\[Add/.test(m.lesson||'')?'<span>✏️ Needs details</span>':''}`;
+  const left=`<span class="dot" style="--c:${TR_DOT[m.status]}">${m.status==='published'?'Published':'Draft'}</span>${/\[Add/.test(m.lesson||'')?'<span>Needs details</span>':''}`;
   return `<div class="trc">${trCov(m,m.area,left,trKind(m))}
     <div class="bd"><div class="mt">${esc(trMeta(m))}</div><h3>${esc(m.title)}</h3>
     <div class="who"><span>Stores</span><b>${esc((m.stores||[]).join(', ')||'None yet')}</b></div>
@@ -3248,7 +3467,7 @@ async function trDetail(){
     ${mine&&!lessonDone?`<div class="banner" id="trLessonMsg" hidden role="alert" style="margin-top:8px"></div><button type="button" class="primary" id="trFinish" style="margin-top:10px">${quiz.length?'Submit answers':'I’ve read the lesson'}</button>`:''}
     ${a&&a.quiz_score!=null?`<p class="pfmeta">Quiz score: ${a.quiz_score}%</p>`:''}</section>
   ${chk.length?`<section class="card"><h3 style="margin:0 0 6px">2 · Hands-on checklist</h3><p class="hint" style="margin:0 0 6px">${mgr?'Tick what they practiced with you today. Sign off only after you’ve watched them do every skill on their own.':'Practice these with a trainer. A manager signs you off after watching you do them on your own.'}</p>
-    ${chk.map((c,i)=>{const pr=a&&(a.practiced||{})[i];return `<label class="trchk">${mgr&&a.status!=='signed_off'?`<input type="checkbox" data-trit="${i}">`:`<span aria-hidden="true">${pr?'✅':'▫️'}</span>`}<span>${esc(c)}${pr?`<div class="pfmeta">Practiced with ${esc(pr.by)} · ${esc(pfAt(pr.at))}</div>`:''}</span></label>`}).join('')}
+    ${chk.map((c,i)=>{const pr=a&&(a.practiced||{})[i];return `<label class="trchk">${mgr&&a.status!=='signed_off'?`<input type="checkbox" data-trit="${i}">`:`<span aria-hidden="true">${pr?'✓':'○'}</span>`}<span>${esc(c)}${pr?`<div class="pfmeta">Practiced with ${esc(pr.by)} · ${esc(pfAt(pr.at))}</div>`:''}</span></label>`}).join('')}
     ${mgr&&a.status!=='signed_off'?`<label class="f">Practice note (optional)</label><textarea id="trNote" maxlength="500" placeholder="How did it go? What to work on next?"></textarea><div class="banner" id="trMgrMsg" hidden role="alert" style="margin-top:8px"></div>
       <div style="display:grid;gap:8px;margin-top:10px"><button type="button" class="ghost" id="trPractice">Record practice</button><button type="button" class="primary" id="trSign">✓ Sign off (they did it on their own)</button><button type="button" class="ghost" id="trReturn">Needs more practice (return with note)</button></div>`:''}
     ${mine&&lessonDone&&['assigned','in_progress'].includes(a.status)?`<div class="banner" id="trReadyMsg" hidden role="alert" style="margin-top:8px"></div><button type="button" class="primary" id="trReady" style="margin-top:10px">I’m ready for checkoff</button>`:''}
@@ -3265,13 +3484,13 @@ async function trDetail(){
     sb.rpc('training_finish_lesson',{p_id:a.id,p_answers:ans}).then(({data,error})=>{busy.delete(btn);btn.disabled=false;
       if(error)return banner($('#trLessonMsg'),'Not saved: '+friendly(error),'bad');
       if(!data.passed)return banner($('#trLessonMsg'),`You got ${data.right} of ${data.total} (${data.score}%). You need ${data.need}%. Read the lesson again and try once more.`,'bad');
-      banner($('#trLessonMsg'),data.complete?'✅ Done! This module is complete.':'Lesson done. Next: practice the hands-on skills with a trainer.','good');setTimeout(trDetail,1100)})};
+      banner($('#trLessonMsg'),data.complete?'Done. This module is complete.':'Lesson done. Next: practice the hands-on skills with a trainer.','good');setTimeout(trDetail,1100)})};
   if($('#trReady'))$('#trReady').onclick=e=>run(e.target,$('#trReadyMsg'),()=>sb.rpc('training_ready',{p_assignment:a.id}),'Your manager has been told you’re ready.');
   if($('#trPractice')){const pid=uuid();$('#trPractice').onclick=e=>{const items=[...el.querySelectorAll('[data-trit]:checked')].map(x=>+x.dataset.trit),note=$('#trNote').value.trim();
     if(!items.length&&!note)return banner($('#trMgrMsg'),'Tick what they practiced or add a note.','bad');
     run(e.target,$('#trMgrMsg'),()=>sb.rpc('training_practice_add',{p_id:pid,p_assignment:a.id,p_items:items,p_note:note}),'Practice recorded.')}}
   if($('#trSign'))$('#trSign').onclick=e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to sign off';return}
-    run(b,$('#trMgrMsg'),()=>sb.rpc('training_decide',{p_assignment:a.id,p_decision:'signoff',p_note:$('#trNote').value.trim()}),'✅ Signed off. Saved with your name and today’s date.')};
+    run(b,$('#trMgrMsg'),()=>sb.rpc('training_decide',{p_assignment:a.id,p_decision:'signoff',p_note:$('#trNote').value.trim()}),'Signed off. Saved with your name and today’s date.')};
   if($('#trReturn'))$('#trReturn').onclick=e=>{const note=$('#trNote').value.trim();if(!note)return banner($('#trMgrMsg'),'Write what they should work on in the note box first.','bad');
     run(e.target,$('#trMgrMsg'),()=>sb.rpc('training_decide',{p_assignment:a.id,p_decision:'return',p_note:note}),'Returned. They’ll see your note.')};
   if($('#trCancel'))$('#trCancel').onclick=e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to unassign';return}
@@ -3332,8 +3551,8 @@ $('#trMain').addEventListener('click',async e=>{
     <label class="f" for="teLesson">Lesson</label><textarea id="teLesson" maxlength="8000" style="min-height:180px">${esc(m.lesson)}</textarea>
     <p class="hint" style="margin:4px 0 0">Text in [square brackets starting with Add] shows highlighted as a placeholder to fill in.</p>
     <label class="f" for="teMedia">Photos and video links <span class="hint" style="display:inline">(one per line: Label | https://…)</span></label><textarea id="teMedia" style="min-height:70px" placeholder="Shake machine cleaning | https://youtu.be/...">${esc(trMediaText(m.media))}</textarea>
-    <label class="ghost" style="display:flex;align-items:center;justify-content:center;margin-top:8px;cursor:pointer">📷 Add a photo<input type="file" accept="image/*" id="tePhoto" hidden></label>
-    <label class="ghost" style="display:flex;align-items:center;justify-content:center;margin-top:8px;cursor:pointer">🖼️ Set cover photo (shows on the module card)<input type="file" accept="image/*" id="teCover" hidden></label>
+    <label class="ghost" style="display:flex;align-items:center;justify-content:center;margin-top:8px;cursor:pointer">Add a photo<input type="file" accept="image/*" id="tePhoto" hidden></label>
+    <label class="ghost" style="display:flex;align-items:center;justify-content:center;margin-top:8px;cursor:pointer">Set cover photo (shows on the module card)<input type="file" accept="image/*" id="teCover" hidden></label>
     <label class="f" for="teQuiz">Knowledge check (optional)</label><textarea id="teQuiz" style="min-height:110px" placeholder="Q: What temp do patties cook to?&#10;- 135°F&#10;- 155°F *">${esc(trQuizText(m.quiz))}</textarea>
     <p class="hint" style="margin:4px 0 0">Start each question with Q:, each answer with -, and put * after the right answer.</p>
     <label class="f" for="tePass">Passing score (%)</label><input type="number" id="tePass" min="0" max="100" value="${m.pass_pct}">
@@ -3375,7 +3594,7 @@ async function trPerfHtml(emp){
   if(!data)return '';
   const open=data.filter(a=>a.status!=='signed_off'), done=data.filter(a=>a.status==='signed_off');
   const next=open.slice().sort((a,b)=>String(a.due_date||'9').localeCompare(String(b.due_date||'9')))[0];
-  return `<section class="card"><h2 style="margin:0 0 6px;font-size:18px">🎓 Training modules</h2>
+  return `<section class="card"><h2 style="margin:0 0 6px;font-size:18px">Training modules</h2>
     <p class="pfline">${done.length} signed off · ${open.filter(a=>a.status!=='assigned').length} in progress · ${open.filter(a=>a.status==='assigned').length} not started</p>
     ${next?`<div class="pfnext"><b>Next:</b> ${esc(next.title)} (${TR_ST[next.status]})${next.due_date?' · due '+esc(pfDay(next.due_date)):''}${next.return_note?` · work on: ${esc(next.return_note)}`:''}</div>`:''}
     ${data.length?`<details><summary>See all (${data.length})</summary>${data.map(a=>`<div class="pfrow"><b>${esc(a.title)}</b> ${trPill(a.status)}<div class="pfmeta">${trDue(a)}</div></div>`).join('')}</details>`:'<p class="hint" style="margin:0">No training modules assigned yet.</p>'}
@@ -3386,6 +3605,7 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+ ['2026-12-16','New professional look: Inter font, a slim top bar with a store dropdown, a dashboard on Home with key numbers for your role, and a collapsible sidebar on laptops.','all'],
  ['2026-12-16','More is now organized into sections: My Schedule, Training, Performance, Store Operations, Team Management, What’s New and Settings & Profile. Prep and saved entries share one page.','all'],
  ['2026-12-16','New store calendar in More, with what’s coming up on Home.','all'],
  ['2026-12-16','Managers get a private to-do list on Home. Only you can see yours.','mgr'],
@@ -3562,9 +3782,9 @@ async function renderSnap(){
   // missed messages
   const mc=can('mgrchat.use')&&typeof mcUnread==='function'?mcUnread(st):0, dm=+($('#msgCount').hidden?0:$('#msgCount').textContent)||0, nw=+($('#newsCount').hidden?0:$('#newsCount').textContent)||0;
   const miss=[mc?`${mc} in the ${esc(st)} managers’ chat`:'',dm?`${dm} unread message${dm>1?'s':''} (all stores)`:'',nw?`${nw} new announcement${nw>1?'s':''}`:''].filter(Boolean);
-  const missHtml=miss.length?miss.map(x=>`<div class="snapli">💬 ${x}</div>`).join(''):`<div class="snapli"><small>You’re all caught up.</small></div>`;
+  const missHtml=miss.length?miss.map(x=>`<div class="snapli">${x}</div>`).join(''):`<div class="snapli"><small>You’re all caught up.</small></div>`;
   const paint=todo=>{ if(seq!==snapSeq)return;
-    $('#snapBody').innerHTML=`<div class="snapsec"><h4>Still to do today ${todo.left!=null?`<span class="ob ${todo.left?'mid':'ok'}">${todo.left?todo.left+' left':'All done ✓'}</span>`:''}</h4>${todo.html}</div>
+    $('#snapBody').innerHTML=`<div class="snapsec"><h4>Still to do today ${todo.left!=null?`<span class="ob ${todo.left?'mid':'ok'}">${todo.left?todo.left+' left':'All done'}</span>`:''}</h4>${todo.html}</div>
       <div class="snapsec"><h4>On shift now <span class="ob ${on.length?'ok':'na'}">${on.length}</span></h4>${onHtml}</div>
       <div class="snapsec"><h4>Missed messages ${miss.length?'':'<span class="ob ok">0</span>'}<button type="button" class="link" data-snapgo="msgs">Open Messages</button></h4>${missHtml}</div>`;
   };
@@ -3574,7 +3794,7 @@ async function renderSnap(){
   if(!r.error&&r.data){
     const left=r.data.filter(x=>!x.done_id&&!x.exc_kind);
     const who=x=>x.assign_type==='person'?x.assignee_name:x.assign_type==='role'?(ROLE_PL[x.assignee_role]||'Role'):'Whole store';
-    todo={left:left.length,html:left.length?left.slice(0,8).map(x=>`<div class="snapli">${x.overdue?'⚠️':'▫️'} <b>${esc(x.title)}</b> <small>${esc(who(x))}${x.due_time?' · due '+esc(pfTime(x.due_time)):''}${x.overdue?' · overdue':''}</small></div>`).join('')+(left.length>8?`<div class="snapli"><small>+${left.length-8} more</small></div>`:'')+`<div class="snapli"><button type="button" class="link" data-snapgo="team">Open close-out review</button></div>`
+    todo={left:left.length,html:left.length?left.slice(0,8).map(x=>`<div class="snapli${x.overdue?' od':''}"><i class="sdotx"></i><b>${esc(x.title)}</b> <small>${esc(who(x))}${x.due_time?' · due '+esc(pfTime(x.due_time)):''}${x.overdue?' · overdue':''}</small></div>`).join('')+(left.length>8?`<div class="snapli"><small>+${left.length-8} more</small></div>`:'')+`<div class="snapli"><button type="button" class="link" data-snapgo="team">Open close-out review</button></div>`
       :`<div class="snapli"><small>${r.data.length?`All ${r.data.length} of today’s tasks are done or handled.`:'No tasks due today.'}</small></div>`};
   }else if(spData&&spData.store===st){const l=spData.today_total-spData.today_done;todo={left:l,html:`<div class="snapli"><small>${spData.today_total?`${spData.today_done} of ${spData.today_total} tasks done today.`:'No tasks due today.'}</small></div>`}}
   else todo={left:null,html:'<div class="snapli"><small>Couldn’t load today’s tasks.</small></div>'};
@@ -3585,7 +3805,7 @@ $('#snapCard').addEventListener('click',e=>{const b=e.target.closest('[data-snap
 async function loadShouts(){
   const el=$('#homeShout'); if(!el||!profile||profile.status!=='active')return;
   const {data}=await sb.rpc('team_shoutouts'); const rows=data||[];
-  el.hidden=!rows.length; $('#homeShoutList').innerHTML=rows.slice(0,5).map(g=>`<div class="shout">⭐ <b>${esc(g.employee_name)}</b> · ${esc(g.reason)}<div class="pfmeta">${esc(g.store)} · ${esc(pfAt(g.created_at))}</div></div>`).join('');
+  el.hidden=!rows.length; $('#homeShoutList').innerHTML=rows.slice(0,5).map(g=>`<div class="shout"><b>${esc(g.employee_name)}</b> · ${esc(g.reason)}<div class="pfmeta">${esc(g.store)} · ${esc(pfAt(g.created_at))}</div></div>`).join('');
 }
 
 async function loadPeople(){
@@ -3621,9 +3841,9 @@ function renderPeople(){
       <div class="pwho">${av(p.id,p.full_name)}<div><div class="pn">${esc(p.full_name||'(no name)')}${p.id===me.id?' (you)':''}</div>
       <div class="pe">${esc(ROLE_NAMES[p.role]||p.role)} · ${esc(storesOf(p))}${p.status!=='active'?` · <strong>${esc(STATUS_NAMES[p.status]||p.status)}</strong>`:''}</div>
       ${(p.positions||[]).length?`<div>${p.positions.map(x=>`<span class="pos ${esc(x)}">${esc(x)}</span>`).join('')}</div>`:''}
-      ${p.phone?`<div class="pe"><a href="tel:${esc(p.phone.replace(/\D/g,''))}">📞 ${esc(p.phone)}</a></div>`:''}
+      ${p.phone?`<div class="pe"><a href="tel:${esc(p.phone.replace(/\D/g,''))}">${esc(p.phone)}</a></div>`:''}
       <div class="pe">${esc(p.email||'')}${(p.perm_grants||[]).length||(p.perm_denies||[]).length?' · custom permissions':''}</div></div></div>
-      ${canEdit(p)||(can('stars.award')&&p.status==='active'&&p.id!==me.id)?`<div class="acts">${can('stars.award')&&p.status==='active'&&p.id!==me.id?`<button type="button" class="ghost givestar" data-star="${esc(p.id)}">⭐ Give star</button>`:''}${canEdit(p)?`<button type="button" class="ghost" data-edit="${esc(p.id)}">${p.status==='pending'?'Review':'Edit'}</button>`:''}</div>`:''}
+      ${canEdit(p)||(can('stars.award')&&p.status==='active'&&p.id!==me.id)?`<div class="acts">${can('stars.award')&&p.status==='active'&&p.id!==me.id?`<button type="button" class="ghost givestar" data-star="${esc(p.id)}">★ Give star</button>`:''}${canEdit(p)?`<button type="button" class="ghost" data-edit="${esc(p.id)}">${p.status==='pending'?'Review':'Edit'}</button>`:''}</div>`:''}
       ${editing===p.id?editorHTML(p):''}
     </div>`;
   const groups=[['Waiting for approval',pend],['Active',here.filter(p=>p.status==='active')],['Suspended or deactivated',here.filter(p=>['suspended','deactivated'].includes(p.status))]];
