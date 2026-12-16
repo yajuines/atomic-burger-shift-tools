@@ -183,3 +183,8 @@ To add an entry, put a new line at the top of `UPDATES` in `index.html`: `['YYYY
 ## Announcement photos and formatting
 Run `annmedia.sql` once. The composer has buttons for **bold**, *italic*, bullet and numbered lists, and Large/Medium text,
 plus up to 4 photos. Photos are private: only staff who can see that announcement can open them.
+
+## Head count and positions
+Run `positions.sql` once. People shows a head count for each store (active staff; crew, managers, FOH, BOH, Cross-trained).
+Anyone with "Manage people" can tag staff at their stores as FOH, BOH or Cross-trained in the person's Edit panel.
+Tags don't change what anyone can see or do.

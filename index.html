@@ -303,6 +303,12 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
 .trc .ret{background:#fff4e5;border-radius:8px;padding:8px 10px;font-size:14px;margin-top:10px}
 .trc .go{margin-top:14px;min-height:46px;border:1.5px solid #1a1817;border-radius:999px;background:#fff;font:inherit;font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:14px;color:#1a1817;width:100%}
 .trc .acts{display:flex;gap:8px;margin-top:14px}.trc .acts button{flex:1;margin:0}
+
+.hc{display:grid;gap:8px}.hc .row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#faf8f5;border:1px solid var(--line,#e6e2dc)}
+.hc .row.on{border-color:var(--store,#c9432a);box-shadow:inset 4px 0 0 var(--store,#c9432a)}
+.hc .n{font-size:26px;font-weight:800;min-width:42px;text-align:center}.hc .nm{font-weight:700}.hc .br{color:#6b6460;font-size:14px}
+.pos{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin:4px 4px 0 0;background:#eef2ff;color:#1f3fa8}
+.pos.BOH{background:#2b2522;color:#fff}.pos.FOH{background:#fde8e4;color:#a8261a}.pos.Cross-trained{background:#fff4cc;color:#7a5a00}
 </style>
 </head>
 <body>
@@ -880,7 +886,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-14.164333';
+const APP_VERSION='2026-12-16.155942';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -3283,6 +3289,7 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+ ['2026-12-16','People shows a head count for each store, and staff can be tagged FOH, BOH or Cross-trained.','mgr'],
  ['2026-12-14','Training modules now show as cards with a cover photo, badges and a View module button.','all'],
  ['2026-12-14','Announcements can have photos and formatting: bold, bullets, numbered lists and bigger text.','all'],
  ['2026-12-14','New: What’s new page (this one) in More.','all'],
@@ -3380,6 +3387,19 @@ async function loadPeople(){
   (rd||[]).forEach(x=>(roleDefaults[x.role]=roleDefaults[x.role]||new Set()).add(x.perm));
   renderPeople();
 }
+
+// Head count: active staff assigned to each store (Owners and GMs cover every store, so they're counted once, separately).
+function headCount(){
+  const act=staff.filter(p=>p.status==='active'), sts=myStores(); if(!sts.length)return '';
+  const at=st=>act.filter(p=>!['owner','gm'].includes(p.role)&&((p.stores||[]).includes(st)||(!(p.stores||[]).length&&p.home_store===st)));
+  const tag=(l,t)=>l.filter(p=>(p.positions||[]).includes(t)).length;
+  const rows=sts.map(st=>{const l=at(st), mg=l.filter(p=>p.role!=='crew').length, cr=l.length-mg, pend=staff.filter(p=>p.status==='pending'&&p.home_store===st).length;
+    return `<div class="row${st===store?' on':''}" data-hcstore="${esc(st)}"><div class="n">${l.length}</div><div><div class="nm">${esc(st)}</div>
+      <div class="br">${cr} crew · ${mg} manager${mg===1?'':'s'}${l.length?` · FOH ${tag(l,'FOH')} · BOH ${tag(l,'BOH')} · Cross-trained ${tag(l,'Cross-trained')}`:''}${pend?` · ${pend} waiting`:''}</div></div></div>`}).join('');
+  const adm=act.filter(p=>['owner','gm'].includes(p.role)).length;
+  return `<section class="card"><h2 style="margin-bottom:8px">Head count</h2><div class="hc">${rows}</div>
+    <p class="hint" style="margin:8px 0 0">Active staff only. Someone who works at two stores counts at both.${adm?` Plus ${adm} Owner${adm>1?'s':''}/GM${adm>1?'s':''} covering every store.`:''}</p></section>`;
+}
 function renderPeople(){
   const here=staff.filter(p=>!store||['owner','gm'].includes(p.role)||(p.stores||[]).includes(store)||(!(p.stores||[]).length&&p.home_store===store));
   const pend=here.filter(p=>p.status==='pending'&&can('people.manage'));
@@ -3388,13 +3408,14 @@ function renderPeople(){
   const card=p=>`<div class="person" id="p-${esc(p.id)}">
       <div class="pwho">${av(p.id,p.full_name)}<div><div class="pn">${esc(p.full_name||'(no name)')}${p.id===me.id?' (you)':''}</div>
       <div class="pe">${esc(ROLE_NAMES[p.role]||p.role)} · ${esc(storesOf(p))}${p.status!=='active'?` · <strong>${esc(STATUS_NAMES[p.status]||p.status)}</strong>`:''}</div>
+      ${(p.positions||[]).length?`<div>${p.positions.map(x=>`<span class="pos ${esc(x)}">${esc(x)}</span>`).join('')}</div>`:''}
       ${p.phone?`<div class="pe"><a href="tel:${esc(p.phone.replace(/\D/g,''))}">📞 ${esc(p.phone)}</a></div>`:''}
       <div class="pe">${esc(p.email||'')}${(p.perm_grants||[]).length||(p.perm_denies||[]).length?' · custom permissions':''}</div></div></div>
       ${canEdit(p)||(can('stars.award')&&p.status==='active'&&p.id!==me.id)?`<div class="acts">${can('stars.award')&&p.status==='active'&&p.id!==me.id?`<button type="button" class="ghost givestar" data-star="${esc(p.id)}">⭐ Give star</button>`:''}${canEdit(p)?`<button type="button" class="ghost" data-edit="${esc(p.id)}">${p.status==='pending'?'Review':'Edit'}</button>`:''}</div>`:''}
       ${editing===p.id?editorHTML(p):''}
     </div>`;
   const groups=[['Waiting for approval',pend],['Active',here.filter(p=>p.status==='active')],['Suspended or deactivated',here.filter(p=>['suspended','deactivated'].includes(p.status))]];
-  $('#peopleList').innerHTML=groups.filter(([,l])=>l.length).map(([h,l])=>`<section class="card"><h2>${esc(h)}</h2>${l.map(card).join('')}</section>`).join('')||'<p class="empty">No one yet.</p>';
+  $('#peopleList').innerHTML=headCount()+(groups.filter(([,l])=>l.length).map(([h,l])=>`<section class="card"><h2>${esc(h)}</h2>${l.map(card).join('')}</section>`).join('')||'<p class="empty">No one yet.</p>');
   $('#peopleHint').textContent=can('people.manage')
     ?(profile.role==='owner'?'You can change anyone except yourself. Every change is recorded in the audit log.':'You can manage Lead Managers, Shift Managers and Crew. Only an Owner can change Owner or General Manager accounts. Every change is recorded.')
     :'You can see the staff at your store. Ask a General Manager to change anyone’s access.';
@@ -3412,6 +3433,7 @@ function editorHTML(p){
     ${can('roles.assign')?`<label class="f">Role</label><select data-f="role">${opts(roleOpts,p.status==='pending'&&p.role==='crew'?'crew':p.role)}</select>
     <label class="f">Stores</label><div class="checks">${STORES.map(s=>`<label class="check"><input type="checkbox" data-store="${esc(s)}"${(p.stores||[]).includes(s)||(!p.stores?.length&&p.home_store===s)?' checked':''}> ${esc(s)}</label>`).join('')}</div>
     <p class="hint">Owners and General Managers always cover every store.</p>`:''}
+    ${can('people.manage')?`<label class="f">Positions</label><div class="checks">${['FOH','BOH','Cross-trained'].map(x=>`<label class="check"><input type="checkbox" data-pos="${x}"${(p.positions||[]).includes(x)?' checked':''}> ${x==='FOH'?'FOH (front of house)':x==='BOH'?'BOH (back of house)':'Cross-trained'}</label>`).join('')}</div>`:''}
     <label class="f">Status</label><select data-f="status">${opts([['active','Active'],['suspended','Suspended (temporary)'],['deactivated','Deactivated (no longer employed)'],...(p.status==='pending'?[['pending','Waiting for approval']]:[])],p.status==='pending'?'active':p.status)}</select>
     ${permRows?`<details class="perms"><summary>Custom permissions</summary><p class="hint">Change single permissions for this person on top of their role.</p>${permRows}</details>`:''}
     <div class="banner" hidden role="alert"></div>
@@ -3419,6 +3441,7 @@ function editorHTML(p){
   </div>`;
 }
 $('#peopleList').addEventListener('click',async e=>{
+  const hc=e.target.closest('[data-hcstore]'); if(hc){if(hc.dataset.hcstore!==store)setStore(hc.dataset.hcstore);return}
   const ed=e.target.closest('[data-edit]'); if(ed){editing=editing===ed.dataset.edit?null:ed.dataset.edit;renderPeople();$('#p-'+editing)?.scrollIntoView({block:'start'});return}
   if(e.target.closest('[data-cancel]')){editing=null;renderPeople();return}
   const sv=e.target.closest('[data-save]'); if(!sv||sv.disabled)return;
@@ -3435,6 +3458,11 @@ $('#peopleList').addEventListener('click',async e=>{
   sv.disabled=true; sv.textContent='Saving…';
   const {error}=await sb.rpc('update_person',{target:id,new_role:role,new_stores:stores,new_status:status,new_grants:grants,new_denies:denies});
   if(error){sv.disabled=false;sv.textContent='Save';banner(B,friendly(error),'bad');return}
+  const pos=[...box.querySelectorAll('[data-pos]')].filter(x=>x.checked).map(x=>x.dataset.pos).sort();
+  if(box.querySelector('[data-pos]')&&pos.join()!==[...(p.positions||[])].sort().join()){
+    const r=await sb.rpc('set_positions',{target:id,new_positions:pos});
+    if(r.error){sv.disabled=false;sv.textContent='Save';banner(B,'Access saved, but positions weren’t: '+friendly(r.error),'bad');loadPeople();return}
+  }
   editing=null; banner($('#globalMsg'),`Saved ${p.full_name||'changes'}.`,'good'); loadPeople();
 });
 
