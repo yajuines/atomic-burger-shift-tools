@@ -508,7 +508,7 @@ main.wrap{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 @media (min-width:1000px){
   main .ghost[style*="width:100%"]:not([hidden]),main .rpwo .ghost:not([hidden]),#invOpen:not([hidden]){width:auto!important;display:inline-flex;align-items:center}
   main .primary{width:auto;min-width:200px;padding:0 22px}
-  main form .primary,main #submitBtn,.welcard .primary{width:100%}
+  main form .primary,main #submitBtn,.welcard .primary,.auth .primary{width:100%;max-width:none}
 }
 .storetag,.storetag.br,.storetag.pv,.storetag.vt,.storetag.co{display:inline-flex;align-items:center;gap:5px;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:500}
 .storetag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--store,#5f6670)}
@@ -543,6 +543,12 @@ button,a,label,select{touch-action:manipulation}
 #splash .bubbles .b2{animation-delay:.3s}#splash .bubbles .b3{animation-delay:.6s}#splash .bubbles .b4{animation-delay:.85s}
 @keyframes bub{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
 @media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}
+/* Storefront illustration on the sign-in screens */
+.storebg{display:none;position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(900px,120vw);max-width:none;height:auto;opacity:.16;pointer-events:none;z-index:0;user-select:none}
+body:has(#v-auth:not([hidden])) .storebg,body:has(#v-setup:not([hidden])) .storebg,body:has(#v-newpw:not([hidden])) .storebg,body:has(#v-pending:not([hidden])) .storebg{display:block}
+body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bottom:min(38vw,300px)}
+.auth{background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh2);padding:24px 20px}
+@media (max-width:480px){.auth{border:0;box-shadow:none;background:transparent;padding:8px 0}}
 </style>
 </head>
 <body>
@@ -1161,6 +1167,7 @@ button,a,label,select{touch-action:manipulation}
 
   <footer id="foot" hidden><p style="margin:0 0 6px"><button type="button" class="link" id="pushToggle" hidden>Turn on notifications</button></p>Only approved Atomic Burger staff can see entries, photos, announcements and messages.</footer>
 </main>
+<img class="storebg" src="storefront.png" alt="" aria-hidden="true" width="1100" height="443">
 <nav class="bnav" id="bnav" hidden aria-label="Main"></nav>
 <nav id="side" aria-label="Menu"></nav>
 <span id="fmCount" hidden></span>
@@ -1181,7 +1188,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-16.164427';
+const APP_VERSION='2026-12-16.165001';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
