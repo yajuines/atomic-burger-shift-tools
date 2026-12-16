@@ -157,7 +157,6 @@ main.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 @media (min-width:1000px){
   body:has(#bnav:not([hidden])) #side{display:flex}
   body:has(#bnav:not([hidden])) .bnav{display:none}
-  body:has(#bnav:not([hidden])) #moreBack{display:none}
   #side{position:fixed;left:0;top:0;bottom:0;width:256px;z-index:60;flex-direction:column;gap:2px;padding:18px 12px 18px;background:var(--card);border-right:1px solid var(--line);overflow-y:auto}
   #side .sbr{display:flex;align-items:center;gap:10px;padding:4px 8px 16px;font-weight:800;font-size:18px}
   #side .sbr img{width:40px;height:40px}
@@ -326,6 +325,12 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
 .cev{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line,#eee)}
 .cev .d{flex:none;width:52px;text-align:center;border-radius:12px;background:#faf3ef;padding:6px 0}.cev .d b{display:block;font-size:20px;line-height:1.1}.cev .d small{font-size:12px;color:#6b6460;text-transform:uppercase}
 .cev .t{flex:1;min-width:0}.cev .t b{display:block}.cev .t .pfmeta{margin-top:2px}
+.segtabs{display:flex;gap:6px;overflow-x:auto;margin:8px 0 4px;padding-bottom:2px}
+.segtabs button{flex:1 0 auto;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:inherit;font-weight:600;white-space:nowrap}
+.segtabs button[aria-current]{background:var(--acc);border-color:transparent;color:#fff}
+.mhead{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:0 0 10px}
+.mhead h2{display:flex;align-items:center;gap:10px;margin:4px 0 0;font-size:22px}
+.mhead h2 svg{width:26px;height:26px}
 </style>
 </head>
 <body>
@@ -404,7 +409,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
 
   <!-- APP -->
   <div id="v-app" hidden>
-    <div id="moreBack" hidden><button type="button" class="link" id="backMore">‹ More</button></div>
+    <div id="moreBack" hidden><button type="button" class="link" id="backMore">‹ More</button><div class="segtabs" id="segTabs" role="tablist" hidden></div></div>
     <div id="view-home" hidden>
       <section class="hello">
         <h2 id="hiText">Hi!</h2>
@@ -934,7 +939,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-16.160637';
+const APP_VERSION='2026-12-16.161253';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1583,6 +1588,8 @@ $('#rpDoneWo').addEventListener('click',()=>{if(rpLast)woOpen(rpLast.id,rpLast.l
 const MAIN_TABS=['home','news','msgs','tasks'];
 const ALWAYS_TABS=['home','tasks','more','stars','schedule','forms','perf','training','updates','calendar'];
 const ICON={
+  ops:'<path d="M4 9.5 5.5 5h13L20 9.5"/><path d="M4 9.5h16v1a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0z"/><path d="M5.5 12.5V20h13v-7.5"/><path d="M10 20v-4.5h4V20"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M6 18l1.4-1.4M16.6 7.4 18 6"/>',
   home:'<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>',
   news:'<path d="M4 7.5h3.5L15 4v16l-7.5-3.5H4z"/><path d="M18 9.5a3.5 3.5 0 0 1 0 5"/>',
   msgs:'<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5z"/><path d="M8.5 9h7M8.5 12.5h4.5"/>',
@@ -1617,10 +1624,29 @@ const MORE_ITEMS=[
   ['perf','My performance','How you’re doing, and what to work on'],
   ['team','Team performance','Quality checks, training, close-out and flags'],
   ['stars','Gold Stars','Your stars and recognition'],
-  ['prep','Prep tracker','Record prep for this shift'],['saved','Saved prep entries',''],
+  ['prep','Prep tracker','Record prep and see saved entries'],
   ['reports','Shift reports','Submit and review end-of-shift reports'],['workorders','Work orders','Maintenance, supplies and tech requests'],
   ['writeups','Write-ups',''],['people','People','Approve staff, roles and stores'],['audit','Audit log','Every access change, with who and when'],
   ['updates','What’s new','Every update to the app']];
+const MORE_GROUPS=[
+  ['g-sched','My Schedule','schedule','Your shifts and the store calendar',['schedule','calendar']],
+  ['g-train','Training','training','Modules, lessons and sign-offs',['training']],
+  ['g-perf','Performance','perf','Your progress, team and Gold Stars',['perf','team','stars']],
+  ['g-ops','Store Operations','ops','Prep, shift reports, work orders and forms',['prep','reports','workorders','forms']],
+  ['g-team','Team Management','people','People, write-ups and audit log',['people','writeups','audit']],
+  ['g-new','What’s New','updates','Every update to the app',['updates']],
+  ['g-set','Settings & Profile','gear','Photo, phone, notifications and sign out',[]]];
+const SEG={prep:['prep','saved'],saved:['prep','saved'],perf:['perf','team','stars'],team:['perf','team','stars'],stars:['perf','team','stars']};
+const SEG_LABEL={prep:'Record prep',saved:'Saved entries',perf:'My performance',team:'Team',stars:'Gold Stars'};
+let moreGrp=null;
+const itemOK=k=>k==='prep'?(tabOK('prep')||tabOK('saved')):tabOK(k);
+const itemGo=k=>k==='prep'&&!tabOK('prep')?'saved':k;
+// Crew only see their own write-ups, so for them write-ups sit under Performance instead of Team Management.
+const ownWu=()=>typeof wuKind==='function'&&!wuKind();
+const grpKeys=g=>g[0]==='g-team'&&ownWu()?g[4].filter(k=>k!=='writeups'):g[0]==='g-perf'&&ownWu()?[...g[4],'writeups']:g[4];
+const grpOf=t=>MORE_GROUPS.find(g=>grpKeys(g).includes(t==='saved'?'prep':t));
+const grpItems=g=>grpKeys(g).filter(itemOK);
+const itemBadge=k=>{const sel=MORE_BADGE[k];return sel&&shown(sel)?(parseInt($(sel).textContent,10)||0):0};
 const MORE_BADGE={team:'#tmFlagCount',forms:'#fmCount',stars:'#starCount',reports:'#rpCount',workorders:'#woCount',writeups:'#wuCount',people:'#pendingCount'};
 const LINES=['Every great shift starts with a great attitude.','Small things done right make a big difference.','Teamwork makes the burgers taste better.',
   'Clean station, clear mind.','Be the reason a guest smiles today.','Hustle, heart, and hot fries.','Do it right the first time.',
@@ -1629,22 +1655,24 @@ const LINES=['Every great shift starts with a great attitude.','Small things don
 
 $('#bnav').innerHTML=[['home','Home'],['news','News'],['msgs','Messages'],['tasks','Tasks'],['more','More']]
   .map(([k,l])=>`<button type="button" data-nav="${k}">${svg(k)}<span>${l}</span><i class="dot" hidden></i></button>`).join('');
-$('#bnav').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b){setTab(b.dataset.nav);window.scrollTo(0,0)}});
-$('#backMore').addEventListener('click',()=>{setTab('more');window.scrollTo(0,0)});
+$('#bnav').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b){if(b.dataset.nav==='more')moreGrp=null;setTab(b.dataset.nav);window.scrollTo(0,0)}});
+$('#backMore').addEventListener('click',()=>{const g=grpOf(tab);moreGrp=g&&grpItems(g).length>1?g[0]:null;setTab('more');window.scrollTo(0,0)});
+$('#segTabs').addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(b){setTab(b.dataset.seg);window.scrollTo(0,0)}});
 function renderSide(){
   const el=$('#side'); if(!el||!profile)return;
   const mainL=[['home','Home'],['news','News'],['msgs','Messages'],['tasks','Tasks']].filter(([k])=>tabOK(k));
   const dotOn={news:shown('#newsCount'),msgs:shown('#msgCount'),tasks:taskList().some(x=>!x.done&&x.urgent!==false)};
   const btn=(k,l,extra='')=>`<button type="button" data-side="${k}"${tab===k?' aria-current="page"':''}>${svg(k)}<span>${esc(l)}</span>${extra}</button>`;
-  const more=MORE_ITEMS.filter(([k])=>tabOK(k)).map(([k,l])=>{const bd=MORE_BADGE[k]&&shown(MORE_BADGE[k])?$(MORE_BADGE[k]).textContent:'';return btn(k,l,bd?`<span class="sbadge">${esc(bd)}</span>`:'')});
+  const more=MORE_GROUPS.filter(g=>grpItems(g).length).map(g=>`<div class="sgrp">${esc(g[1])}</div>`+grpItems(g).map(k=>{const it=MORE_ITEMS.find(x=>x[0]===k)||[k,k];const go=itemGo(k);const bd=itemBadge(k);
+    return `<button type="button" data-side="${go}"${(tab===go||(k==='prep'&&tab==='saved'))?' aria-current="page"':''}>${svg(k)}<span>${esc(it[1])}</span>${bd?`<span class="sbadge">${bd}</span>`:''}</button>`}).join(''));
   el.innerHTML=`<div class="sbr"><img src="logo.png" alt="">Atomic Burger Team</div>`+mainL.map(([k,l])=>btn(k,l,dotOn[k]?'<i class="sdot" aria-label="new"></i>':'')).join('')
-    +`<div class="sgrp">More</div>`+more.join('')
+    +more.join('')
     +`<div class="sfoot"><button type="button" data-sact="more">${svg('more')}<span>Settings &amp; profile</span></button><button type="button" data-sact="out">${svg('out')}<span>Sign out</span></button></div>`;
 }
 $('#side').addEventListener('click',e=>{
   const b=e.target.closest('[data-side]'); if(b){setTab(b.dataset.side);window.scrollTo(0,0);return}
   const a=e.target.closest('[data-sact]'); if(!a)return;
-  if(a.dataset.sact==='more'){setTab('more');window.scrollTo(0,0)} if(a.dataset.sact==='out')$('#signOut').click();
+  if(a.dataset.sact==='more'){moreGrp='g-set';setTab('more');window.scrollTo(0,0)} if(a.dataset.sact==='out')$('#signOut').click();
 });
 const tabOK=t=>ALWAYS_TABS.includes(t)||!!$(`.tabs [data-tab="${t}"]`)&&!$(`.tabs [data-tab="${t}"]`).hidden;
 const shown=sel=>{const e=$(sel);return !!e&&!e.hidden&&!!e.textContent.trim()};
@@ -1661,6 +1689,9 @@ function syncNav(){
   dot('tasks',taskList().some(x=>!x.done&&x.urgent!==false));
   dot('more',Object.values(MORE_BADGE).some(shown));
   $('#moreBack').hidden=MAIN_TABS.includes(tab)||tab==='more';
+  {const g=grpOf(tab), multi=g&&grpItems(g).length>1; $('#backMore').textContent='‹ '+(multi?g[1]:'More');
+   const seg=(SEG[tab]||[]).filter(tabOK); $('#segTabs').hidden=seg.length<2;
+   $('#segTabs').innerHTML=seg.length<2?'':seg.map(k=>`<button type="button" data-seg="${k}"${k===tab?' aria-current="page"':''}>${esc(SEG_LABEL[k])}${itemBadge(k)?` <span class="badge">${itemBadge(k)}</span>`:''}</button>`).join('');}
   renderSide(); setBadge();
 }
 // Number on the app icon: unread news + unread messages + tasks still to do today.
@@ -1744,8 +1775,23 @@ function renderMore(){
   const ini=(profile.full_name||me.email||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
   $('#meHead').innerHTML=`<button type="button" class="avbtn" id="avBtn" aria-label="Change your photo"><span class="avatar">${avMap[me.id]?`<img src="${esc(avMap[me.id])}" alt="">`:esc(ini)}</span><i aria-hidden="true">✎</i></button><span><b>${esc(profile.full_name||me.email)}</b><small>${esc(role)} · ${esc(stores)}</small></span>`;
   $('#avEdit').hidden=!avOpen; $('#avRemove').hidden=!profile.avatar_path&&!avMap[me.id];
-  const rows=MORE_ITEMS.filter(([k])=>tabOK(k)).map(([k,l,sub])=>{const bd=MORE_BADGE[k]&&shown(MORE_BADGE[k])?$(MORE_BADGE[k]).textContent:'';
-    return `<button type="button" class="mrow" data-go="${k}">${svg(k)}<span class="tl"><b>${esc(l)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>${bd?`<span class="badge">${esc(bd)}</span>`:''}<span class="chev" aria-hidden="true">›</span></button>`});
+  const row=(attr,ic,l,sub,bd)=>`<button type="button" class="mrow" ${attr}>${svg(ic)}<span class="tl"><b>${esc(l)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>${bd?`<span class="badge">${bd}</span>`:''}<span class="chev" aria-hidden="true">›</span></button>`;
+  const grp=MORE_GROUPS.find(g=>g[0]===moreGrp&&(g[0]==='g-set'||grpItems(g).length>1)); if(!grp)moreGrp=null;
+  const setOn=!!grp&&grp[0]==='g-set';
+  $('#meHead').hidden=!!grp&&!setOn; if(!setOn){$('#avEdit').hidden=true;$('#phoneEdit').hidden=true}
+  const rows=[];
+  if(!grp){
+    MORE_GROUPS.forEach(g=>{const its=grpItems(g); if(g[0]!=='g-set'&&!its.length)return;
+      const bd=its.reduce((n,k)=>n+itemBadge(k),0);
+      if(its.length===1){const it=MORE_ITEMS.find(x=>x[0]===its[0]);rows.push(row(`data-go="${itemGo(its[0])}"`,g[2],g[1],g[3],bd))}
+      else rows.push(row(`data-grp="${g[0]}"`,g[2],g[1],g[3],bd))});
+    $('#moreList').innerHTML=rows.join(''); return;
+  }
+  rows.push(`<div class="mhead"><button type="button" class="link" data-grp="">‹ More</button><h2>${svg(grp[2])}${esc(grp[1])}</h2></div>`);
+  if(!setOn){
+    grpItems(grp).forEach(k=>{const it=k==='writeups'&&ownWu()?[k,'My write-ups','Write-ups you have received']:MORE_ITEMS.find(x=>x[0]===k)||[k,k,''];rows.push(row(`data-go="${itemGo(k)}"`,k,it[1],it[2],itemBadge(k)))});
+    $('#moreList').innerHTML=rows.join(''); return;
+  }
   if(!$('#pushToggle').hidden)rows.push(`<button type="button" class="mrow" data-act="push">${svg('bell')}<span class="tl"><b>Notifications</b><small>${esc($('#pushToggle').textContent)}</small></span><span class="chev" aria-hidden="true">›</span></button>`);
   rows.push(`<button type="button" class="mrow" data-act="phone">${svg('phone')}<span class="tl"><b>Phone number</b><small>${esc(profile.phone||'Not added yet')}</small></span><span class="chev" aria-hidden="true">›</span></button>`);
   rows.push(`<button type="button" class="mrow" data-act="reload">${svg('refresh')}<span class="tl"><b>Refresh app</b><small>${updReady?'New version ready':'Get the latest version'}</small></span><span class="chev" aria-hidden="true">›</span></button>`);
@@ -1754,6 +1800,7 @@ function renderMore(){
   $('#moreList').innerHTML=rows.join('');
 }
 document.addEventListener('click',e=>{
+  const gp=e.target.closest('#moreList [data-grp]'); if(gp){moreGrp=gp.dataset.grp||null;renderMore();window.scrollTo(0,0);return}
   const g=e.target.closest('[data-go]'); if(g&&g.closest('#v-app')){setTab(g.dataset.go);window.scrollTo(0,0);return}
   const a=e.target.closest('#moreList [data-act]'); if(!a)return;
   if(a.dataset.act==='push'){$('#pushToggle').click();setTimeout(()=>{if(tab==='more')renderMore()},1500)}
@@ -3339,6 +3386,7 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+ ['2026-12-16','More is now organized into sections: My Schedule, Training, Performance, Store Operations, Team Management, What’s New and Settings & Profile. Prep and saved entries share one page.','all'],
  ['2026-12-16','New store calendar in More, with what’s coming up on Home.','all'],
  ['2026-12-16','Managers get a private to-do list on Home. Only you can see yours.','mgr'],
  ['2026-12-16','People shows a head count for each store, and staff can be tagged FOH, BOH or Cross-trained.','mgr'],
