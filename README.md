@@ -188,3 +188,9 @@ plus up to 4 photos. Photos are private: only staff who can see that announcemen
 Run `positions.sql` once. People shows a head count for each store (active staff; crew, managers, FOH, BOH, Cross-trained).
 Anyone with "Manage people" can tag staff at their stores as FOH, BOH or Cross-trained in the person's Edit panel.
 Tags don't change what anyone can see or do.
+
+## Private to-do list (todo.sql)
+Run `todo.sql` once. Managers and up get a "My to-do" card on Home. Each list is private to the person who wrote it; nobody else, including the Owner, can see it.
+
+## Store calendar (calendar.sql)
+Run `calendar.sql` once. Everyone sees their store's events plus company-wide ones under More → Calendar, and Home shows a "Coming up" card. Only the Owner and GMs can add, edit or delete events.

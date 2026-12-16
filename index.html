@@ -309,6 +309,23 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
 .hc .n{font-size:26px;font-weight:800;min-width:42px;text-align:center}.hc .nm{font-weight:700}.hc .br{color:#6b6460;font-size:14px}
 .pos{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin:4px 4px 0 0;background:#eef2ff;color:#1f3fa8}
 .pos.BOH{background:#2b2522;color:#fff}.pos.FOH{background:#fde8e4;color:#a8261a}.pos.Cross-trained{background:#fff4cc;color:#7a5a00}
+
+.todo{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,#eee)}
+.todo input[type=checkbox]{width:26px;height:26px;flex:none;accent-color:var(--acc,#c9432a)}
+.todo .tt{flex:1;min-width:0;word-break:break-word}.todo.done .tt{text-decoration:line-through;color:#8a837e}
+.todo .dd{font-size:13px;color:#6b6460;white-space:nowrap}.todo .dd.late{color:#b3261e;font-weight:700}
+.todo button.x{flex:none;width:36px;height:36px;border:0;background:none;font-size:20px;color:#8a837e}
+
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px;text-align:center}
+.calgrid .wd{font-size:12px;color:#6b6460;font-weight:700;padding:2px 0}
+.calgrid button{min-height:44px;border:0;border-radius:10px;background:none;font:inherit;font-size:15px;position:relative;color:inherit}
+.calgrid button.out{color:#c2bcb7}.calgrid button.today{font-weight:800;box-shadow:inset 0 0 0 2px var(--store,#c9432a)}
+.calgrid button.sel{background:var(--store,#c9432a);color:var(--store-ink,#fff)}
+.calgrid button i{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:var(--store,#c9432a)}
+.calgrid button.sel i{background:var(--store-ink,#fff)}
+.cev{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line,#eee)}
+.cev .d{flex:none;width:52px;text-align:center;border-radius:12px;background:#faf3ef;padding:6px 0}.cev .d b{display:block;font-size:20px;line-height:1.1}.cev .d small{font-size:12px;color:#6b6460;text-transform:uppercase}
+.cev .t{flex:1;min-width:0}.cev .t b{display:block}.cev .t .pfmeta{margin-top:2px}
 </style>
 </head>
 <body>
@@ -394,6 +411,12 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
         <p id="hiDate"></p>
         <p class="line" id="hiLine"></p>
       </section>
+      <section class="card" id="todoCard" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 style="margin:0">My to-do</h2><span class="hint" style="margin:0">🔒 Only you can see this</span></div>
+        <div class="banner" id="todoMsg" hidden role="alert"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><input type="text" id="todoNew" maxlength="200" placeholder="Add something to do" style="flex:1 1 100%;min-width:0"><label style="flex:1;display:flex;align-items:center;gap:6px;font-size:14px;color:#6b6460">Due<input type="date" id="todoDue" aria-label="Due date (optional)" style="flex:1;min-width:0"></label><button type="button" class="primary" id="todoAdd" style="flex:none;width:auto;padding:0 22px">Add</button></div>
+        <div id="todoList" style="margin-top:8px"></div>
+      </section>
       <section class="card" id="snapCard" hidden>
         <h3 class="sech" style="margin:0 0 8px">Store snapshot <span class="storetag" id="snapStore"></span></h3>
         <div id="snapBody"></div>
@@ -416,6 +439,10 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
       <section class="card">
         <h3 class="sech" id="homeTaskHead" style="margin-top:0">Today</h3>
         <div id="homeTasks"></div>
+      </section>
+      <section class="card" id="homeCal" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0">Coming up</h2><button type="button" class="link" data-go="calendar">Calendar</button></div>
+        <div id="homeCalList" style="margin-top:8px"></div>
       </section>
       <section class="card" id="homeNewsWrap">
         <div class="hrow"><h3 class="sech" style="margin:0">Announcements</h3><button type="button" class="link" data-go="news">See all</button></div>
@@ -797,6 +824,27 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 calc(80px + env(safe-area
       </div>
     </div>
 
+    <div id="view-calendar" hidden>
+      <h2 class="sech" style="margin-top:4px">Store calendar <span class="storetag" data-storename></span></h2>
+      <div class="banner" id="calMsg" hidden role="alert"></div>
+      <button type="button" class="ghost" id="calNew" hidden style="width:100%;margin-bottom:10px">＋ Add event</button>
+      <section class="card" id="calForm" hidden>
+        <h3 style="margin:0 0 6px" id="calFormTitle">New event</h3>
+        <label class="f" for="ceTitle">What</label><input type="text" id="ceTitle" maxlength="120" placeholder="Health inspection">
+        <div class="row2"><div><label class="f" for="ceDate">Date</label><input type="date" id="ceDate"></div><div><label class="f" for="ceEnd">Ends (optional)</label><input type="date" id="ceEnd"></div></div>
+        <div class="row2"><div><label class="f" for="ceFrom">Start time (optional)</label><input type="time" id="ceFrom"></div><div><label class="f" for="ceTo">End time (optional)</label><input type="time" id="ceTo"></div></div>
+        <label class="f" for="ceStore">Which store</label><select id="ceStore"></select>
+        <label class="f" for="ceDetails">Details (optional)</label><textarea id="ceDetails" maxlength="1000"></textarea>
+        <div class="banner" id="ceMsg" hidden role="alert"></div>
+        <div class="row2" style="margin-top:12px"><button type="button" class="ghost" id="ceCancel">Cancel</button><button type="button" class="primary" id="ceSave">Save event</button></div>
+      </section>
+      <section class="card" style="padding:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between"><button type="button" class="ghost" id="calPrev" style="width:auto;min-height:40px;padding:0 14px" aria-label="Previous month">‹</button><b id="calMonth"></b><button type="button" class="ghost" id="calNext" style="width:auto;min-height:40px;padding:0 14px" aria-label="Next month">›</button></div>
+        <div class="calgrid" id="calGrid"></div>
+      </section>
+      <div id="calList"></div>
+    </div>
+
     <div id="view-updates" hidden>
       <h2 class="sech" style="margin-top:4px">What’s new</h2>
       <p class="hint" style="margin:0 0 12px">Every update to the app, newest first.</p>
@@ -886,7 +934,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-16.155942';
+const APP_VERSION='2026-12-16.160637';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1533,7 +1581,7 @@ $('#rpWoBtn').addEventListener('click',()=>woOpen());
 $('#rpDoneWo').addEventListener('click',()=>{if(rpLast)woOpen(rpLast.id,rpLast.label)});
 // ---------- app layout: bottom bar, Home, Tasks, More ----------
 const MAIN_TABS=['home','news','msgs','tasks'];
-const ALWAYS_TABS=['home','tasks','more','stars','schedule','forms','perf','training','updates'];
+const ALWAYS_TABS=['home','tasks','more','stars','schedule','forms','perf','training','updates','calendar'];
 const ICON={
   home:'<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>',
   news:'<path d="M4 7.5h3.5L15 4v16l-7.5-3.5H4z"/><path d="M18 9.5a3.5 3.5 0 0 1 0 5"/>',
@@ -1547,6 +1595,7 @@ const ICON={
   writeups:'<path d="M5 19.5h4l10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M13.5 8.5l3 3"/>',
   people:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M15.5 14.6c2.6-.3 4.5 1.4 5 4.4"/>',
   audit:'<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20M11 8v3l2 1.5"/>',
+  calendar:'<rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
   updates:'<path d="M12 3l2.4 5.2 5.6.6-4.2 3.8 1.2 5.5L12 15.3 7 18.1l1.2-5.5L4 8.8l5.6-.6z"/>',
   training:'<path d="M3 9l9-4.5L21 9l-9 4.5z"/><path d="M7 11v4.5c1.5 1.3 3.2 2 5 2s3.5-.7 5-2V11M21 9v5"/>',
   perf:'<path d="M4.5 19.5h15"/><path d="M7 16v-4M12 16V8M17 16v-6.5"/>',
@@ -1562,6 +1611,7 @@ const ICON={
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]||''}</svg>`;
 const MORE_ITEMS=[
   ['schedule','My schedule','Upcoming shifts from Homebase'],
+  ['calendar','Store calendar','Events and upcoming things'],
   ['forms','Forms & polls','Answer forms, surveys and polls'],
   ['training','Training','Your modules, lessons and sign-offs'],
   ['perf','My performance','How you’re doing, and what to work on'],
@@ -2214,7 +2264,7 @@ document.addEventListener('click',e=>{
   starOpen({employee:b.dataset.star,store:b.dataset.sstore||'',report:b.dataset.sreport||null,wo:b.dataset.swo||null,label:b.dataset.slabel||''});
 },true);
 // ---------- store + tabs ----------
-function setStore(s){setTimeout(()=>{if(typeof loadStoreProgress==='function'&&profile)loadStoreProgress();if(profile&&tab==='team'&&typeof tmLoad==='function')tmLoad();if(profile&&tab==='training'&&typeof trLoad==='function'&&!tr.detail)trLoad();if(profile&&typeof renderHomeCrew==='function'){renderHomeCrew();if(tab==='home'&&typeof renderSnap==='function')renderSnap();if(tab==='schedule')renderSchedule();if(tab==='writeups'&&typeof renderWriteups==='function')renderWriteups();if(tab==='msgs'&&typeof renderMsgs==='function'){if(typeof mcStore!=='undefined'&&mcStore&&mcStore!==store)mcStore=null;renderMsgs()}if(tab==='reports'&&typeof loadReports==='function')loadReports();if(tab==='workorders'&&typeof loadWorkOrders==='function')loadWorkOrders();if(tab==='stars'&&typeof loadStars==='function')loadStars();if(tab==='people'&&typeof renderPeople==='function')renderPeople();if(tab==='news'&&typeof renderNews==='function')renderNews();if(tab==='home'&&typeof renderHome==='function')renderHome();if(tab==='tasks'&&can('tasks.assign')&&typeof loadAllTasks==='function'){if($('#tkStore'))lockStore($('#tkStore'));loadAllTasks()}}},0);
+function setStore(s){setTimeout(()=>{if(typeof loadStoreProgress==='function'&&profile)loadStoreProgress();if(profile&&tab==='team'&&typeof tmLoad==='function')tmLoad();if(profile&&tab==='training'&&typeof trLoad==='function'&&!tr.detail)trLoad();if(profile&&typeof renderHomeCrew==='function'){renderHomeCrew();if(tab==='home'&&typeof renderSnap==='function')renderSnap();if(tab==='schedule')renderSchedule();if(tab==='writeups'&&typeof renderWriteups==='function')renderWriteups();if(tab==='msgs'&&typeof renderMsgs==='function'){if(typeof mcStore!=='undefined'&&mcStore&&mcStore!==store)mcStore=null;renderMsgs()}if(tab==='reports'&&typeof loadReports==='function')loadReports();if(tab==='workorders'&&typeof loadWorkOrders==='function')loadWorkOrders();if(tab==='stars'&&typeof loadStars==='function')loadStars();if(tab==='people'&&typeof renderPeople==='function')renderPeople();if(tab==='news'&&typeof renderNews==='function')renderNews();if(tab==='calendar'&&typeof renderCal==='function'){calSel=null;loadCal()}if(tab==='home'&&typeof loadHomeCal==='function')loadHomeCal();if(tab==='home'&&typeof renderHome==='function')renderHome();if(tab==='tasks'&&can('tasks.assign')&&typeof loadAllTasks==='function'){if($('#tkStore'))lockStore($('#tkStore'));loadAllTasks()}}},0);
   if(profile&&!myStores().includes(s))s=myStores()[0]||null;
   store=STORES.includes(s)?s:null; ls.set('ab.store',store);
   document.documentElement.style.setProperty('--store',COLORS[store]||'#1a1817'); document.documentElement.style.setProperty('--store-ink',INKS[store]||'#fff');
@@ -2234,12 +2284,12 @@ function setTab(t){
   tab=t; if(!location.hash||/^#[a-z]+$/.test(location.hash))try{history.replaceState(null,'','#'+t)}catch{}
   $$('.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit';
-  $('#view-news').hidden=t!=='news'; $('#view-home').hidden=t!=='home'; $('#view-tasks').hidden=t!=='tasks'; $('#view-more').hidden=t!=='more'; $('#view-stars').hidden=t!=='stars'; $('#view-schedule').hidden=t!=='schedule'; $('#view-forms').hidden=t!=='forms'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs'; $('#view-perf').hidden=t!=='perf'; $('#view-training').hidden=t!=='training'; $('#view-updates').hidden=t!=='updates'; $('#view-team').hidden=t!=='team';
+  $('#view-news').hidden=t!=='news'; $('#view-home').hidden=t!=='home'; $('#view-tasks').hidden=t!=='tasks'; $('#view-more').hidden=t!=='more'; $('#view-stars').hidden=t!=='stars'; $('#view-schedule').hidden=t!=='schedule'; $('#view-forms').hidden=t!=='forms'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs'; $('#view-perf').hidden=t!=='perf'; $('#view-training').hidden=t!=='training'; $('#view-updates').hidden=t!=='updates'; $('#view-calendar').hidden=t!=='calendar'; $('#view-team').hidden=t!=='team';
   if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='home'){renderHome();loadTasks()} if(t==='tasks'){renderTasks();loadTasks()} if(t==='more')renderMore(); if(t==='stars'){renderStars();ls.set(starSeenKey(),new Date().toISOString());$('#starCount').hidden=true;loadStars()} syncNav(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!can('workorders.submit')||!$('#woForm').hidden;loadWorkOrders()}
   if(t==='news'){markSeen('news');renderNews();loadNews();if(newsExtrasOn)markNewsRead()}
   if(t==='schedule'){renderSchedule();loadShifts(true)}
   if(t==='forms'){fmShowList();loadForms()}
-  if(t==='updates')renderUpdates(); if(t==='training')trLoad(); if(t==='perf')pfLoadMine(); if(t==='team')tmLoad(); if(t==='home'){loadShouts();tmFlagCount();renderSnap()}
+  if(t==='updates')renderUpdates(); if(t==='calendar')loadCal(); if(t==='training')trLoad(); if(t==='perf')pfLoadMine(); if(t==='team')tmLoad(); if(t==='home'){loadShouts();tmFlagCount();renderSnap();loadTodos();loadHomeCal()}
   if(t==='tasks'){$('#tkAssignWrap').hidden=!can('tasks.assign');if(can('tasks.assign'))loadAllTasks()}
   if(t==='msgs'){$('#chatLog').dataset.init='';renderMsgs();loadMsgs()}
 }
@@ -3289,6 +3339,8 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+ ['2026-12-16','New store calendar in More, with what’s coming up on Home.','all'],
+ ['2026-12-16','Managers get a private to-do list on Home. Only you can see yours.','mgr'],
  ['2026-12-16','People shows a head count for each store, and staff can be tagged FOH, BOH or Cross-trained.','mgr'],
  ['2026-12-14','Training modules now show as cards with a cover photo, badges and a View module button.','all'],
  ['2026-12-14','Announcements can have photos and formatting: bold, bullets, numbered lists and bigger text.','all'],
@@ -3334,6 +3386,118 @@ function renderUpdates(){
   $('#updList').innerHTML=[...by.entries()].map(([d,l])=>`<section class="card"><h3 style="margin:0 0 8px">${esc(new Date(d+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}))}</h3>
     <ul style="margin:0;padding-left:20px;line-height:1.5">${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`).join('');
   ls.set('ab.updSeen',rows.length);
+}
+
+
+// ---------- My to-do (private) ----------
+let todos=[], todoBusy=false, todoShowDone=false;
+const todoOn=()=>profile&&profile.status==='active'&&can('reports.submit');
+async function loadTodos(){
+  if(!todoOn()){$('#todoCard').hidden=true;return}
+  const {data,error}=await sb.from('my_todos').select('*').eq('user_id',me.id).order('created_at',{ascending:true});
+  if(error){$('#todoCard').hidden=true;return}   // todo.sql not run yet
+  todos=data||[]; $('#todoCard').hidden=false; renderTodos();
+}
+function renderTodos(){
+  const today=pfToday(), open=todos.filter(t=>!t.done_at).sort((a,b)=>(a.due_date||'9999').localeCompare(b.due_date||'9999')), done=todos.filter(t=>t.done_at).sort((a,b)=>b.done_at.localeCompare(a.done_at));
+  const row=t=>`<div class="todo${t.done_at?' done':''}"><input type="checkbox" data-tdo="${esc(t.id)}"${t.done_at?' checked':''} aria-label="Done: ${esc(t.title)}"><span class="tt">${esc(t.title)}</span>${t.due_date&&!t.done_at?`<span class="dd${t.due_date<today?' late':''}">${t.due_date<today?'Overdue · ':''}${esc(new Date(t.due_date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}))}</span>`:''}<button type="button" class="x" data-tdx="${esc(t.id)}" aria-label="Delete ${esc(t.title)}">×</button></div>`;
+  $('#todoList').innerHTML=(open.length?open.map(row).join(''):'<p class="empty" style="margin:8px 0">Nothing on your list.</p>')
+    +(done.length?`<button type="button" class="link" id="todoDoneBtn" style="margin-top:8px">${todoShowDone?'Hide':'Show'} done (${done.length})</button>${todoShowDone?done.slice(0,30).map(row).join(''):''}`:'');
+}
+async function todoAdd(){
+  const title=$('#todoNew').value.trim(); if(!title||todoBusy)return; todoBusy=true; $('#todoAdd').disabled=true;
+  const row={id:$('#todoAdd').dataset.id||($('#todoAdd').dataset.id=uuid()),user_id:me.id,title,due_date:$('#todoDue').value||null};
+  const {error}=await withTimeout(sb.from('my_todos').insert(row),20000).catch(err=>({error:err}));
+  todoBusy=false; $('#todoAdd').disabled=false;
+  if(error&&error.code!=='23505')return banner($('#todoMsg'),'Not saved ('+friendly(error)+'). Your text is still here.','bad');
+  $('#todoMsg').hidden=true; delete $('#todoAdd').dataset.id; $('#todoNew').value=''; $('#todoDue').value='';
+  if(!todos.some(t=>t.id===row.id))todos.push({...row,done_at:null,created_at:new Date().toISOString()}); renderTodos();
+}
+$('#todoAdd').addEventListener('click',todoAdd);
+$('#todoNew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();todoAdd()}});
+$('#todoList').addEventListener('click',async e=>{
+  if(e.target.closest('#todoDoneBtn')){todoShowDone=!todoShowDone;renderTodos();return}
+  const x=e.target.closest('[data-tdx]'); if(x){const id=x.dataset.tdx, keep=todos; todos=todos.filter(t=>t.id!==id); renderTodos();
+    const {error}=await sb.from('my_todos').delete().eq('id',id).then(x=>x,err=>({error:err})); if(error){todos=keep;renderTodos();banner($('#todoMsg'),'Not deleted ('+friendly(error)+').','bad')} return}
+  const c=e.target.closest('[data-tdo]'); if(c){const t=todos.find(z=>z.id===c.dataset.tdo); if(!t)return; const was=t.done_at; t.done_at=c.checked?new Date().toISOString():null; setTimeout(renderTodos,250);
+    const {error}=await sb.from('my_todos').update({done_at:t.done_at}).eq('id',t.id).then(x=>x,err=>({error:err})); if(error){t.done_at=was;renderTodos();banner($('#todoMsg'),'Not saved ('+friendly(error)+').','bad')}}
+});
+
+
+// ---------- Store calendar ----------
+let calEvents=[], calMonth=null, calSel=null, calEdit=null, calBusy=false;
+const ymd=d=>d.toISOString().slice(0,10);
+const calShown=e=>!e.store||e.store===store;
+const evOn=(e,d)=>d>=e.event_date&&d<=(e.end_date||e.event_date);
+const fmtT=t=>t?new Date('2000-01-01T'+t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';
+function evWhen(e){const ds=x=>new Date(x+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  return (e.end_date&&e.end_date!==e.event_date?ds(e.event_date)+' – '+ds(e.end_date):ds(e.event_date))+(e.start_time?' · '+fmtT(e.start_time)+(e.end_time?' – '+fmtT(e.end_time):''):'')}
+async function loadCal(){
+  $$('#view-calendar [data-storename]').forEach(x=>{x.textContent=store;x.className='storetag '+stCls(store)});
+  const adm=['owner','gm'].includes(profile?.role); $('#calNew').hidden=!adm||!$('#calForm').hidden;
+  if(!calMonth){const t=pfToday();calMonth=t.slice(0,7)}
+  const {data,error}=await sb.from('store_events').select('*').order('event_date').order('start_time',{nullsFirst:true});
+  if(error){$('#calList').innerHTML=`<p class="empty">The calendar isn’t set up yet.${adm?' Run calendar.sql in Supabase.':''}</p>`;$('#calGrid').innerHTML='';return}
+  calEvents=data||[]; renderCal();
+}
+function renderCal(){
+  const [y,m]=calMonth.split('-').map(Number), first=new Date(Date.UTC(y,m-1,1)), today=pfToday();
+  $('#calMonth').textContent=first.toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'UTC'});
+  const start=new Date(first); start.setUTCDate(1-first.getUTCDay());
+  const ev=calEvents.filter(calShown); let h=['S','M','T','W','T','F','S'].map(x=>`<div class="wd">${x}</div>`).join('');
+  for(let i=0;i<42;i++){const d=new Date(start);d.setUTCDate(start.getUTCDate()+i);const k=ymd(d);
+    if(i>=35&&d.getUTCMonth()!==m-1)break;
+    h+=`<button type="button" data-cday="${k}" class="${d.getUTCMonth()!==m-1?'out ':''}${k===today?'today ':''}${k===calSel?'sel':''}" aria-label="${k}">${d.getUTCDate()}${ev.some(e=>evOn(e,k))?'<i></i>':''}</button>`}
+  $('#calGrid').innerHTML=h;
+  const adm=['owner','gm'].includes(profile?.role);
+  const list=calSel?ev.filter(e=>evOn(e,calSel)):ev.filter(e=>(e.end_date||e.event_date)>=(calMonth+'-01')&&e.event_date<=(calMonth+'-31'));
+  const row=e=>{const d=new Date(e.event_date+'T12:00:00');return `<div class="cev"><div class="d"><small>${d.toLocaleDateString('en-US',{month:'short'})}</small><b>${d.getDate()}</b></div><div class="t"><b>${esc(e.title)}</b>
+    <div class="pfmeta">${esc(evWhen(e))} · <span class="storetag ${stCls(e.store)}" style="font-size:12px">${esc(e.store||'Whole company')}</span></div>${e.details?`<div class="note" style="margin-top:4px">${esc(e.details)}</div>`:''}
+    ${adm?`<div style="margin-top:6px"><button type="button" class="link" data-ced="${esc(e.id)}">Edit</button> · <button type="button" class="link" data-cdel="${esc(e.id)}">Delete</button></div>`:''}</div></div>`};
+  $('#calList').innerHTML=`<section class="card"><h3 style="margin:0 0 4px">${calSel?esc(new Date(calSel+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}))+` <button type="button" class="link" id="calAll" style="font-size:14px">Show whole month</button>`:'This month'}</h3>
+    ${list.length?list.map(row).join(''):`<p class="empty" style="margin:8px 0">No events${calSel?' that day':' this month'}.</p>`}</section>`;
+}
+$('#calPrev').addEventListener('click',()=>{const [y,m]=calMonth.split('-').map(Number);const d=new Date(Date.UTC(y,m-2,1));calMonth=ymd(d).slice(0,7);calSel=null;renderCal()});
+$('#calNext').addEventListener('click',()=>{const [y,m]=calMonth.split('-').map(Number);const d=new Date(Date.UTC(y,m,1));calMonth=ymd(d).slice(0,7);calSel=null;renderCal()});
+$('#calGrid').addEventListener('click',e=>{const b=e.target.closest('[data-cday]');if(!b)return;calSel=calSel===b.dataset.cday?null:b.dataset.cday;if(calSel&&calSel.slice(0,7)!==calMonth)calMonth=calSel.slice(0,7);renderCal()});
+function calOpen(ev){
+  calEdit=ev||null; $('#calForm').hidden=false; $('#calNew').hidden=true; $('#ceMsg').hidden=true;
+  $('#calFormTitle').textContent=ev?'Edit event':'New event';
+  $('#ceStore').innerHTML=opts([['','Whole company'],...STORES.map(x=>[x,x])],ev?(ev.store||''):(store||''));
+  $('#ceTitle').value=ev?ev.title:''; $('#ceDate').value=ev?ev.event_date:(calSel||pfToday()); $('#ceEnd').value=ev?.end_date||'';
+  $('#ceFrom').value=ev?.start_time?ev.start_time.slice(0,5):''; $('#ceTo').value=ev?.end_time?ev.end_time.slice(0,5):''; $('#ceDetails').value=ev?.details||'';
+  $('#calForm').scrollIntoView({block:'start'});
+}
+function calClose(){$('#calForm').hidden=true;$('#calNew').hidden=!['owner','gm'].includes(profile?.role);calEdit=null;delete $('#ceSave').dataset.id}
+$('#calNew').addEventListener('click',()=>calOpen(null));
+$('#ceCancel').addEventListener('click',calClose);
+$('#ceSave').addEventListener('click',async()=>{
+  if(calBusy)return; const M=$('#ceMsg'), title=$('#ceTitle').value.trim(), date=$('#ceDate').value, end=$('#ceEnd').value||null;
+  if(!title)return banner(M,'Add what the event is.','bad'); if(!date)return banner(M,'Pick a date.','bad');
+  if(end&&end<date)return banner(M,'The end date is before the start date.','bad');
+  const row={title,event_date:date,end_date:end,start_time:$('#ceFrom').value||null,end_time:$('#ceTo').value||null,store:$('#ceStore').value||null,details:$('#ceDetails').value.trim()};
+  calBusy=true; $('#ceSave').disabled=true; $('#ceSave').textContent='Saving…';
+  const q=calEdit?sb.from('store_events').update(row).eq('id',calEdit.id):sb.from('store_events').insert({id:$('#ceSave').dataset.id||($('#ceSave').dataset.id=uuid()),...row});
+  const {error}=await withTimeout(q,20000).catch(err=>({error:err}));
+  calBusy=false; $('#ceSave').disabled=false; $('#ceSave').textContent='Save event';
+  if(error&&error.code!=='23505')return banner(M,`Not saved (${friendly(error)}). Your details are still here.`,'bad');
+  calClose(); banner($('#calMsg'),'Event saved.','good'); calMonth=date.slice(0,7); calSel=null; loadCal();
+});
+$('#calList').addEventListener('click',async e=>{
+  if(e.target.closest('#calAll')){calSel=null;renderCal();return}
+  const ed=e.target.closest('[data-ced]'); if(ed){calOpen(calEvents.find(x=>x.id===ed.dataset.ced));return}
+  const del=e.target.closest('[data-cdel]'); if(!del)return;
+  if(del.dataset.armed!=='1'){del.dataset.armed='1';del.textContent='Tap again to delete';setTimeout(()=>{if(del.isConnected){del.dataset.armed='';del.textContent='Delete'}},4000);return}
+  const {error}=await sb.from('store_events').delete().eq('id',del.dataset.cdel).then(x=>x,err=>({error:err}));
+  if(error)return banner($('#calMsg'),'Not deleted ('+friendly(error)+').','bad'); calEvents=calEvents.filter(x=>x.id!==del.dataset.cdel); renderCal();
+});
+async function loadHomeCal(){
+  const t=pfToday(), lim=new Date(t+'T12:00:00'); lim.setDate(lim.getDate()+14); const l=ymd(lim);
+  const {data,error}=await sb.from('store_events').select('*').gte('event_date',t>'0'?ymd(new Date(new Date(t+'T12:00:00').getTime()-31*864e5)):t).lte('event_date',l).order('event_date');
+  if(error){$('#homeCal').hidden=true;return}
+  const up=(data||[]).filter(e=>calShown(e)&&(e.end_date||e.event_date)>=t).slice(0,3);
+  $('#homeCal').hidden=!up.length;
+  $('#homeCalList').innerHTML=up.map(e=>`<button type="button" class="hnews" data-go="calendar" style="text-align:left"><span class="meta">${esc(evWhen(e))} · ${esc(e.store||'Whole company')}</span><b>${esc(e.title)}</b></button>`).join('');
 }
 
 // ---------- Store snapshot (Owner and GM) ----------
