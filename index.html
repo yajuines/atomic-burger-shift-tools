@@ -1238,7 +1238,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-16.171639';
+const APP_VERSION='2026-12-16.171652';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -4028,7 +4028,7 @@ $('#attCard').addEventListener('click',async e=>{
   if(e.target.closest('[data-attlate]')){attLateForm();return}
   if(e.target.closest('[data-attcancel]')){$('#attLateForm').hidden=true;return}
   const w=e.target.closest('[data-why]');
-  if(w){att.why=w.dataset.why;$$('#attWhys [data-why]').forEach(b=>b.setAttribute('aria-pressed',b===w));return}
+  if(w){att.why=w.dataset.why;$$('#attWhys [data-why]').forEach(b=>b.setAttribute('aria-pressed',b===w));$('#attLateB').hidden=true;return}
   const go=e.target.closest('[data-attsend]'); if(!go||att.sending)return;
   const B=$('#attLateB'), s=att.shift, hm=$('#attEta').value, extra=$('#attWhyTxt').value.trim();
   if(!hm)return banner(B,'Pick about when you’ll get there.','bad');
