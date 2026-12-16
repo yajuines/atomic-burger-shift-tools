@@ -501,6 +501,18 @@ main.wrap{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
   #view-home>.homeshift,#view-home>.homestar{order:1;margin-bottom:12px}
 }
 .staritem .st,.starhero .big span,.tally span{color:#d4a106}
+.crumbs{display:flex;align-items:center;gap:6px;font-size:13px;min-height:32px}
+.crumbs .link{min-height:32px;font-size:13px;color:var(--mute);padding:0}
+.crumbsep{color:#c9ced5}.crumbcur{color:var(--ink);font-weight:600}
+#moreBack{margin:0 0 4px}
+@media (min-width:1000px){
+  main .ghost[style*="width:100%"]:not([hidden]),main .rpwo .ghost:not([hidden]),#invOpen:not([hidden]){width:auto!important;display:inline-flex;align-items:center}
+  main .primary{width:auto;min-width:200px;padding:0 22px}
+  main form .primary,main #submitBtn,.welcard .primary{width:100%}
+}
+.storetag,.storetag.br,.storetag.pv,.storetag.vt,.storetag.co{display:inline-flex;align-items:center;gap:5px;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:500}
+.storetag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--store,#5f6670)}
+.storetag.br::before{background:#c8402a}.storetag.pv::before{background:#e0b400}.storetag.vt::before{background:#1d3f8f}.storetag.co::before{background:var(--ink)}
 </style>
 </head>
 <body>
@@ -580,7 +592,7 @@ main.wrap{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 
   <!-- APP -->
   <div id="v-app" hidden>
-    <div id="moreBack" hidden><button type="button" class="link" id="backMore">‹ More</button><div class="segtabs" id="segTabs" role="tablist" hidden></div></div>
+    <div id="moreBack" hidden><nav class="crumbs" aria-label="Breadcrumb"><button type="button" class="link" id="backMore">‹ More</button><span class="crumbsep" aria-hidden="true">/</span><span class="crumbcur" id="crumbCur"></span></nav><div class="segtabs" id="segTabs" role="tablist" hidden></div></div>
     <div id="view-home" hidden>
       <section class="hello">
         <div class="hirow"><div><h2 id="hiText">Hi!</h2><p id="hiDate"></p></div><span class="dashrole" id="dashRole"></span></div>
@@ -1110,7 +1122,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-16.162317';
+const APP_VERSION='2026-12-16.162457';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1870,7 +1882,7 @@ function syncNav(){
   dot('tasks',taskList().some(x=>!x.done&&x.urgent!==false));
   dot('more',Object.values(MORE_BADGE).some(shown));
   $('#moreBack').hidden=MAIN_TABS.includes(tab)||tab==='more';
-  {const g=grpOf(tab), multi=g&&grpItems(g).length>1; $('#backMore').textContent='‹ '+(multi?g[1]:'More');
+  {const g=grpOf(tab), multi=g&&grpItems(g).length>1; $('#backMore').textContent='‹ '+(multi?g[1]:'More'); {const it=tab==='saved'?['saved','Prep tracker']:tab==='writeups'&&ownWu()?['writeups','My write-ups']:MORE_ITEMS.find(x=>x[0]===tab); $('#crumbCur').textContent=it?it[1]:'';}
    const seg=(SEG[tab]||[]).filter(tabOK); $('#segTabs').hidden=seg.length<2;
    $('#segTabs').innerHTML=seg.length<2?'':seg.map(k=>`<button type="button" data-seg="${k}"${k===tab?' aria-current="page"':''}>${esc(SEG_LABEL[k])}${itemBadge(k)?` <span class="badge">${itemBadge(k)}</span>`:''}</button>`).join('');}
   renderSide(); setBadge();
