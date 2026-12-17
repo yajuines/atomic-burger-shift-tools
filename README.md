@@ -116,6 +116,8 @@ their stores' staff list with numbers; Owners and GMs see everyone. Crew can't s
 Run `forms.sql` in the Supabase SQL Editor. Owners and GMs send them from More → Forms & polls
 to everyone, a store, a role at a store, or chosen people, with an optional deadline
 (a reminder goes out about 24 hours before). Staff see only what was sent to them.
+
+**Editing after sending:** run `forms_edit.sql` once (after `forms.sql`). Then open a form under Sent and tap **Edit** to change the title, note, questions, choices, who it goes to or the deadline. Once anyone has answered, existing questions and choices can't be removed or renamed (new ones can be added) and an anonymous survey stays anonymous. Editing doesn't send a new notification.
 Anonymous surveys never show who said what.
 
 ## Veterans store
