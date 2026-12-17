@@ -717,6 +717,7 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
       </section>
       <section class="card attcard" id="attCard" hidden aria-label="Today's shift"></section>
       <section class="kpis" id="kpis" aria-label="Today at a glance" hidden></section>
+      <button type="button" class="homeshift" id="homeComm" data-go="comm" data-cmsub="req" hidden></button>
       <section class="card" id="todoCard" hidden>
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 style="margin:0">My to-do</h2><span class="hint" style="margin:0">Private to you</span></div>
         <div class="banner" id="todoMsg" hidden role="alert"></div>
@@ -1286,7 +1287,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-17.004056';
+const APP_VERSION='2026-12-17.010724';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -2162,6 +2163,8 @@ function renderHome(){
   $('#dashRole').textContent=(['owner','gm'].includes(profile.role)?'Operations overview':isLeadUp()?'Manager dashboard':'My shift')+(store?' · '+store:'');
   renderKpis();
   $('#phoneCard').hidden=!!profile.phone||profile.status!=='active'; renderHomeCrew();
+  {const hc=$('#homeComm'), ok=can('commissary.request')&&!can('commissary.work')&&['Baton Rouge','Prairieville'].includes(store);
+   hc.hidden=!ok; if(ok)hc.innerHTML=`${svg('comm')}<span><b>Request from commissary</b><small>Order product for ${esc(store)}</small></span>`;}
   const l=local(), h=l.hour, first=(profile.full_name||'').split(' ')[0]||'there';
   $('#hiText').textContent=`${h<12&&h>=CUTOFF?'Good morning':h<17&&h>=12?'Good afternoon':'Good evening'}, ${first}`;
   $('#hiDate').textContent=new Date().toLocaleDateString('en-US',{timeZone:TZ,weekday:'long',month:'long',day:'numeric',year:'numeric'});
@@ -3858,6 +3861,7 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+  ['2026-12-16','Managers now have a Request from commissary button right on Home.'],
   ['2026-12-16','New Commissary department: product requests from stores, manager–commissary chat with photos, commissary announcements, and recurring production, cooling, cleaning, inventory and labeling logs.'],
   ['2026-12-16','A no-call, no-show now raises an urgent termination alert for the GM to confirm. The app no longer jumps back or clears what you’re typing when it refreshes in the background.'],
   ['2026-12-16','Attendance: an I’m Running Late button on Home, attendance points that drop off on their own, manager arrival checks and GM review alerts. GMs can now delete write-ups, and the laptop Home no longer leaves gaps.'],
