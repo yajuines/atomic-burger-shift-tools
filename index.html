@@ -603,6 +603,10 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
 }
 .mvsw{display:flex;gap:12px;align-items:flex-start;cursor:pointer}.mvsw input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:var(--brand-r)}.mvsw small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
 .mvrow{display:flex;gap:8px;margin-top:8px}.mvrow input{flex:1;min-width:0}.mvrow button{flex:none;min-width:44px}
+.cpkok{color:#15803d}.cpkbad{color:var(--out)}.cpkna{color:var(--mute)}
+.cpkseg button{font-size:13px;line-height:1.15;padding:4px}.cpkseg button.cpkok[aria-pressed=true]{background:#15803d;border-color:#15803d;color:#fff}.cpkseg button.cpkbad[aria-pressed=true]{background:var(--out);border-color:var(--out);color:#fff}.cpkseg button.cpkna[aria-pressed=true]{background:#6b7280;border-color:#6b7280;color:#fff}
+.cpkitem .cpknote{margin-top:8px}.cpkres{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}.cpkres:first-of-type{border-top:0}
+.cpkfu{padding:10px 0;border-top:1px solid var(--line)}.cpkfu:first-of-type{border-top:0}.cpkgood{margin:0;padding-left:20px}.cpkgood li{margin:3px 0}.cpkcard{display:block;cursor:pointer}
 </style>
 </head>
 <body>
@@ -719,6 +723,7 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
       </section>
       <section class="card attcard" id="attCard" hidden aria-label="Today's shift"></section>
       <section class="kpis" id="kpis" aria-label="Today at a glance" hidden></section>
+      <button type="button" class="homeshift" id="homeCpk" data-go="cpk" data-cpknew="1" hidden></button>
       <button type="button" class="homeshift" id="homeComm" data-go="comm" data-cmsub="req" hidden></button>
       <section class="card" id="todoCard" hidden>
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 style="margin:0">My to-do</h2><span class="hint" style="margin:0">Private to you</span></div>
@@ -826,6 +831,7 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
       <button type="button" data-tab="people" hidden>People<span class="badge" id="pendingCount" hidden></span></button>
       <button type="button" data-tab="audit" hidden>Audit log</button>
       <button type="button" data-tab="motivate" hidden>Motivational messages</button>
+      <button type="button" data-tab="cpk" hidden>CPK walkthroughs<span class="badge" id="cpkCount" hidden></span></button>
       <button type="button" data-tab="attendance" hidden>Attendance</button>
       <button type="button" data-tab="comm" hidden>Commissary</button>
       <button type="button" data-tab="cchat" hidden>Commissary chat<span class="badge" id="cmChatCount" hidden></span></button>
@@ -1022,6 +1028,8 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
         <textarea id="rpSummary" maxlength="2000" placeholder="How did the shift go? Anything the GM should know?"></textarea>
         <div class="err" id="rpSumErr" hidden>Add a short summary.</div>
         <div id="rpSections" style="margin-top:8px"></div>
+        <div id="rpCpk"></div>
+        <div id="rpCpkOpen"></div>
         <label class="f">Photos (optional)</label>
         <label class="filebtn"><input type="file" id="rpPhotoIn" accept="image/*" multiple>Add photos</label>
         <div class="photos" id="rpThumbs"></div>
@@ -1260,6 +1268,7 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
       <div id="peopleList"></div>
     </div>
 
+    <div id="view-cpk" hidden><div id="cpkBody"></div></div>
     <div id="view-motivate" hidden>
       <p class="hint">Each person gets one of these at a random time during their scheduled Homebase shift, at most once a day. Nobody gets one on a day off. Write {name} to use their first name.</p>
       <section class="card">
@@ -1300,7 +1309,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-17.011910';
+const APP_VERSION='2026-12-17.022749';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1478,7 +1487,7 @@ async function route(force,soft){
   $('#globalMsg').hidden=$('#globalMsg').classList.contains('bad')?true:$('#globalMsg').hidden;
   show('app');
   $('#subName').textContent=profile.full_name||me.email;
-  const TAB_PERM={writeups:['announcements.read','writeups.document','writeups.recommend','writeups.issue'],prep:['prep.record'],saved:['prep.view'],news:['announcements.read'],msgs:['messages.send','messages.read_all'],people:['people.view','people.manage'],attendance:['attendance.manage'],comm:['commissary.work','commissary.request','commissary.admin'],cchat:['commissary.work','commissary.request'],ctasks:['commissary.work','commissary.admin'],chome:['commissary.work'],audit:['audit.view'],team:['perf.manage'],reports:['reports.submit','reports.review'],workorders:['workorders.submit','workorders.manage']};
+  const TAB_PERM={writeups:['announcements.read','writeups.document','writeups.recommend','writeups.issue'],prep:['prep.record'],saved:['prep.view'],news:['announcements.read'],msgs:['messages.send','messages.read_all'],people:['people.view','people.manage'],attendance:['attendance.manage'],cpk:['cpk.walk','reports.submit'],comm:['commissary.work','commissary.request','commissary.admin'],cchat:['commissary.work','commissary.request'],ctasks:['commissary.work','commissary.admin'],chome:['commissary.work'],audit:['audit.view'],team:['perf.manage'],reports:['reports.submit','reports.review'],workorders:['workorders.submit','workorders.manage']};
   $$('.tabs [data-tab]').forEach(b=>b.hidden=!(TAB_PERM[b.dataset.tab]||[]).some(can));
   $('.tabs [data-tab="motivate"]').hidden=!(['owner','gm'].includes(profile?.role)&&profile?.status==='active');
   if(can('people.manage'))loadPeople();
@@ -1634,15 +1643,18 @@ function rpPaint(){
     <div class="seg" role="group" aria-label="${esc(n)}" data-sec="${k}"><button type="button" data-v="none" aria-pressed="${rp.has[k]===false}">None</button><button type="button" data-v="add" aria-pressed="${rp.has[k]===true}">Add details</button></div>
     <div class="rpbody" ${rp.has[k]?'':'hidden'}><textarea data-text="${k}" maxlength="2000" placeholder="${esc(ph)}">${esc(rp.text[k]||'')}</textarea></div>
     <div class="err" hidden>Tap None, or add details.</div></div>`).join('');
+  rpCpkPaint(); rpCpkOpen();
   rpThumbs();
 }
+function rpCpkPaint(){const el=$('#rpCpk');if(!el||!rp)return;
+  el.innerHTML=rp.shift==='AM'?`<div class="item"><label class="mvsw"><input type="checkbox" id="rpCpkChk"${rp.cpk?' checked':''}> <span><b>CPK checked</b><small>I checked the Clean, Pretty, Kind basics this shift.</small></span></label></div>`:'';}
 function rpThumbs(){
   $('#rpThumbs').innerHTML=rpPhotos.map((p,i)=>`<figure><img src="${p.url}" alt="Photo ${i+1}"><button type="button" data-rm="${i}" aria-label="Remove photo ${i+1}">×</button></figure>`).join('');
 }
 $('#rpForm').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b||!rp||rpSaving)return;
   const g=b.parentElement;
-  if(g.id==='rpShift'){rp.shift=b.dataset.v;pressed('#rpShift',b);$('#rpShiftErr').hidden=true;rpSaveDraft();return}
+  if(g.id==='rpShift'){rp.shift=b.dataset.v;pressed('#rpShift',b);$('#rpShiftErr').hidden=true;rpCpkPaint();rpSaveDraft();return}
   if(b.dataset.rm!=null){const [p]=rpPhotos.splice(+b.dataset.rm,1);URL.revokeObjectURL(p.url);rpThumbs();return}
   const k=g.dataset&&g.dataset.sec; if(!k)return;
   rp.has[k]=b.dataset.v==='add'; pressed(`[data-sec="${k}"]`,b);
@@ -1654,6 +1666,7 @@ $('#rpForm').addEventListener('input',e=>{
   const k=e.target.dataset&&e.target.dataset.text;
   if(k&&rp){rp.text[k]=e.target.value;const it=$('#rps-'+k);it.classList.remove('missing');it.querySelector('.err').hidden=true;rpSaveDraft()}
 });
+$('#rpForm').addEventListener('change',e=>{if(e.target.id==='rpCpkChk'&&rp){rp.cpk=e.target.checked;rpSaveDraft()}});
 $('#rpSummary').addEventListener('input',e=>{rp.summary=e.target.value;$('#rpSumErr').hidden=true;rpSaveDraft()});
 $('#rpDate').addEventListener('change',e=>{if(e.target.value&&rp){rp.date=e.target.value;$('#rpDateErr').hidden=true;rpSaveDraft();rpPaint()}});
 $('#rpPhotoIn').addEventListener('change',e=>{
@@ -1694,7 +1707,7 @@ $('#rpSave').addEventListener('click',async()=>{
       paths.push(p.path);
     }
     btn.textContent='Saving…';
-    const row={id:rp.id,store,business_date:rp.date,shift:rp.shift,summary:rp.summary.trim(),photo_paths:paths};
+    const row={id:rp.id,store,business_date:rp.date,shift:rp.shift,summary:rp.summary.trim(),photo_paths:paths,checklist:rp.shift==='AM'?{cpk:!!rp.cpk}:{}};
     for(const [k] of RP_SECTIONS)row[k]=rp.has[k]?rp.text[k].trim():null;
     const {error}=await withTimeout(sb.from('shift_reports').insert(row),20000);
     if(error&&error.code!=='23505')throw error; // 23505 = an earlier try already saved it
@@ -1746,7 +1759,7 @@ function rpCard(r,open){
   return `<article class="entry" data-rid="${r.id}" style="--store:${COLORS[r.store]}">
     <div class="meta"><span class="storetag ${stCls(r.store)}">${esc(r.store)}</span><span>${prettyDate(r.business_date)} · ${r.shift} shift</span></div>
     <h3>${esc(r.submitted_name)}</h3>
-    <div class="meta"><span>Submitted ${when(r.created_at)}</span>${r.needs_action&&!r.resolved_at?'<span class="chip act">Handoff open</span>':''}</div>
+    <div class="meta"><span>Submitted ${when(r.created_at)}</span>${r.shift==='AM'&&r.checklist&&'cpk' in r.checklist?(r.checklist.cpk?'<span class="chip cpkok">CPK checked</span>':'<span class="chip cpkna">CPK not checked</span>'):''}${r.needs_action&&!r.resolved_at?'<span class="chip act">Handoff open</span>':''}</div>
     <p class="note">${esc(r.summary)}</p>
     <dl>${secs}</dl>
     ${(r.photo_paths||[]).length?`<button type="button" class="link" data-photos="${r.id}">Show ${r.photo_paths.length} photo${r.photo_paths.length>1?'s':''}</button><div class="photos" id="rpp-${r.id}"></div>`:''}
@@ -1994,9 +2007,10 @@ const ICON={
   help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.5M12 17h.01"/>',
   bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
   out:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h9"/>'};
-ICON.motivate=ICON.stars; ICON.chome=ICON.home; ICON.cchat=ICON.msgs; ICON.ctasks=ICON.tasks;
+ICON.motivate=ICON.stars; ICON.cpk=ICON.tasks; ICON.chome=ICON.home; ICON.cchat=ICON.msgs; ICON.ctasks=ICON.tasks;
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]||''}</svg>`;
 const MORE_ITEMS=[
+  ['cpk','CPK walkthroughs','Clean, Pretty, Kind visits and follow-ups'],
   ['motivate','Motivational messages','Random pick-me-ups during shifts'],
   ['schedule','My schedule','Upcoming shifts from Homebase'],
   ['calendar','Store calendar','Events and upcoming things'],
@@ -2013,7 +2027,7 @@ const MORE_GROUPS=[
   ['g-sched','My Schedule','schedule','Your shifts and the store calendar',['schedule','calendar']],
   ['g-train','Training','training','Modules, lessons and sign-offs',['training']],
   ['g-perf','Performance','perf','Your progress, team and Gold Stars',['perf','team','stars']],
-  ['g-ops','Store Operations','ops','Prep, shift reports, work orders, commissary and forms',['prep','reports','workorders','comm','cchat','ctasks','forms']],
+  ['g-ops','Store Operations','ops','Prep, shift reports, work orders, commissary and forms',['prep','reports','cpk','workorders','comm','cchat','ctasks','forms']],
   ['g-team','Team Management','people','People, write-ups, attendance and audit log',['people','writeups','attendance','audit']],
   ['g-new','What’s New','updates','Every update to the app',['updates']],
   ['g-set','Settings & Profile','gear','Photo, phone, notifications and sign out',[]]];
@@ -2028,7 +2042,7 @@ const grpKeys=g=>g[0]==='g-team'&&ownWu()?g[4].filter(k=>k!=='writeups'):g[0]===
 const grpOf=t=>MORE_GROUPS.find(g=>grpKeys(g).includes(t==='saved'?'prep':t));
 const grpItems=g=>grpKeys(g).filter(itemOK);
 const itemBadge=k=>{const sel=MORE_BADGE[k];return sel&&shown(sel)?(parseInt($(sel).textContent,10)||0):0};
-const MORE_BADGE={cchat:'#cmChatCount',team:'#tmFlagCount',forms:'#fmCount',stars:'#starCount',reports:'#rpCount',workorders:'#woCount',writeups:'#wuCount',people:'#pendingCount'};
+const MORE_BADGE={cpk:'#cpkCount',cchat:'#cmChatCount',team:'#tmFlagCount',forms:'#fmCount',stars:'#starCount',reports:'#rpCount',workorders:'#woCount',writeups:'#wuCount',people:'#pendingCount'};
 const LINES=['Every great shift starts with a great attitude.','Small things done right make a big difference.','Teamwork makes the burgers taste better.',
   'Clean station, clear mind.','Be the reason a guest smiles today.','Hustle, heart, and hot fries.','Do it right the first time.',
   'Help someone on the line today.','Speed matters. Quality matters more.','Leave the store better than you found it.',
@@ -2178,6 +2192,7 @@ function renderHome(){
   $('#dashRole').textContent=(['owner','gm'].includes(profile.role)?'Operations overview':isLeadUp()?'Manager dashboard':'My shift')+(store?' · '+store:'');
   renderKpis();
   $('#phoneCard').hidden=!!profile.phone||profile.status!=='active'; renderHomeCrew();
+  {const hk=$('#homeCpk'), ok=can('cpk.walk'); hk.hidden=!ok; if(ok)hk.innerHTML=`${svg('tasks')}<span><b>New CPK walkthrough</b><small>Clean, Pretty, Kind check of a shift</small></span>`;}
   {const hc=$('#homeComm'), ok=can('commissary.request')&&!can('commissary.work')&&['Baton Rouge','Prairieville'].includes(store);
    hc.hidden=!ok; if(ok)hc.innerHTML=`${svg('comm')}<span><b>Request from commissary</b><small>Order product for ${esc(store)}</small></span>`;}
   const l=local(), h=l.hour, first=(profile.full_name||'').split(' ')[0]||'there';
@@ -2760,9 +2775,9 @@ function setTab(t){
   if(!tabOK(t))t='home';
   tab=t; if(!location.hash||/^#[a-z]+$/.test(location.hash))try{history.replaceState(null,'','#'+t)}catch{}
   $$('.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit'; $('#view-motivate').hidden=t!=='motivate'; $('#view-attendance').hidden=t!=='attendance'; ['chome','comm','cchat','ctasks'].forEach(k=>{$('#view-'+k).hidden=t!==k});
+  $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit'; $('#view-motivate').hidden=t!=='motivate'; $('#view-cpk').hidden=t!=='cpk'; $('#view-attendance').hidden=t!=='attendance'; ['chome','comm','cchat','ctasks'].forEach(k=>{$('#view-'+k).hidden=t!==k});
   $('#view-news').hidden=t!=='news'; $('#view-home').hidden=t!=='home'; $('#view-tasks').hidden=t!=='tasks'; $('#view-more').hidden=t!=='more'; $('#view-stars').hidden=t!=='stars'; $('#view-schedule').hidden=t!=='schedule'; $('#view-forms').hidden=t!=='forms'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs'; $('#view-perf').hidden=t!=='perf'; $('#view-training').hidden=t!=='training'; $('#view-updates').hidden=t!=='updates'; $('#view-calendar').hidden=t!=='calendar'; $('#view-team').hidden=t!=='team';
-  if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='motivate')mvLoad(); if(t==='home'){renderHome();loadTasks()} if(t==='tasks'){renderTasks();loadTasks()} if(t==='more')renderMore(); if(t==='stars'){renderStars();ls.set(starSeenKey(),new Date().toISOString());$('#starCount').hidden=true;loadStars()} syncNav(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!can('workorders.submit')||!$('#woForm').hidden;loadWorkOrders()}
+  if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='motivate')mvLoad(); if(t==='cpk')cpkLoad(); if(t==='home'){renderHome();loadTasks()} if(t==='tasks'){renderTasks();loadTasks()} if(t==='more')renderMore(); if(t==='stars'){renderStars();ls.set(starSeenKey(),new Date().toISOString());$('#starCount').hidden=true;loadStars()} syncNav(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!can('workorders.submit')||!$('#woForm').hidden;loadWorkOrders()}
   if(t==='news'){markSeen('news');renderNews();loadNews();if(newsExtrasOn)markNewsRead()}
   if(t==='schedule'){renderSchedule();loadShifts(true)}
   if(t==='forms'){fmShowList();loadForms()}
@@ -3877,6 +3892,7 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+  ['2026-12-16','New CPK walkthrough: the GM rates Clean, Pretty, Kind items on a shift visit, results go privately to the shift lead, and Needs Attention items become follow-ups. AM shift reports now have a CPK checked box.'],
   ['2026-12-16','Staff now get a random motivational message once during their scheduled shift. Owner and GMs can edit the messages in Settings.'],
   ['2026-12-16','Managers now have a Request from commissary button right on Home.'],
   ['2026-12-16','New Commissary department: product requests from stores, manager–commissary chat with photos, commissary announcements, and recurring production, cooling, cleaning, inventory and labeling logs.'],
@@ -4046,6 +4062,212 @@ async function loadHomeCal(){
   const up=(data||[]).filter(e=>calShown(e)&&(e.end_date||e.event_date)>=t).slice(0,3);
   $('#homeCal').hidden=!up.length;
   $('#homeCalList').innerHTML=up.map(e=>`<button type="button" class="hnews" data-go="calendar" style="text-align:left"><span class="meta">${esc(evWhen(e))} · ${esc(e.store||'Whole company')}</span><b>${esc(e.title)}</b></button>`).join('');
+}
+
+// ---------- CPK Walkthrough ----------
+const CPK_ITEMS=[
+  ['lot','Clean','Lot sweep','Parking lot and garden are free of trash.'],
+  ['dining','Clean','Dining room','Tables, floors, and trash cans are clean.'],
+  ['bath','Clean','Bathrooms','Restrooms are clean and stocked.'],
+  ['drink','Clean','Drink station and sauce bar','Both areas are clean and stocked.'],
+  ['kitchen','Clean','Guest-facing kitchen','Areas visible to guests are clean and free of debris.'],
+  ['oil','Pretty','Fryer oil quality','Oil is free of visible smoking and black discoloration.'],
+  ['uniform','Pretty','Staff uniforms','Crew members are wearing the required hat, shirt, and appropriate shoes.'],
+  ['cold','Pretty','Cold prep','Produce is fresh, with no brown lettuce or slimy tomatoes.'],
+  ['build','Pretty','Burger builds','Burgers are assembled neatly and follow the standard build.'],
+  ['bag','Pretty','Bagging','Orders are packed correctly and presented neatly.'],
+  ['greet','Kind','Guest greetings','Crew members greet guests warmly when they walk in.'],
+  ['headset','Kind','Headset etiquette','Crew members speak clearly and politely when taking drive-thru orders.']];
+const CPK_STORES=['Baton Rouge','Prairieville'];
+const CPK_R={meets:['Meets Standard','ok'],attn:['Needs Attention','bad'],na:['Not Observed','na']};
+const cpk={mode:'list',walks:[],fus:[],view:null,draft:null,leads:[],leadsFor:'',busy:false,fixing:null,f:{store:'',date:'',status:''}};
+const cpkGM=()=>can('cpk.walk');
+const cpkKey=()=>'ab.cpkDraft.'+(me?.id||'');
+function cpkFresh(){const b=bizNow();return {id:uuid(),store:CPK_STORES.includes(store)?store:'',date:b.date,shift:b.shift,lead:'',r:{},note:{},summary:''}}
+function cpkSaveDraft(){if(cpk.draft)ls.set(cpkKey(),cpk.draft)}
+function cpkStart(){cpk.draft=ls.get(cpkKey())||cpkFresh();if(cpk.draft.date<addDays(local().date,-1))cpk.draft=cpkFresh();cpk.mode='new';cpkRender();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go="cpk"][data-cpknew]');if(b)setTimeout(()=>{if(cpkGM())cpkStart()},30)},true);
+
+async function cpkLoad(){
+  if(!profile)return;
+  if(cpk.mode==='new'){cpkRender();return}
+  $('#cpkBody').innerHTML='<p class="hint">Loading…</p>';
+  let wq=sb.from('cpk_walkthroughs').select('*').order('business_date',{ascending:false}).order('created_at',{ascending:false}).limit(100);
+  let fq=sb.from('cpk_followups').select('*').order('created_at',{ascending:false}).limit(300);
+  if(cpkGM()){if(cpk.f.store){wq=wq.eq('store',cpk.f.store);fq=fq.eq('store',cpk.f.store)} if(cpk.f.date){wq=wq.eq('business_date',cpk.f.date);fq=fq.eq('business_date',cpk.f.date)}}
+  const [w,f]=await Promise.all([withTimeout(wq,20000).catch(err=>({error:err})),withTimeout(fq,20000).catch(err=>({error:err}))]);
+  if(w.error||f.error){$('#cpkBody').innerHTML=`<p class="empty">Couldn't load CPK walkthroughs (${esc(friendly(w.error||f.error))}). If this is new, run cpk.sql in Supabase.</p>`;return}
+  cpk.walks=w.data||[]; cpk.fus=f.data||[];
+  if(cpk.mode==='view'&&!cpk.walks.some(x=>x.id===cpk.view))cpk.mode='list';
+  cpkRender(); cpkBadge();
+}
+function cpkBadge(){const b=$('#cpkCount');if(!b)return;const n=cpk.walks.filter(w=>w.lead_id===me?.id&&!w.lead_seen_at).length+cpk.fus.filter(f=>f.status==='open'&&f.lead_id===me?.id).length;b.textContent=n;b.hidden=!n}
+const cpkFusOf=id=>cpk.fus.filter(f=>f.walk_id===id);
+function cpkWalkCard(w){
+  const fu=cpkFusOf(w.id), open=fu.filter(f=>f.status==='open').length, mine=w.lead_id===me?.id;
+  return `<button type="button" class="entry cpkcard" data-cpkview="${esc(w.id)}" style="--store:${COLORS[w.store]};text-align:start;width:100%">
+    <div class="meta"><span class="storetag ${stCls(w.store)}">${esc(w.store)}</span><span>${prettyDate(w.business_date)} · ${esc(w.shift)} shift</span>${mine&&!w.lead_seen_at?'<span class="chip act">New</span>':''}</div>
+    <h3>${mine?'Walked by '+esc(w.gm_name):'Lead: '+esc(w.lead_name)}</h3>
+    <div class="chips"><span class="chip cpkok">${w.meets_n} met standard</span>${w.attn_n?`<span class="chip cpkbad">${w.attn_n} need attention</span>`:''}${w.na_n?`<span class="chip cpkna">${w.na_n} not observed</span>`:''}</div>
+    ${fu.length?`<p class="hint" style="margin:0">${open?`${open} follow-up${open>1?'s':''} open`:'All follow-ups fixed ✓'}</p>`:''}
+  </button>`;
+}
+function cpkFuRow(f,canFix){
+  const fixing=cpk.fixing===f.id;
+  return `<div class="cpkfu ${f.status}" id="cpkfu-${f.id}">
+    <div class="meta"><span class="storetag ${stCls(f.store)}">${esc(f.store)}</span><span>${prettyDate(f.business_date)} · ${esc(f.shift)}</span><span class="chip ${f.status==='open'?'cpkbad':'cpkok'}">${f.status==='open'?'Open':'Fixed'}</span></div>
+    <b>${esc(f.item_label)}</b><p class="note" style="margin:2px 0 0">${esc(f.note)}</p>
+    ${f.status==='fixed'?`<p class="hint" style="margin:4px 0 0">Fixed by ${esc(f.fixed_name||'')} ${when(f.fixed_at)}${f.fixed_note?': '+esc(f.fixed_note):''}</p>`:''}
+    ${f.status==='open'&&canFix?(fixing?`<label class="f" for="cpkFixNote">What did you fix?</label><input type="text" id="cpkFixNote" maxlength="500" placeholder="e.g. Changed the fryer oil">
+      <div class="banner" id="cpkFixMsg" hidden role="alert"></div>
+      <div class="row2" style="margin-top:8px"><button type="button" class="ghost" data-cpkfixcancel="1">Cancel</button><button type="button" class="primary" data-cpkfixsave="${f.id}">Mark Fixed</button></div>`
+      :`<div style="margin-top:8px"><button type="button" class="ghost" data-cpkfix="${f.id}">Mark Fixed</button></div>`):''}
+  </div>`;
+}
+const cpkCanFix=f=>f.lead_id===me?.id||((cpkGM()||can('reports.submit'))&&myStores().includes(f.store));
+function cpkRender(){
+  const el=$('#cpkBody'); if(!el)return;
+  if(cpk.mode==='new'){el.innerHTML=cpkFormHTML();cpkLeads();return}
+  if(cpk.mode==='view'){el.innerHTML=cpkViewHTML(cpk.walks.find(x=>x.id===cpk.view));return}
+  const h=[];
+  if(cpkGM()){
+    h.push(`<button type="button" class="primary" id="cpkNew" style="width:100%;margin-bottom:12px">New CPK walkthrough</button>`);
+    h.push(`<section class="card"><div class="row2"><div><label class="f" for="cpkFStore" style="margin-top:0">Store</label><select id="cpkFStore">${opts([['','Both stores'],...CPK_STORES.map(s=>[s,s])],cpk.f.store)}</select></div>
+      <div><label class="f" for="cpkFDate" style="margin-top:0">Date</label><input type="date" id="cpkFDate" value="${esc(cpk.f.date)}"></div></div>
+      <label class="f" for="cpkFStatus">Follow-ups</label><select id="cpkFStatus">${opts([['','All walkthroughs'],['open','Has open follow-ups'],['fixed','All fixed']],cpk.f.status)}</select></section>`);
+    const tot=cpk.fus.length, open=cpk.fus.filter(f=>f.status==='open').length;
+    h.push(`<section class="kpis" style="margin-bottom:12px"><div class="kpi"><span class="kl">Walkthroughs</span><span class="kv">${cpk.walks.length}</span></div><div class="kpi ${open?"warn":""}"><span class="kl">Open follow-ups</span><span class="kv">${open}</span></div><div class="kpi"><span class="kl">Fixed</span><span class="kv">${tot-open}</span></div></section>`);
+    let ws=cpk.walks; if(cpk.f.status)ws=ws.filter(w=>{const fu=cpkFusOf(w.id);const o=fu.some(f=>f.status==='open');return cpk.f.status==='open'?o:fu.length&&!o});
+    h.push(`<h2 class="sech">History</h2>`+(ws.length?ws.map(cpkWalkCard).join(''):'<p class="empty">No walkthroughs match.</p>'));
+  }else{
+    const mineW=cpk.walks.filter(w=>w.lead_id===me?.id), openF=cpk.fus.filter(f=>f.status==='open'&&(f.lead_id===me?.id||f.store===store));
+    h.push(`<h2 class="sech">Open CPK follow-ups${store?` <span class="storetag ${stCls(store)}">${esc(store)}</span>`:''}</h2>`+(openF.length?openF.map(f=>cpkFuRow(f,cpkCanFix(f))).join(''):'<p class="empty">Nothing open. Nice work.</p>'));
+    h.push(`<h2 class="sech">Your walkthroughs</h2>`+(mineW.length?mineW.map(cpkWalkCard).join(''):'<p class="empty">No walkthroughs of your shifts yet.</p>'));
+  }
+  el.innerHTML=h.join('');
+}
+function cpkViewHTML(w){
+  if(!w)return '<p class="empty">Walkthrough not found.</p>';
+  if(w.lead_id===me?.id&&!w.lead_seen_at){w.lead_seen_at=new Date().toISOString();sb.rpc('cpk_seen',{p_id:w.id}).then(()=>{},()=>{});cpkBadge()}
+  const fu=cpkFusOf(w.id), res=w.results||{};
+  const good=CPK_ITEMS.filter(i=>res[i[0]]?.r==='meets');
+  const secs=['Clean','Pretty','Kind'].map(sec=>`<section class="card"><h3 class="sech" style="margin-top:0">${sec}</h3>${CPK_ITEMS.filter(i=>i[1]===sec).map(([k,,label])=>{const r=res[k]||{};const [t,c]=CPK_R[r.r]||['—','na'];
+    return `<div class="cpkres"><span>${esc(label)}</span><span class="chip cpk${c}">${t}</span>${r.note?`<p class="note" style="flex-basis:100%;margin:2px 0 0">${esc(r.note)}</p>`:''}</div>`}).join('')}</section>`).join('');
+  return `<button type="button" class="link" data-cpkback="1">‹ All walkthroughs</button>
+    <section class="card" style="margin-top:8px"><div class="meta"><span class="storetag ${stCls(w.store)}">${esc(w.store)}</span><span>${prettyDate(w.business_date)} · ${esc(w.shift)} shift</span></div>
+      <h2 style="margin:6px 0 2px">CPK walkthrough</h2><p class="hint" style="margin:0">Walked by ${esc(w.gm_name)} · shift run by ${esc(w.lead_name)} · ${when(w.created_at)}</p>
+      <div class="chips"><span class="chip cpkok">${w.meets_n} met standard</span>${w.attn_n?`<span class="chip cpkbad">${w.attn_n} need attention</span>`:''}${w.na_n?`<span class="chip cpkna">${w.na_n} not observed</span>`:''}</div>
+      ${w.summary?`<p class="note">${esc(w.summary)}</p>`:''}</section>
+    ${good.length?`<section class="card"><h3 class="sech" style="margin-top:0">What went well</h3><ul class="cpkgood">${good.map(i=>`<li>${esc(i[2])}</li>`).join('')}</ul></section>`:''}
+    ${fu.length?`<section class="card"><h3 class="sech" style="margin-top:0">Needs attention · follow-ups</h3>${fu.map(f=>cpkFuRow(f,cpkCanFix(f))).join('')}</section>`:''}
+    ${secs}`;
+}
+function cpkFormHTML(){
+  const d=cpk.draft, today=local().date;
+  const seg=(id,vals,cur)=>`<div class="seg" role="group" id="${id}">${vals.map(([v,l])=>`<button type="button" data-v="${esc(v)}" aria-pressed="${cur===v}">${esc(l)}</button>`).join('')}</div>`;
+  const answered=CPK_ITEMS.filter(i=>d.r[i[0]]).length;
+  return `<button type="button" class="link" data-cpkback="1">‹ All walkthroughs</button>
+  <section class="card" id="cpkForm" style="margin-top:8px">
+    <h2 style="margin:0 0 4px">New CPK walkthrough</h2><p class="hint" style="margin:0">Results go privately to the person who ran the shift.</p>
+    <label class="f">Store</label>${seg('cpkStore',CPK_STORES.map(s=>[s,s]),d.store)}<div class="err" id="cpkStoreErr" hidden>Pick a store.</div>
+    <div class="row2"><div><label class="f" for="cpkDate">Date</label><input type="date" id="cpkDate" value="${esc(d.date)}" min="${addDays(today,-1)}" max="${today}"></div>
+      <div><label class="f">Shift</label>${seg('cpkShift',[['AM','AM'],['PM','PM']],d.shift)}</div></div><div class="err" id="cpkShiftErr" hidden>Pick AM or PM.</div>
+    <label class="f" for="cpkLead">Who ran the shift</label><select id="cpkLead"><option value="">${d.store?'Loading…':'Pick a store first'}</option></select><div class="err" id="cpkLeadErr" hidden>Pick the manager or shift lead.</div>
+  </section>
+  ${['Clean','Pretty','Kind'].map(sec=>`<section class="card"><h3 class="sech" style="margin-top:0">${sec}</h3>${CPK_ITEMS.filter(i=>i[1]===sec).map(([k,,label,desc])=>`<div class="item cpkitem" id="cpki-${k}">
+      <div class="name">${esc(label)}</div><p class="hint" style="margin:0 0 6px">${esc(desc)}</p>
+      <div class="seg cpkseg" role="group" aria-label="${esc(label)}" data-cpkk="${k}">${Object.entries(CPK_R).map(([v,[l,c]])=>`<button type="button" class="cpk${c}" data-v="${v}" aria-pressed="${d.r[k]===v}">${l}</button>`).join('')}</div>
+      <div class="cpknote" ${d.r[k]==='attn'?'':'hidden'}><textarea data-cpknote="${k}" maxlength="500" placeholder="What should the shift lead fix?">${esc(d.note[k]||'')}</textarea></div>
+      <div class="err" hidden></div></div>`).join('')}</section>`).join('')}
+  <section class="card"><label class="f" for="cpkSum" style="margin-top:0">Overall note (optional)</label><textarea id="cpkSum" maxlength="1000" placeholder="Anything else the lead should hear?">${esc(d.summary||'')}</textarea>
+    <p class="hint" id="cpkProg">${answered} of ${CPK_ITEMS.length} answered</p>
+    <div class="banner" id="cpkMsg" hidden role="alert"></div>
+    <button type="button" class="primary" id="cpkSubmit" style="width:100%;margin-top:8px">Submit walkthrough</button></section>`;
+}
+async function cpkLeads(){
+  const d=cpk.draft, sel=$('#cpkLead'); if(!sel||!d.store)return;
+  if(cpk.leadsFor!==d.store){
+    const {data,error}=await withTimeout(sb.rpc('cpk_leads',{p_store:d.store}),20000).catch(err=>({error:err}));
+    if(error){sel.innerHTML=`<option value="">Couldn't load managers</option>`;return}
+    cpk.leads=data||[]; cpk.leadsFor=d.store;
+  }
+  if(cpk.draft!==d||$('#cpkLead')!==sel)return;
+  sel.innerHTML=`<option value="">Pick one</option>`+cpk.leads.map(p=>`<option value="${esc(p.id)}"${p.id===d.lead?' selected':''}>${esc(p.full_name)} · ${esc(ROLE_NAMES[p.role]||p.role)}${p.on_today?' · on today':''}</option>`).join('');
+  if(d.lead&&!cpk.leads.some(p=>p.id===d.lead)){d.lead='';cpkSaveDraft()}
+}
+function cpkProg(){const p=$('#cpkProg');if(p)p.textContent=`${CPK_ITEMS.filter(i=>cpk.draft.r[i[0]]).length} of ${CPK_ITEMS.length} answered`}
+$('#cpkBody').addEventListener('click',async e=>{
+  const t=e.target;
+  if(t.closest('#cpkNew')){cpkStart();return}
+  if(t.closest('[data-cpkback]')){cpk.mode='list';cpkLoad();window.scrollTo(0,0);return}
+  const v=t.closest('[data-cpkview]'); if(v){cpk.mode='view';cpk.view=v.dataset.cpkview;cpk.fixing=null;cpkRender();window.scrollTo(0,0);return}
+  const fx=t.closest('[data-cpkfix]'); if(fx){cpk.fixing=+fx.dataset.cpkfix;cpkRender();setTimeout(()=>$('#cpkFixNote')?.focus(),30);return}
+  if(t.closest('[data-cpkfixcancel]')){cpk.fixing=null;cpkRender();return}
+  const fs=t.closest('[data-cpkfixsave]');
+  if(fs){
+    if(cpk.busy)return; const note=($('#cpkFixNote')?.value||'').trim();
+    if(!note){banner($('#cpkFixMsg'),'Add a short note on what you fixed.','bad');return}
+    cpk.busy=true; fs.disabled=true; fs.textContent='Saving…';
+    try{const {error}=await withTimeout(sb.rpc('cpk_fix',{p_id:+fs.dataset.cpkfixsave,p_note:note}),20000); if(error)throw error;
+      cpk.fixing=null; banner($('#globalMsg'),'Marked fixed.','good'); cpkLoad();
+    }catch(err){banner($('#cpkFixMsg'),'Not saved: '+friendly(err)+' Your note is still here.','bad');fs.disabled=false;fs.textContent='Mark Fixed'}
+    finally{cpk.busy=false}
+    return;
+  }
+  if(cpk.mode!=='new'||!cpk.draft)return;
+  const b=t.closest('button'); if(!b||cpk.busy)return; const g=b.parentElement, d=cpk.draft;
+  if(g.id==='cpkStore'){d.store=b.dataset.v;pressed('#cpkStore',b);$('#cpkStoreErr').hidden=true;d.lead='';cpkSaveDraft();$('#cpkLead').innerHTML='<option value="">Loading…</option>';cpkLeads();return}
+  if(g.id==='cpkShift'){d.shift=b.dataset.v;pressed('#cpkShift',b);$('#cpkShiftErr').hidden=true;cpkSaveDraft();return}
+  const k=g.dataset&&g.dataset.cpkk;
+  if(k){d.r[k]=b.dataset.v;pressed(`[data-cpkk="${k}"]`,b);const it=$('#cpki-'+k);it.classList.remove('missing');it.querySelector('.err').hidden=true;
+    const n=it.querySelector('.cpknote');n.hidden=d.r[k]!=='attn';if(d.r[k]==='attn'&&!(d.note[k]||'').trim())n.querySelector('textarea').focus();cpkSaveDraft();cpkProg();return}
+  if(b.id==='cpkSubmit')cpkSubmit();
+});
+$('#cpkBody').addEventListener('input',e=>{
+  const t=e.target, d=cpk.draft; if(cpk.mode!=='new'||!d)return;
+  if(t.dataset.cpknote){d.note[t.dataset.cpknote]=t.value;const it=$('#cpki-'+t.dataset.cpknote);it.classList.remove('missing');it.querySelector('.err').hidden=true}
+  else if(t.id==='cpkSum')d.summary=t.value;
+  cpkSaveDraft();
+});
+$('#cpkBody').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='cpkFStore'){cpk.f.store=t.value;cpkLoad();return} if(t.id==='cpkFDate'){cpk.f.date=t.value;cpkLoad();return} if(t.id==='cpkFStatus'){cpk.f.status=t.value;cpkRender();return}
+  const d=cpk.draft; if(cpk.mode!=='new'||!d)return;
+  if(t.id==='cpkLead'){d.lead=t.value;$('#cpkLeadErr').hidden=true;cpkSaveDraft()}
+  if(t.id==='cpkDate'&&t.value){d.date=t.value;cpkSaveDraft()}
+});
+async function cpkSubmit(){
+  const d=cpk.draft; let first=null; const miss=el=>{first=first||el};
+  $('#cpkMsg').hidden=true;
+  if(!d.store){$('#cpkStoreErr').hidden=false;miss($('#cpkStore'))}
+  if(!['AM','PM'].includes(d.shift)){$('#cpkShiftErr').hidden=false;miss($('#cpkShift'))}
+  if(!d.lead){$('#cpkLeadErr').hidden=false;miss($('#cpkLead'))}
+  CPK_ITEMS.forEach(([k])=>{const it=$('#cpki-'+k),er=it.querySelector('.err');
+    if(!d.r[k]){er.textContent='Pick one.';er.hidden=false;it.classList.add('missing');miss(it)}
+    else if(d.r[k]==='attn'&&!(d.note[k]||'').trim()){er.textContent='Add a short note so the lead knows what to fix.';er.hidden=false;it.classList.add('missing');miss(it)}});
+  if(first){banner($('#cpkMsg'),'Some items still need an answer. They’re marked in red.','bad');first.scrollIntoView({block:'center'});return}
+  cpk.busy=true; const btn=$('#cpkSubmit'); btn.disabled=true; btn.textContent='Submitting…';
+  try{
+    const results={}; CPK_ITEMS.forEach(([k])=>{results[k]={r:d.r[k],note:d.r[k]==='attn'?(d.note[k]||'').trim():''}});
+    const {data,error}=await withTimeout(sb.rpc('cpk_submit',{p_id:d.id,p_store:d.store,p_date:d.date,p_shift:d.shift,p_lead:d.lead,p_results:results,p_summary:(d.summary||'').trim()}),20000);
+    if(error)throw error;
+    ls.del(cpkKey()); const lead=cpk.leads.find(p=>p.id===d.lead); cpk.draft=null; cpk.mode='view'; cpk.view=d.id;
+    banner($('#globalMsg'),`Walkthrough sent privately to ${lead?.full_name||'the shift lead'}.${data?.attn?` ${data.attn} follow-up task${data.attn>1?'s':''} created.`:''}`,'good');
+    window.scrollTo(0,0); await cpkLoad();
+  }catch(err){
+    banner($('#cpkMsg'),`Not submitted (${friendly(err)}). Everything you entered is still here. Tap Submit to try again.`,'bad');
+    btn.disabled=false; btn.textContent='Submit walkthrough';
+  }finally{cpk.busy=false}
+}
+// Open CPK items inside the shift report form (the handoff)
+async function rpCpkOpen(){
+  const box=$('#rpCpkOpen'); if(!box)return; box.innerHTML='';
+  if(!store||!CPK_STORES.includes(store))return;
+  const {data,error}=await withTimeout(sb.from('cpk_followups').select('*').eq('store',store).eq('status','open').order('created_at',{ascending:false}).limit(20),20000).catch(err=>({error:err}));
+  if(error||!(data||[]).length)return;
+  box.innerHTML=`<div class="item"><div class="name">Open CPK items <span class="chip act">${data.length}</span></div><p class="hint" style="margin:0 0 6px">From the GM’s walkthroughs. These stay open for the next manager until someone marks them fixed.</p>
+    ${data.map(f=>`<p style="margin:4px 0"><b>${esc(f.item_label)}</b> · ${esc(f.note)} <span class="hint">(${prettyDate(f.business_date)} ${esc(f.shift)})</span></p>`).join('')}
+    <button type="button" class="link" data-go="cpk">Open CPK follow-ups</button></div>`;
 }
 
 // ---------- Motivational messages ----------
