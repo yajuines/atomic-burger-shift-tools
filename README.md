@@ -159,6 +159,12 @@ Run `personnel.sql` once in the Supabase SQL editor, after `rbac.sql`, `writeups
 - Documents live in a private storage bucket (`personnel-files`) and open through links that expire after an hour.
 - Every change is recorded in the audit log.
 
+### Birthdays and work anniversaries
+Run `celebrations.sql` once (after `personnel.sql`). The Owner and GMs see a **Celebrate today / Coming up** card on Home
+with birthdays and work anniversaries (1 year and up) for the next 2 weeks, and get one phone notification at about
+8 AM Central on the day. It uses the date of birth and hire date in each personnel file, only for active employees whose
+file that person can open (GMs: Baton Rouge and Prairieville staff below GM). Feb 29 birthdays count on Feb 28 in other years.
+
 ## Invite by email
 Run `invites.sql` once in the Supabase SQL editor. Owners and GMs then see **✉️ Invite by email** at the top of People:
 enter the email, role and store(s), tap **Create invite**, then **Open email to send** (opens your own mail app with the

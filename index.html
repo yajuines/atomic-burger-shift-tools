@@ -744,6 +744,7 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
         <p class="line" id="hiLine"></p>
       </section>
       <section class="card" id="hrReqCard" hidden aria-label="Info needed for your employee file"></section>
+      <section class="card" id="celebCard" hidden aria-label="Birthdays and work anniversaries"></section>
       <section class="card attcard" id="attCard" hidden aria-label="Today's shift"></section>
       <section class="kpis" id="kpis" aria-label="Today at a glance" hidden></section>
       <button type="button" class="homeshift" id="homeCpk" data-go="cpk" data-cpknew="1" hidden></button>
@@ -1334,7 +1335,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-17.032204';
+const APP_VERSION='2026-12-17.034136';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1477,7 +1478,7 @@ $('#npGo').addEventListener('click',async()=>{
   try{const {error}=await sb.auth.updateUser({password:pw});if(error)throw error;recovering=false;banner($('#globalMsg'),'Password saved.','good');route()}
   catch(err){banner(B,friendly(err),'bad')} finally{$('#npGo').disabled=false}
 });
-$('#signOut').addEventListener('click',async()=>{stopComms();hr.emp=null;hr.file=null;hr.list=null;hr.d=null;hrMy.req=null;hrMy.done=false;await dropPush();['#wofStore','#rpfStore','#sfStore','#sfEmp'].forEach(x=>$(x).innerHTML='');$$('.tabs .badge').forEach(b=>{b.hidden=true;b.textContent=''});stars=[];starTargets=[];star=null;shiftsMine=[];shiftsStore=[];shStatus=null;tkMine=[];tkAll=[];tkPeople=[];tkState={};spData=null;$('#spWrap').hidden=true;$('#spHome').hidden=true;fmMine=[];fmSent=[];fmOpen=null;['#fmSent','#fmTodo','#fmDone','#fmResBody','#fmQs','#tkAll','#tkMine','#shDays','#shMine','#mcLog','#mcList'].forEach(x=>{const e=$(x);if(e)e.innerHTML=''});$('#fmBuild').hidden=true;$('#fmNew').hidden=false;$('#fmOk').hidden=true;$('#tkfStore').innerHTML='';$('#tkStore').innerHTML='';$('#tkfDate').value='';$('#tkForm').hidden=true;$('#tkNew').hidden=false;$('#tkOk').hidden=true;$('#shStore').innerHTML='';$('#homeShift').hidden=true;$('#homeCrew').hidden=true;if('clearAppBadge' in navigator)navigator.clearAppBadge().catch(()=>{});badgeLast=-1;if('caches' in window)caches.delete('ab-badge').catch(()=>{});avMap={};avAt=0;avOpen=false;$('#homeCrewBody').innerHTML='';$('#welcome').hidden=true;$('#phoneEdit').hidden=true;$('#phoneCard').hidden=true;$('#sfMonth').value='';$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='home';route()});
+$('#signOut').addEventListener('click',async()=>{stopComms();hr.emp=null;hr.file=null;hr.list=null;hr.d=null;hrMy.req=null;hrMy.done=false;$('#celebCard').hidden=true;await dropPush();['#wofStore','#rpfStore','#sfStore','#sfEmp'].forEach(x=>$(x).innerHTML='');$$('.tabs .badge').forEach(b=>{b.hidden=true;b.textContent=''});stars=[];starTargets=[];star=null;shiftsMine=[];shiftsStore=[];shStatus=null;tkMine=[];tkAll=[];tkPeople=[];tkState={};spData=null;$('#spWrap').hidden=true;$('#spHome').hidden=true;fmMine=[];fmSent=[];fmOpen=null;['#fmSent','#fmTodo','#fmDone','#fmResBody','#fmQs','#tkAll','#tkMine','#shDays','#shMine','#mcLog','#mcList'].forEach(x=>{const e=$(x);if(e)e.innerHTML=''});$('#fmBuild').hidden=true;$('#fmNew').hidden=false;$('#fmOk').hidden=true;$('#tkfStore').innerHTML='';$('#tkStore').innerHTML='';$('#tkfDate').value='';$('#tkForm').hidden=true;$('#tkNew').hidden=false;$('#tkOk').hidden=true;$('#shStore').innerHTML='';$('#homeShift').hidden=true;$('#homeCrew').hidden=true;if('clearAppBadge' in navigator)navigator.clearAppBadge().catch(()=>{});badgeLast=-1;if('caches' in window)caches.delete('ab-badge').catch(()=>{});avMap={};avAt=0;avOpen=false;$('#homeCrewBody').innerHTML='';$('#welcome').hidden=true;$('#phoneEdit').hidden=true;$('#phoneCard').hidden=true;$('#sfMonth').value='';$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='home';route()});
 $('#checkAgain').addEventListener('click',()=>route(true));
 
 sb.auth.onAuthStateChange((ev,session)=>{
@@ -1515,7 +1516,7 @@ async function route(force,soft){
   const TAB_PERM={writeups:['announcements.read','writeups.document','writeups.recommend','writeups.issue'],prep:['prep.record'],saved:['prep.view'],news:['announcements.read'],msgs:['messages.send','messages.read_all'],people:['people.view','people.manage'],attendance:['attendance.manage'],cpk:['cpk.walk','reports.submit'],comm:['commissary.work','commissary.request','commissary.admin'],cchat:['commissary.work','commissary.request'],ctasks:['commissary.work','commissary.admin'],chome:['commissary.work'],audit:['audit.view'],team:['perf.manage'],reports:['reports.submit','reports.review'],workorders:['workorders.submit','workorders.manage']};
   $$('.tabs [data-tab]').forEach(b=>b.hidden=!(TAB_PERM[b.dataset.tab]||[]).some(can));
   $('.tabs [data-tab="motivate"]').hidden=!(['owner','gm'].includes(profile?.role)&&profile?.status==='active');
-  $('.tabs [data-tab="hr"]').hidden=!hrOK(); hrMyLoad();
+  $('.tabs [data-tab="hr"]').hidden=!hrOK(); hrMyLoad(); celebLoad();
   if(can('people.manage'))loadPeople();
   loadWriteups(); $('#wuDate').value=$('#wuDate').value||bizNow().date; $('#wuDate').max=local().date;
   if(!$('#wuCat').options.length){$('#wuCat').innerHTML=opts([['','Pick one'],...WU_CATS.map(x=>[x,x])],'');$('#wuLevel').innerHTML=opts([['','Pick one'],...WU_LEVELS.map(x=>[x,x])],'')}
@@ -2976,7 +2977,7 @@ function stopComms(){if(live&&sb.removeChannel)sb.removeChannel(live);live=null;
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&profile?.status==='active'){route(true,true)}});
 // Background refresh: update counts and lists without touching a form someone is filling in.
 function softRefresh(){
-  hrMyLoad();
+  hrMyLoad(); celebLoad();
   const typing=document.activeElement&&document.activeElement.matches('input,textarea,select,[contenteditable]');
   if(tab!=='reports'&&(can('reports.submit')||can('reports.review')))loadReports();
   if(tab!=='workorders'&&(can('workorders.submit')||can('workorders.manage')))loadWorkOrders();
@@ -3919,6 +3920,7 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+  ['2026-12-17','Birthdays and work anniversaries now show on Home for the Owner and GMs, with a phone notification the morning of. They come from the date of birth and hire date in each personnel file.','admin'],
   ['2026-12-17','New Personnel files under People & HR: one digital file per employee with personal info, age and tenure, emergency contacts, a confidential pay history, documents, uniforms, separation records, and their write-ups, attendance, training, performance and Gold Stars pulled in automatically. A checklist shows what’s missing, and you can ask the employee to fill it in. Owner and GMs only.','admin'],
   ['2026-12-16','New CPK walkthrough: the GM rates Clean, Pretty, Kind items on a shift visit, results go privately to the shift lead, and Needs Attention items become follow-ups. AM shift reports now have a CPK checked box.'],
   ['2026-12-16','Staff now get a random motivational message once during their scheduled shift. Owner and GMs can edit the messages in Settings.'],
@@ -5514,6 +5516,25 @@ document.addEventListener('click',async e=>{
     hrMy.busy=false; hrMy.f={}; hrMy.files={}; hrMy.done=true; hrMy.req=null; hrMyPaint(); hrMyLoad();
   }catch(err){hrMy.busy=false;hrMy.msg=[`Not sent (${friendly(err)}). What you entered is still here. Try again.`,'bad'];hrMyPaint()}
 });
+
+// ---- Birthdays and work anniversaries (Owner and GMs, on Home) ----
+let celebDay='';
+async function celebLoad(){
+  const el=$('#celebCard'); if(!el)return;
+  if(!hrOK()){el.hidden=true;el.innerHTML='';return}
+  const {data,error}=await sb.rpc('pf_celebrations',{p_days:14}).then(x=>x,()=>({error:true}));
+  if(error||!data||!data.length){el.hidden=true;el.innerHTML='';return}   // not set up yet, or nothing coming up
+  const today=hrToday(), tm=(()=>{const [y,m,d]=today.split('-').map(Number);const t=new Date(y,m-1,d+1);return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`})();
+  const what=x=>x.kind==='birthday'?`🎂 Birthday${x.years>0&&x.years<21?' · turns '+x.years:''}`:`🎉 ${x.years} year${x.years===1?'':'s'} with Atomic Burger`;
+  const day=d=>d===today?'Today':d===tm?'Tomorrow':(()=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})})();
+  const now=data.filter(x=>x.on_date===today), soon=data.filter(x=>x.on_date!==today);
+  const row=x=>`<button type="button" class="hrrow" data-hrgo="${esc(x.employee_id)}">${av(x.employee_id,x.full_name,'sm')}<span class="hrrt"><b>${esc(x.full_name)}</b><small>${what(x)} · ${esc(day(x.on_date))} · ${esc((x.stores||[]).join(', ')||'All stores')}</small></span><span class="chev" aria-hidden="true">›</span></button>`;
+  el.hidden=false;
+  el.innerHTML=`<h2 style="margin-bottom:4px">${now.length?'🎉 Celebrate today':'Coming up'}</h2>
+    ${now.length?now.map(row).join(''):''}
+    ${soon.length?`${now.length?'<h4 style="margin:12px 0 0;font-size:15px">Next 2 weeks</h4>':''}${soon.map(row).join('')}`:''}
+    <p class="hint" style="margin:6px 0 0">Birthdays and work anniversaries from personnel files.</p>`;
+}
 
 // ---------- audit log (owner) ----------
 async function loadAudit(){
