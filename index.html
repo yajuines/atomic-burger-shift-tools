@@ -601,6 +601,8 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
   #view-home>.hcols>.hcol{display:flex;flex-direction:column;min-width:0}
   #view-home>#attCard{grid-column:1/-1;order:0}
 }
+.mvsw{display:flex;gap:12px;align-items:flex-start;cursor:pointer}.mvsw input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:var(--brand-r)}.mvsw small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.mvrow{display:flex;gap:8px;margin-top:8px}.mvrow input{flex:1;min-width:0}.mvrow button{flex:none;min-width:44px}
 </style>
 </head>
 <body>
@@ -823,6 +825,7 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
       <button type="button" data-tab="writeups" hidden>Write-ups<span class="badge" id="wuCount" hidden></span></button>
       <button type="button" data-tab="people" hidden>People<span class="badge" id="pendingCount" hidden></span></button>
       <button type="button" data-tab="audit" hidden>Audit log</button>
+      <button type="button" data-tab="motivate" hidden>Motivational messages</button>
       <button type="button" data-tab="attendance" hidden>Attendance</button>
       <button type="button" data-tab="comm" hidden>Commissary</button>
       <button type="button" data-tab="cchat" hidden>Commissary chat<span class="badge" id="cmChatCount" hidden></span></button>
@@ -1257,6 +1260,16 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
       <div id="peopleList"></div>
     </div>
 
+    <div id="view-motivate" hidden>
+      <p class="hint">Each person gets one of these at a random time during their scheduled Homebase shift, at most once a day. Nobody gets one on a day off. Write {name} to use their first name.</p>
+      <section class="card">
+        <label class="mvsw"><input type="checkbox" id="mvOn"> <span><b>Send motivational messages</b><small id="mvStat"></small></span></label>
+        <div id="mvList" style="margin-top:12px"></div>
+        <button type="button" class="ghost" id="mvAdd" style="margin-top:8px">+ Add a message</button>
+        <div class="banner" id="mvMsg" hidden role="alert"></div>
+        <button type="button" class="primary" id="mvSave" style="margin-top:12px;width:100%">Save</button>
+      </section>
+    </div>
     <div id="view-audit" hidden>
       <p class="hint">Every change to someone's role, stores, status or permissions, and every deleted report, with who did it and when.</p>
       <div id="auditList"></div>
@@ -1287,7 +1300,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-17.010724';
+const APP_VERSION='2026-12-17.011910';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1467,6 +1480,7 @@ async function route(force,soft){
   $('#subName').textContent=profile.full_name||me.email;
   const TAB_PERM={writeups:['announcements.read','writeups.document','writeups.recommend','writeups.issue'],prep:['prep.record'],saved:['prep.view'],news:['announcements.read'],msgs:['messages.send','messages.read_all'],people:['people.view','people.manage'],attendance:['attendance.manage'],comm:['commissary.work','commissary.request','commissary.admin'],cchat:['commissary.work','commissary.request'],ctasks:['commissary.work','commissary.admin'],chome:['commissary.work'],audit:['audit.view'],team:['perf.manage'],reports:['reports.submit','reports.review'],workorders:['workorders.submit','workorders.manage']};
   $$('.tabs [data-tab]').forEach(b=>b.hidden=!(TAB_PERM[b.dataset.tab]||[]).some(can));
+  $('.tabs [data-tab="motivate"]').hidden=!(['owner','gm'].includes(profile?.role)&&profile?.status==='active');
   if(can('people.manage'))loadPeople();
   loadWriteups(); $('#wuDate').value=$('#wuDate').value||bizNow().date; $('#wuDate').max=local().date;
   if(!$('#wuCat').options.length){$('#wuCat').innerHTML=opts([['','Pick one'],...WU_CATS.map(x=>[x,x])],'');$('#wuLevel').innerHTML=opts([['','Pick one'],...WU_LEVELS.map(x=>[x,x])],'')}
@@ -1980,9 +1994,10 @@ const ICON={
   help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.5M12 17h.01"/>',
   bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
   out:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h9"/>'};
-ICON.chome=ICON.home; ICON.cchat=ICON.msgs; ICON.ctasks=ICON.tasks;
+ICON.motivate=ICON.stars; ICON.chome=ICON.home; ICON.cchat=ICON.msgs; ICON.ctasks=ICON.tasks;
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]||''}</svg>`;
 const MORE_ITEMS=[
+  ['motivate','Motivational messages','Random pick-me-ups during shifts'],
   ['schedule','My schedule','Upcoming shifts from Homebase'],
   ['calendar','Store calendar','Events and upcoming things'],
   ['forms','Forms & polls','Answer forms, surveys and polls'],
@@ -2205,6 +2220,7 @@ function renderMore(){
     $('#moreList').innerHTML=rows.join(''); return;
   }
   if(!$('#pushToggle').hidden)rows.push(`<button type="button" class="mrow" data-act="push">${svg('bell')}<span class="tl"><b>Notifications</b><small>${esc($('#pushToggle').textContent)}</small></span><span class="chev" aria-hidden="true">›</span></button>`);
+  if(tabOK('motivate'))rows.push(`<button type="button" class="mrow" data-go="motivate">${svg('stars')}<span class="tl"><b>Motivational messages</b><small>Random pick-me-ups during shifts</small></span><span class="chev" aria-hidden="true">›</span></button>`);
   rows.push(`<button type="button" class="mrow" data-act="phone">${svg('phone')}<span class="tl"><b>Phone number</b><small>${esc(profile.phone||'Not added yet')}</small></span><span class="chev" aria-hidden="true">›</span></button>`);
   rows.push(`<button type="button" class="mrow" data-act="reload">${svg('refresh')}<span class="tl"><b>Refresh app</b><small>${updReady?'New version ready':'Get the latest version'}</small></span><span class="chev" aria-hidden="true">›</span></button>`);
   rows.push(`<button type="button" class="mrow" data-act="help">${svg('help')}<span class="tl"><b>How to use this app</b><small>A quick tour</small></span><span class="chev" aria-hidden="true">›</span></button>`);
@@ -2744,9 +2760,9 @@ function setTab(t){
   if(!tabOK(t))t='home';
   tab=t; if(!location.hash||/^#[a-z]+$/.test(location.hash))try{history.replaceState(null,'','#'+t)}catch{}
   $$('.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit'; $('#view-attendance').hidden=t!=='attendance'; ['chome','comm','cchat','ctasks'].forEach(k=>{$('#view-'+k).hidden=t!==k});
+  $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit'; $('#view-motivate').hidden=t!=='motivate'; $('#view-attendance').hidden=t!=='attendance'; ['chome','comm','cchat','ctasks'].forEach(k=>{$('#view-'+k).hidden=t!==k});
   $('#view-news').hidden=t!=='news'; $('#view-home').hidden=t!=='home'; $('#view-tasks').hidden=t!=='tasks'; $('#view-more').hidden=t!=='more'; $('#view-stars').hidden=t!=='stars'; $('#view-schedule').hidden=t!=='schedule'; $('#view-forms').hidden=t!=='forms'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs'; $('#view-perf').hidden=t!=='perf'; $('#view-training').hidden=t!=='training'; $('#view-updates').hidden=t!=='updates'; $('#view-calendar').hidden=t!=='calendar'; $('#view-team').hidden=t!=='team';
-  if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='home'){renderHome();loadTasks()} if(t==='tasks'){renderTasks();loadTasks()} if(t==='more')renderMore(); if(t==='stars'){renderStars();ls.set(starSeenKey(),new Date().toISOString());$('#starCount').hidden=true;loadStars()} syncNav(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!can('workorders.submit')||!$('#woForm').hidden;loadWorkOrders()}
+  if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='motivate')mvLoad(); if(t==='home'){renderHome();loadTasks()} if(t==='tasks'){renderTasks();loadTasks()} if(t==='more')renderMore(); if(t==='stars'){renderStars();ls.set(starSeenKey(),new Date().toISOString());$('#starCount').hidden=true;loadStars()} syncNav(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!can('workorders.submit')||!$('#woForm').hidden;loadWorkOrders()}
   if(t==='news'){markSeen('news');renderNews();loadNews();if(newsExtrasOn)markNewsRead()}
   if(t==='schedule'){renderSchedule();loadShifts(true)}
   if(t==='forms'){fmShowList();loadForms()}
@@ -3861,6 +3877,7 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+  ['2026-12-16','Staff now get a random motivational message once during their scheduled shift. Owner and GMs can edit the messages in Settings.'],
   ['2026-12-16','Managers now have a Request from commissary button right on Home.'],
   ['2026-12-16','New Commissary department: product requests from stores, manager–commissary chat with photos, commissary announcements, and recurring production, cooling, cleaning, inventory and labeling logs.'],
   ['2026-12-16','A no-call, no-show now raises an urgent termination alert for the GM to confirm. The app no longer jumps back or clears what you’re typing when it refreshes in the background.'],
@@ -4031,6 +4048,35 @@ async function loadHomeCal(){
   $('#homeCalList').innerHTML=up.map(e=>`<button type="button" class="hnews" data-go="calendar" style="text-align:left"><span class="meta">${esc(evWhen(e))} · ${esc(e.store||'Whole company')}</span><b>${esc(e.title)}</b></button>`).join('');
 }
 
+// ---------- Motivational messages ----------
+const mv={busy:false,list:[]};
+function mvRows(){
+  $('#mvList').innerHTML=mv.list.map((m,i)=>`<div class="mvrow"><input type="text" maxlength="160" value="${esc(m)}" data-mvi="${i}" aria-label="Message ${i+1}"><button type="button" class="ghost" data-mvdel="${i}" aria-label="Remove message ${i+1}">✕</button></div>`).join('')||'<p class="hint">No messages yet. Add one below.</p>';
+}
+function mvSync(){mv.list=$$('#mvList [data-mvi]').map(x=>x.value)}
+async function mvLoad(){
+  $('#mvMsg').hidden=true; $('#mvList').innerHTML='<p class="hint">Loading…</p>';
+  const {data,error}=await withTimeout(sb.rpc('motivation_get'),20000).catch(err=>({error:err}));
+  if(error){$('#mvList').innerHTML=`<p class="empty">Couldn't load the messages (${esc(friendly(error))}). If this is new, run motivate.sql in Supabase.</p>`;return}
+  mv.list=data.messages||[]; $('#mvOn').checked=!!data.enabled;
+  $('#mvStat').textContent=(data.enabled?'On':'Off')+` · ${data.sent_week||0} sent in the last 7 days`;
+  mvRows();
+}
+$('#mvAdd').addEventListener('click',()=>{mvSync();mv.list.push('');mvRows();const l=$$('#mvList [data-mvi]');l[l.length-1]?.focus()});
+$('#mvList').addEventListener('click',e=>{const b=e.target.closest('[data-mvdel]');if(!b)return;mvSync();mv.list.splice(+b.dataset.mvdel,1);mvRows()});
+$('#mvSave').addEventListener('click',async()=>{
+  if(mv.busy)return; mvSync();
+  const msgs=mv.list.map(x=>x.trim()).filter(Boolean);
+  if($('#mvOn').checked&&!msgs.length){banner($('#mvMsg'),'Add at least one message before turning this on.','bad');return}
+  mv.busy=true; const b=$('#mvSave'); b.disabled=true; b.textContent='Saving…';
+  try{
+    const {error}=await withTimeout(sb.rpc('motivation_save',{p_enabled:$('#mvOn').checked,p_messages:msgs}),20000);
+    if(error){banner($('#mvMsg'),"Not saved: "+friendly(error)+' Your changes are still here.','bad');return}
+    mv.list=msgs; mvRows(); $('#mvStat').textContent=($('#mvOn').checked?'On':'Off')+' · saved just now';
+    banner($('#mvMsg'),'Saved.','good');
+  }catch(err){banner($('#mvMsg'),"Not saved: "+friendly(err)+' Your changes are still here.','bad')}
+  finally{mv.busy=false;b.disabled=false;b.textContent='Save'}
+});
 // ---------- Commissary ----------
 const cmTime=t=>{if(!t)return '';const [h,m]=String(t).split(':').map(Number);return `${h%12||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go][data-cmsub]');if(b)cm.sub=b.dataset.cmsub},true);
