@@ -198,17 +198,31 @@ grant execute on function public.stop_task(uuid) to authenticated;
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('task-photos', 'task-photos', false, 10485760, array['image/jpeg','image/png','image/webp','image/heic','image/heif'])
 on conflict (id) do nothing;
+create or replace function public.task_photo_can_upload(p_store_slug text, p_task text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.task_defs t
+    where t.id::text = p_task and public.store_slug(t.store) = p_store_slug
+      and t.active and public.task_for_user(t, auth.uid()));
+$$;
+create or replace function public.task_photo_can_view(p_task text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.task_defs t
+    where t.id::text = p_task and public.task_for_user(t, auth.uid()));
+$$;
+revoke execute on function public.task_photo_can_upload(text, text) from public, anon;
+revoke execute on function public.task_photo_can_view(text) from public, anon;
+grant execute on function public.task_photo_can_upload(text, text) to authenticated;
+grant execute on function public.task_photo_can_view(text) to authenticated;
+
 drop policy if exists "upload task photos" on storage.objects;
 create policy "upload task photos" on storage.objects for insert to authenticated
-  with check (bucket_id = 'task-photos' and exists (select 1 from public.task_defs t
-    where t.id::text = (storage.foldername(name))[2] and public.store_slug(t.store) = (storage.foldername(name))[1]
-      and t.active and public.task_for_user(t, auth.uid())));
+  with check (bucket_id = 'task-photos'
+    and public.task_photo_can_upload((storage.foldername(name))[1], (storage.foldername(name))[2]));
 drop policy if exists "view task photos" on storage.objects;
 create policy "view task photos" on storage.objects for select to authenticated
   using (bucket_id = 'task-photos' and (
     (public.has_perm('tasks.assign') and public.can_store_slug((storage.foldername(name))[1]))
-    or exists (select 1 from public.task_defs t where t.id::text = (storage.foldername(name))[2]
-               and public.task_for_user(t, auth.uid()))));
+    or public.task_photo_can_view((storage.foldername(name))[2])));
 
 grant all on public.task_defs, public.task_done to service_role;
 
