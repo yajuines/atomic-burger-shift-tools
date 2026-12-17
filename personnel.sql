@@ -19,6 +19,24 @@
 -- Tied to the role, not a custom permission, so it can't be granted to anyone below GM.
 -- Every change is recorded in the audit log.
 
+-- Profile columns this uses (added by positions.sql, phone.sql and avatars.sql; added here too in case those weren't run).
+alter table public.profiles add column if not exists positions text[] not null default '{}';
+alter table public.profiles add column if not exists phone text;
+alter table public.profiles add column if not exists avatar_path text;
+
+-- Runs one read-only lookup for a file section. If the feature behind it isn't set up yet
+-- (for example attendance.sql wasn't run), the section is just empty instead of the whole file failing.
+create or replace function public.pf_try(q text, p_emp uuid)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare r jsonb;
+begin
+  execute q into r using p_emp;
+  return r;
+exception when others then
+  return null;
+end $$;
+revoke all on function public.pf_try(text, uuid) from public, anon, authenticated;
+
 -- ============ Access ============
 -- The stores a GM's personnel access covers: their ticked stores among Baton Rouge and
 -- Prairieville, or both when none are ticked. Never Veterans.
@@ -175,9 +193,12 @@ begin
   insert into public.pf_requests (id, employee_id, items, note, requested_by, requested_by_name)
   values (p_id, p_emp, p_items, nullif(btrim(p_note), ''), auth.uid(), public.my_name());
   perform public.audit('personnel info requested', p_emp, nm, jsonb_build_object('title', array_to_string(p_items, ', ')));
-  perform public.push_send(array[p_emp], 'Info needed for your employee file',
-    coalesce(public.my_name(), 'Your manager') || ' asked you to fill in ' || array_length(p_items, 1) || ' item' ||
-    case when array_length(p_items, 1) = 1 then '' else 's' end || '. Open the app to send it.', '#home', 'pf-request');
+  begin
+    perform public.push_send(array[p_emp], 'Info needed for your employee file',
+      coalesce(public.my_name(), 'Your manager') || ' asked you to fill in ' || array_length(p_items, 1) || ' item' ||
+      case when array_length(p_items, 1) = 1 then '' else 's' end || '. Open the app to send it.', '#home', 'pf-request');
+  exception when others then null;   -- notifications not set up: still save
+  end;
 end $$;
 
 create or replace function public.pf_cancel_request(p_id uuid)
@@ -215,7 +236,10 @@ begin
   if 'personal_email' = any (r.items) and length(btrim(coalesce(p->>'personal_email', ''))) > 0 then
     update public.pf_details set personal_email = left(btrim(p->>'personal_email'), 200), updated_at = now(), updated_by_name = nm where employee_id = r.employee_id; got := array_append(got, 'personal_email'); end if;
   if 'phone' = any (r.items) and length(btrim(coalesce(p->>'phone', ''))) > 0 then
-    update public.profiles set phone = left(btrim(p->>'phone'), 40) where id = r.employee_id; got := array_append(got, 'phone'); end if;
+    if length(regexp_replace(p->>'phone', '\D', '', 'g')) not in (10, 11) then raise exception 'Enter a 10-digit phone number.'; end if;
+    update public.profiles set phone = (select '(' || substr(d, 1, 3) || ') ' || substr(d, 4, 3) || '-' || substr(d, 7, 4)
+                                        from (select right(regexp_replace(p->>'phone', '\D', '', 'g'), 10) d) x)
+    where id = r.employee_id; got := array_append(got, 'phone'); end if;
   if 'emergency_contact' = any (r.items) and length(btrim(coalesce(p->>'ec_name', ''))) > 0 and length(btrim(coalesce(p->>'ec_phone', ''))) > 0 then
     insert into public.pf_contacts (id, employee_id, name, relation, phone, is_primary)
     values (gen_random_uuid(), r.employee_id, left(btrim(p->>'ec_name'), 120), nullif(left(btrim(coalesce(p->>'ec_relation', '')), 60), ''), left(btrim(p->>'ec_phone'), 40),
@@ -229,8 +253,11 @@ begin
   -- Done once every requested item has come in; otherwise it stays open for the rest.
   update public.pf_requests set status = 'done', completed_at = now() where id = p_id and items <@ done_items;
   perform public.audit('personnel info sent by employee', r.employee_id, nm, jsonb_build_object('title', array_to_string(got, ', ')));
-  perform public.push_send(array[r.requested_by], coalesce(nm, 'An employee') || ' sent their info',
-    'Their personnel file was updated. Open People & HR to review.', '#hr', 'pf-answer');
+  begin
+    perform public.push_send(array[r.requested_by], coalesce(nm, 'An employee') || ' sent their info',
+      'Their personnel file was updated. Open People & HR to review.', '#hr', 'pf-answer');
+  exception when others then null;   -- notifications not set up: still save
+  end;
 end $$;
 
 -- The employee uploads a requested document into their own folder.
@@ -296,33 +323,33 @@ begin
     'pay', coalesce((select jsonb_agg(to_jsonb(x) order by x.effective_date desc, x.created_at desc) from public.pf_pay x where x.employee_id = p_emp), '[]'),
     'docs', coalesce((select jsonb_agg(to_jsonb(x) order by x.created_at desc) from public.pf_docs x where x.employee_id = p_emp), '[]'),
     'uniforms', coalesce((select jsonb_agg(to_jsonb(u) order by u.issued_on desc, u.created_at desc) from public.pf_uniforms u where u.employee_id = p_emp), '[]'),
-    'writeups', coalesce((select jsonb_agg(jsonb_build_object('id', w.id, 'store', w.store, 'incident_date', w.incident_date, 'category', w.category,
-                  'level', w.level, 'status', w.status, 'description', w.description, 'by', w.created_by_name, 'reviewed_by', w.reviewed_by_name,
-                  'employee_comment', w.employee_comment, 'acknowledged_at', w.acknowledged_at) order by w.incident_date desc, w.created_at desc)
-                  from public.writeups w where w.employee_id = p_emp), '[]'),
-    'attendance_points', public.att_active_points(p_emp),
-    'attendance', coalesce((select jsonb_agg(jsonb_build_object('date', i.business_date, 'store', i.store, 'category', i.category, 'status', i.status,
-                  'points', i.points, 'expires_at', i.expires_at, 'note', i.note) order by i.business_date desc)
-                  from (select * from public.attendance_incidents where employee_id = p_emp and status in ('pending','confirmed','excused')
-                        and business_date > current_date - 365 order by business_date desc limit 40) i), '[]'),
-    'training', coalesce((select jsonb_agg(jsonb_build_object('title', m.title, 'area', m.area, 'status', a.status, 'due_date', a.due_date,
-                  'signed_off_at', a.signed_off_at, 'signed_off_by', a.signed_off_name) order by a.assigned_at desc)
-                  from public.training_assignments a join public.training_modules m on m.id = a.module_id where a.employee_id = p_emp), '[]'),
-    'stations', coalesce((select jsonb_agg(jsonb_build_object('station', s.name, 'store', s.store, 'part', t.part, 'status', t.status,
-                  'by', t.updated_name, 'at', t.updated_at) order by s.store, s.sort, t.part)
-                  from public.training t join public.stations s on s.id = t.station_id where t.employee_id = p_emp and t.status <> 'not_started'), '[]'),
-    'observations', coalesce((select jsonb_agg(jsonb_build_object('at', o.created_at, 'store', o.store, 'category', o.category, 'kind', o.kind,
-                  'note', o.note, 'by', o.by_name) order by o.created_at desc)
-                  from (select * from public.observations where employee_id = p_emp and not void order by created_at desc limit 25) o), '[]'),
-    'quality', coalesce((select jsonb_agg(jsonb_build_object('date', q.business_date, 'store', q.store, 'type', q.check_type, 'result', q.result,
-                  'note', q.note, 'by', q.checked_name) order by q.business_date desc)
-                  from (select * from public.quality_checks where employee_id = p_emp and not void order by business_date desc limit 25) q), '[]'),
-    'quality_90', (select jsonb_build_object('passed', count(*) filter (where result = 'passed'), 'needs_correction', count(*) filter (where result = 'needs_correction'))
-                  from public.quality_checks where employee_id = p_emp and not void and business_date > current_date - 90),
+    'writeups', coalesce(public.pf_try('select to_jsonb(coalesce((select jsonb_agg(jsonb_build_object(''id'', w.id, ''store'', w.store, ''incident_date'', w.incident_date, ''category'', w.category,
+                  ''level'', w.level, ''status'', w.status, ''description'', w.description, ''by'', w.created_by_name, ''reviewed_by'', w.reviewed_by_name,
+                  ''employee_comment'', w.employee_comment, ''acknowledged_at'', w.acknowledged_at) order by w.incident_date desc, w.created_at desc)
+                  from public.writeups w where w.employee_id = $1), ''[]''))', p_emp), '[]'::jsonb),
+    'attendance_points', coalesce(public.pf_try('select to_jsonb(public.att_active_points($1))', p_emp), '0'::jsonb),
+    'attendance', coalesce(public.pf_try('select to_jsonb(coalesce((select jsonb_agg(jsonb_build_object(''date'', i.business_date, ''store'', i.store, ''category'', i.category, ''status'', i.status,
+                  ''points'', i.points, ''expires_at'', i.expires_at, ''note'', i.note) order by i.business_date desc)
+                  from (select * from public.attendance_incidents where employee_id = $1 and status in (''pending'',''confirmed'',''excused'')
+                        and business_date > current_date - 365 order by business_date desc limit 40) i), ''[]''))', p_emp), '[]'::jsonb),
+    'training', coalesce(public.pf_try('select to_jsonb(coalesce((select jsonb_agg(jsonb_build_object(''title'', m.title, ''area'', m.area, ''status'', a.status, ''due_date'', a.due_date,
+                  ''signed_off_at'', a.signed_off_at, ''signed_off_by'', a.signed_off_name) order by a.assigned_at desc)
+                  from public.training_assignments a join public.training_modules m on m.id = a.module_id where a.employee_id = $1), ''[]''))', p_emp), '[]'::jsonb),
+    'stations', coalesce(public.pf_try('select to_jsonb(coalesce((select jsonb_agg(jsonb_build_object(''station'', s.name, ''store'', s.store, ''part'', t.part, ''status'', t.status,
+                  ''by'', t.updated_name, ''at'', t.updated_at) order by s.store, s.sort, t.part)
+                  from public.training t join public.stations s on s.id = t.station_id where t.employee_id = $1 and t.status <> ''not_started''), ''[]''))', p_emp), '[]'::jsonb),
+    'observations', coalesce(public.pf_try('select to_jsonb(coalesce((select jsonb_agg(jsonb_build_object(''at'', o.created_at, ''store'', o.store, ''category'', o.category, ''kind'', o.kind,
+                  ''note'', o.note, ''by'', o.by_name) order by o.created_at desc)
+                  from (select * from public.observations where employee_id = $1 and not void order by created_at desc limit 25) o), ''[]''))', p_emp), '[]'::jsonb),
+    'quality', coalesce(public.pf_try('select to_jsonb(coalesce((select jsonb_agg(jsonb_build_object(''date'', q.business_date, ''store'', q.store, ''type'', q.check_type, ''result'', q.result,
+                  ''note'', q.note, ''by'', q.checked_name) order by q.business_date desc)
+                  from (select * from public.quality_checks where employee_id = $1 and not void order by business_date desc limit 25) q), ''[]''))', p_emp), '[]'::jsonb),
+    'quality_90', coalesce(public.pf_try('select to_jsonb((select jsonb_build_object(''passed'', count(*) filter (where result = ''passed''), ''needs_correction'', count(*) filter (where result = ''needs_correction''))
+                  from public.quality_checks where employee_id = $1 and not void and business_date > current_date - 90))', p_emp), '{}'::jsonb),
     'request', (select to_jsonb(rq) from public.pf_requests rq where rq.employee_id = p_emp and rq.status <> 'cancelled' order by rq.created_at desc limit 1),
-    'stars_total', (select count(*) from public.gold_stars where employee_id = p_emp),
-    'stars', coalesce((select jsonb_agg(jsonb_build_object('at', g.created_at, 'store', g.store, 'reason', g.reason, 'by', g.awarded_name) order by g.created_at desc)
-                  from (select * from public.gold_stars where employee_id = p_emp order by created_at desc limit 10) g), '[]')
+    'stars_total', coalesce(public.pf_try('select to_jsonb((select count(*) from public.gold_stars where employee_id = $1))', p_emp), '0'::jsonb),
+    'stars', coalesce(public.pf_try('select to_jsonb(coalesce((select jsonb_agg(jsonb_build_object(''at'', g.created_at, ''store'', g.store, ''reason'', g.reason, ''by'', g.awarded_name) order by g.created_at desc)
+                  from (select * from public.gold_stars where employee_id = $1 order by created_at desc limit 10) g), ''[]''))', p_emp), '[]'::jsonb)
   ) into r;
   return r;
 end $$;
