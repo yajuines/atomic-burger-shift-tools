@@ -554,6 +554,21 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
 .audcustom b{display:block;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
 .audcustom .check{min-height:36px}
 
+/* Commissary */
+.cmphotos{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.cmthumb{position:relative;display:inline-block}.cmthumb img{width:84px;height:84px;object-fit:cover;border-radius:var(--r-sm);border:1px solid var(--line)}
+.cmthumb button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:12px}
+.cmpick{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;cursor:pointer}.cmpick svg{width:20px;height:20px}
+.cmupd{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.cmupd select{flex:1 1 160px}.cmupd input{flex:2 1 200px}.cmupd button{flex:0 0 auto;min-height:44px}
+.chip.cst-Pending{color:var(--low)}.chip.cst-Accepted,.chip.cst-Preparing{color:var(--ink)}.chip.cst-Readyfordelivery{color:var(--acc)}.chip.cst-Delivered,.chip.cst-Completed{color:var(--ok)}
+.kpi.bad{border-left:3px solid var(--out)}.kpi.warn{border-left:3px solid var(--low)}
+.cclist{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto;padding:4px 0 8px}
+.ccmsg{max-width:85%;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;align-self:flex-start}
+.ccmsg.me{align-self:flex-end;background:#fbeeea;border-color:#f1d3ca}
+.ccmsg p{margin:2px 0 0;white-space:pre-wrap}.ccw{font-size:12px;color:var(--mute)}
+.ccbar{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));background:var(--page);padding:8px 0}
+.ccrow{display:flex;gap:8px;align-items:flex-end}.ccrow textarea{flex:1;min-height:44px;max-height:140px}.ccrow .cmpick{padding:0 12px}
+@media (min-width:1000px){.ccbar{bottom:0}.chbody{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}}
 /* Attendance */
 .attterm{background:#fff5f3}
 .attcard{border-left:3px solid var(--acc)}
@@ -808,6 +823,10 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
       <button type="button" data-tab="people" hidden>People<span class="badge" id="pendingCount" hidden></span></button>
       <button type="button" data-tab="audit" hidden>Audit log</button>
       <button type="button" data-tab="attendance" hidden>Attendance</button>
+      <button type="button" data-tab="comm" hidden>Commissary</button>
+      <button type="button" data-tab="cchat" hidden>Commissary chat<span class="badge" id="cmChatCount" hidden></span></button>
+      <button type="button" data-tab="ctasks" hidden>Commissary tasks</button>
+      <button type="button" data-tab="chome" hidden>Commissary home</button>
       <button type="button" data-tab="stars" hidden>Gold Stars<span class="badge" id="starCount" hidden></span></button>
       <button type="button" data-tab="reports" hidden>Shift reports<span class="badge" id="rpCount" hidden></span></button>
       <button type="button" data-tab="workorders" hidden>Work orders<span class="badge" id="woCount" hidden></span></button>
@@ -930,6 +949,34 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
       </div>
     </div>
 
+    <div id="view-chome" hidden>
+      <section class="hello"><div class="hirow"><div><h2 id="chHi">Hi!</h2><p id="chDate"></p></div><span class="dashrole">Commissary</span></div></section>
+      <section class="kpis" id="chKpis" aria-label="Commissary at a glance" hidden></section>
+      <div id="chBody" class="chbody"></div>
+    </div>
+    <div id="view-comm" hidden>
+      <h2 class="sech" style="margin-top:4px">Commissary <span class="storetag" id="cmStoreTag"></span></h2>
+      <div class="seg" id="cmSeg" role="group" aria-label="Commissary sections"></div>
+      <div class="banner" id="cmMsg" hidden role="alert"></div>
+      <div id="cmBody" style="margin-top:12px"></div>
+    </div>
+    <div id="view-cchat" hidden>
+      <h2 class="sech" style="margin-top:4px">Commissary chat <span class="storetag" id="ccStoreTag"></span></h2>
+      <p class="hint" id="ccHint"></p>
+      <div id="ccList" class="cclist" aria-live="polite"></div>
+      <div class="banner" id="ccMsg" hidden role="alert"></div>
+      <div class="ccbar" id="ccBar">
+        <div class="cmphotos" id="ccPrev"></div>
+        <div class="ccrow"><label class="ghost cmpick" aria-label="Add a photo"><input type="file" accept="image/*" id="ccPick" hidden><span class="ccam"></span></label>
+        <textarea id="ccText" maxlength="2000" placeholder="Message" rows="1"></textarea>
+        <button type="button" class="primary" id="ccSend">Send</button></div>
+      </div>
+    </div>
+    <div id="view-ctasks" hidden>
+      <h2 class="sech" style="margin-top:4px">Commissary tasks</h2>
+      <div id="ctList"></div>
+      <section class="card"><h3 class="sech" style="margin-top:0">Recent history</h3><div id="ctHist"></div></section>
+    </div>
     <div id="view-attendance" hidden>
       <h2 class="sech" style="margin-top:4px">Attendance <span class="storetag" id="attStoreTag"></span></h2>
       <div class="seg" id="attSeg" role="group" aria-label="Attendance sections"></div>
@@ -1239,7 +1286,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-17.001009';
+const APP_VERSION='2026-12-17.004056';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1417,7 +1464,7 @@ async function route(force,soft){
   $('#globalMsg').hidden=$('#globalMsg').classList.contains('bad')?true:$('#globalMsg').hidden;
   show('app');
   $('#subName').textContent=profile.full_name||me.email;
-  const TAB_PERM={writeups:['announcements.read','writeups.document','writeups.recommend','writeups.issue'],prep:['prep.record'],saved:['prep.view'],news:['announcements.read'],msgs:['messages.send','messages.read_all'],people:['people.view','people.manage'],attendance:['attendance.manage'],audit:['audit.view'],team:['perf.manage'],reports:['reports.submit','reports.review'],workorders:['workorders.submit','workorders.manage']};
+  const TAB_PERM={writeups:['announcements.read','writeups.document','writeups.recommend','writeups.issue'],prep:['prep.record'],saved:['prep.view'],news:['announcements.read'],msgs:['messages.send','messages.read_all'],people:['people.view','people.manage'],attendance:['attendance.manage'],comm:['commissary.work','commissary.request','commissary.admin'],cchat:['commissary.work','commissary.request'],ctasks:['commissary.work','commissary.admin'],chome:['commissary.work'],audit:['audit.view'],team:['perf.manage'],reports:['reports.submit','reports.review'],workorders:['workorders.submit','workorders.manage']};
   $$('.tabs [data-tab]').forEach(b=>b.hidden=!(TAB_PERM[b.dataset.tab]||[]).some(can));
   if(can('people.manage'))loadPeople();
   loadWriteups(); $('#wuDate').value=$('#wuDate').value||bizNow().date; $('#wuDate').max=local().date;
@@ -1447,8 +1494,8 @@ const can=p=>perms.has(p);
 const isMgr=()=>can('messages.read_all');
 const isAdmin=()=>['owner','gm'].includes(profile?.role);
 const myStores=()=>isAdmin()?STORES:(profile?.stores||[]).filter(x=>STORES.includes(x));
-const ROLE_ORDER=['owner','gm','lead_manager','shift_manager','crew'];
-const ROLE_NAMES={owner:'Owner',gm:'General Manager',lead_manager:'Lead Manager',shift_manager:'Shift Manager',crew:'Crew'};
+const ROLE_ORDER=['owner','gm','lead_manager','shift_manager','crew','commissary'];
+const ROLE_NAMES={owner:'Owner',gm:'General Manager',lead_manager:'Lead Manager',shift_manager:'Shift Manager',crew:'Crew',commissary:'Commissary'};
 // ---------- phone notifications ----------
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -1897,12 +1944,15 @@ $('#rpWoBtn').addEventListener('click',()=>woOpen());
 $('#rpDoneWo').addEventListener('click',()=>{if(rpLast)woOpen(rpLast.id,rpLast.label)});
 // ---------- app layout: bottom bar, Home, Tasks, More ----------
 const MAIN_TABS=['home','news','msgs','tasks'];
+const NAV_MAIN=()=>profile?.role==='commissary'?[['chome','Home'],['news','News'],['cchat','Messages'],['ctasks','Tasks']]:[['home','Home'],['news','News'],['msgs','Messages'],['tasks','Tasks']];
 const ALWAYS_TABS=['home','tasks','more','stars','schedule','forms','perf','training','updates','calendar'];
 const ICON={
   ops:'<path d="M4 9.5 5.5 5h13L20 9.5"/><path d="M4 9.5h16v1a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0z"/><path d="M5.5 12.5V20h13v-7.5"/><path d="M10 20v-4.5h4V20"/>',
   collapse:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9 4.5v15M15 10l-2 2 2 2"/>',
   expand:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9 4.5v15M13 10l2 2-2 2"/>',
   attendance:'<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 3h5"/>',
+  camera:'<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  comm:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M6 18l1.4-1.4M16.6 7.4 18 6"/>',
   home:'<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>',
   news:'<path d="M4 7.5h3.5L15 4v16l-7.5-3.5H4z"/><path d="M18 9.5a3.5 3.5 0 0 1 0 5"/>',
@@ -1929,6 +1979,7 @@ const ICON={
   help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.5M12 17h.01"/>',
   bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
   out:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h9"/>'};
+ICON.chome=ICON.home; ICON.cchat=ICON.msgs; ICON.ctasks=ICON.tasks;
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]||''}</svg>`;
 const MORE_ITEMS=[
   ['schedule','My schedule','Upcoming shifts from Homebase'],
@@ -1940,20 +1991,20 @@ const MORE_ITEMS=[
   ['stars','Gold Stars','Your stars and recognition'],
   ['prep','Prep tracker','Record prep and see saved entries'],
   ['reports','Shift reports','Submit and review end-of-shift reports'],['workorders','Work orders','Maintenance, supplies and tech requests'],
-  ['writeups','Write-ups',''],['attendance','Attendance','Late notices, points and alerts'],['people','People','Approve staff, roles and stores'],['audit','Audit log','Every access change, with who and when'],
+  ['writeups','Write-ups',''],['attendance','Attendance','Late notices, points and alerts'],['comm','Commissary','Product requests, concerns and updates'],['cchat','Commissary chat','Message the commissary'],['ctasks','Commissary tasks','Logs, checklists and history'],['people','People','Approve staff, roles and stores'],['audit','Audit log','Every access change, with who and when'],
   ['updates','What’s new','Every update to the app']];
 const MORE_GROUPS=[
   ['g-sched','My Schedule','schedule','Your shifts and the store calendar',['schedule','calendar']],
   ['g-train','Training','training','Modules, lessons and sign-offs',['training']],
   ['g-perf','Performance','perf','Your progress, team and Gold Stars',['perf','team','stars']],
-  ['g-ops','Store Operations','ops','Prep, shift reports, work orders and forms',['prep','reports','workorders','forms']],
+  ['g-ops','Store Operations','ops','Prep, shift reports, work orders, commissary and forms',['prep','reports','workorders','comm','cchat','ctasks','forms']],
   ['g-team','Team Management','people','People, write-ups, attendance and audit log',['people','writeups','attendance','audit']],
   ['g-new','What’s New','updates','Every update to the app',['updates']],
   ['g-set','Settings & Profile','gear','Photo, phone, notifications and sign out',[]]];
 const SEG={prep:['prep','saved'],saved:['prep','saved'],perf:['perf','team','stars'],team:['perf','team','stars'],stars:['perf','team','stars']};
 const SEG_LABEL={prep:'Record prep',saved:'Saved entries',perf:'My performance',team:'Team',stars:'Gold Stars'};
 let moreGrp=null;
-const itemOK=k=>k==='prep'?(tabOK('prep')||tabOK('saved')):tabOK(k);
+const itemOK=k=>(profile?.role==='commissary'&&(k==='cchat'||k==='ctasks'))?false:k==='prep'?(tabOK('prep')||tabOK('saved')):tabOK(k);
 const itemGo=k=>k==='prep'&&!tabOK('prep')?'saved':k;
 // Crew only see their own write-ups, so for them write-ups sit under Performance instead of Team Management.
 const ownWu=()=>typeof wuKind==='function'&&!wuKind();
@@ -1961,7 +2012,7 @@ const grpKeys=g=>g[0]==='g-team'&&ownWu()?g[4].filter(k=>k!=='writeups'):g[0]===
 const grpOf=t=>MORE_GROUPS.find(g=>grpKeys(g).includes(t==='saved'?'prep':t));
 const grpItems=g=>grpKeys(g).filter(itemOK);
 const itemBadge=k=>{const sel=MORE_BADGE[k];return sel&&shown(sel)?(parseInt($(sel).textContent,10)||0):0};
-const MORE_BADGE={team:'#tmFlagCount',forms:'#fmCount',stars:'#starCount',reports:'#rpCount',workorders:'#woCount',writeups:'#wuCount',people:'#pendingCount'};
+const MORE_BADGE={cchat:'#cmChatCount',team:'#tmFlagCount',forms:'#fmCount',stars:'#starCount',reports:'#rpCount',workorders:'#woCount',writeups:'#wuCount',people:'#pendingCount'};
 const LINES=['Every great shift starts with a great attitude.','Small things done right make a big difference.','Teamwork makes the burgers taste better.',
   'Clean station, clear mind.','Be the reason a guest smiles today.','Hustle, heart, and hot fries.','Do it right the first time.',
   'Help someone on the line today.','Speed matters. Quality matters more.','Leave the store better than you found it.',
@@ -1974,7 +2025,7 @@ $('#backMore').addEventListener('click',()=>{const g=grpOf(tab);moreGrp=g&&grpIt
 $('#segTabs').addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(b){setTab(b.dataset.seg);window.scrollTo(0,0)}});
 function renderSide(){
   const el=$('#side'); if(!el||!profile)return;
-  const mainL=[['home','Home'],['news','News'],['msgs','Messages'],['tasks','Tasks']].filter(([k])=>tabOK(k));
+  const mainL=NAV_MAIN().filter(([k])=>tabOK(k));
   const dotOn={news:shown('#newsCount'),msgs:shown('#msgCount'),tasks:taskList().some(x=>!x.done&&x.urgent!==false)};
   const btn=(k,l,extra='')=>`<button type="button" data-side="${k}" title="${esc(l)}"${tab===k?' aria-current="page"':''}>${svg(k)}<span>${esc(l)}</span>${extra}</button>`;
   const closed=ls.get('ab.sideClosed')||[];
@@ -1997,16 +2048,22 @@ const tabOK=t=>ALWAYS_TABS.includes(t)||!!$(`.tabs [data-tab="${t}"]`)&&!$(`.tab
 const shown=sel=>{const e=$(sel);return !!e&&!e.hidden&&!!e.textContent.trim()};
 
 function syncNav(){
+  const commNav=profile?.role==='commissary';
+  if(commNav!==!!$('#bnav [data-nav="chome"]')){
+    $('#bnav').innerHTML=[...NAV_MAIN(),['more','More']].map(([k,l])=>`<button type="button" data-nav="${k}">${svg(k)}<span>${l}</span><i class="dot" hidden></i></button>`).join('');
+    MAIN_TABS.length=0; MAIN_TABS.push(...NAV_MAIN().map(x=>x[0]));
+  }
   const cur=MAIN_TABS.includes(tab)?tab:'more';
   $$('#bnav [data-nav]').forEach(b=>{
     const k=b.dataset.nav;
     b.hidden=!tabOK(k);
     if(k===cur)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   });
-  const dot=(k,on)=>{$(`#bnav [data-nav="${k}"] .dot`).hidden=!on};
+  const dot=(k,on)=>{const e=$(`#bnav [data-nav="${k}"] .dot`);if(e)e.hidden=!on};
   dot('news',shown('#newsCount')); dot('msgs',shown('#msgCount'));
   dot('tasks',taskList().some(x=>!x.done&&x.urgent!==false));
   dot('more',Object.values(MORE_BADGE).some(shown));
+  if(profile?.role==='commissary'&&typeof cmDots==='function')cmDots();
   $('#moreBack').hidden=MAIN_TABS.includes(tab)||tab==='more';
   {const g=grpOf(tab), multi=g&&grpItems(g).length>1; $('#backMore').textContent='‹ '+(multi?g[1]:'More'); {const it=tab==='saved'?['saved','Prep tracker']:tab==='writeups'&&ownWu()?['writeups','My write-ups']:MORE_ITEMS.find(x=>x[0]===tab); $('#crumbCur').textContent=it?it[1]:'';}
    const seg=(SEG[tab]||[]).filter(tabOK); $('#segTabs').hidden=seg.length<2;
@@ -2663,7 +2720,7 @@ document.addEventListener('click',e=>{
   starOpen({employee:b.dataset.star,store:b.dataset.sstore||'',report:b.dataset.sreport||null,wo:b.dataset.swo||null,label:b.dataset.slabel||''});
 },true);
 // ---------- store + tabs ----------
-function setStore(s){setTimeout(()=>{if(profile&&tab==='attendance'&&typeof attLoad==='function')attLoad();if(typeof loadStoreProgress==='function'&&profile)loadStoreProgress();if(profile&&tab==='team'&&typeof tmLoad==='function')tmLoad();if(profile&&tab==='training'&&typeof trLoad==='function'&&!tr.detail)trLoad();if(profile&&typeof renderHomeCrew==='function'){renderHomeCrew();if(tab==='home'&&typeof renderSnap==='function')renderSnap();if(tab==='schedule')renderSchedule();if(tab==='writeups'&&typeof renderWriteups==='function')renderWriteups();if(tab==='msgs'&&typeof renderMsgs==='function'){if(typeof mcStore!=='undefined'&&mcStore&&mcStore!==store)mcStore=null;renderMsgs()}if(tab==='reports'&&typeof loadReports==='function')loadReports();if(tab==='workorders'&&typeof loadWorkOrders==='function')loadWorkOrders();if(tab==='stars'&&typeof loadStars==='function')loadStars();if(tab==='people'&&typeof renderPeople==='function')renderPeople();if(tab==='news'&&typeof renderNews==='function')renderNews();if(tab==='calendar'&&typeof renderCal==='function'){calSel=null;loadCal()}if(tab==='home'&&typeof loadHomeCal==='function')loadHomeCal();if(tab==='home'&&typeof renderHome==='function')renderHome();if(tab==='tasks'&&can('tasks.assign')&&typeof loadAllTasks==='function'){if($('#tkStore'))lockStore($('#tkStore'));loadAllTasks()}}},0);
+function setStore(s){setTimeout(()=>{if(profile&&tab==='comm'&&typeof commLoad==='function')commLoad();if(profile&&tab==='cchat'&&typeof cchatLoad==='function')cchatLoad();if(profile&&tab==='attendance'&&typeof attLoad==='function')attLoad();if(typeof loadStoreProgress==='function'&&profile)loadStoreProgress();if(profile&&tab==='team'&&typeof tmLoad==='function')tmLoad();if(profile&&tab==='training'&&typeof trLoad==='function'&&!tr.detail)trLoad();if(profile&&typeof renderHomeCrew==='function'){renderHomeCrew();if(tab==='home'&&typeof renderSnap==='function')renderSnap();if(tab==='schedule')renderSchedule();if(tab==='writeups'&&typeof renderWriteups==='function')renderWriteups();if(tab==='msgs'&&typeof renderMsgs==='function'){if(typeof mcStore!=='undefined'&&mcStore&&mcStore!==store)mcStore=null;renderMsgs()}if(tab==='reports'&&typeof loadReports==='function')loadReports();if(tab==='workorders'&&typeof loadWorkOrders==='function')loadWorkOrders();if(tab==='stars'&&typeof loadStars==='function')loadStars();if(tab==='people'&&typeof renderPeople==='function')renderPeople();if(tab==='news'&&typeof renderNews==='function')renderNews();if(tab==='calendar'&&typeof renderCal==='function'){calSel=null;loadCal()}if(tab==='home'&&typeof loadHomeCal==='function')loadHomeCal();if(tab==='home'&&typeof renderHome==='function')renderHome();if(tab==='tasks'&&can('tasks.assign')&&typeof loadAllTasks==='function'){if($('#tkStore'))lockStore($('#tkStore'));loadAllTasks()}}},0);
   if(profile&&!myStores().includes(s))s=myStores()[0]||null;
   store=STORES.includes(s)?s:null; ls.set('ab.store',store);
   document.documentElement.style.setProperty('--store',COLORS[store]||'#1a1817'); document.documentElement.style.setProperty('--store-ink',INKS[store]||'#fff');
@@ -2679,17 +2736,18 @@ function setStore(s){setTimeout(()=>{if(profile&&tab==='attendance'&&typeof attL
   if(profile&&profile.status==='active')loadTasks();
 }
 function setTab(t){
+  if(profile?.role==='commissary')t=({home:'chome',msgs:'cchat',tasks:'ctasks'})[t]||t;
   const first=[...$$('.tabs [data-tab]')].find(b=>!b.hidden);
   if(!tabOK(t))t='home';
   tab=t; if(!location.hash||/^#[a-z]+$/.test(location.hash))try{history.replaceState(null,'','#'+t)}catch{}
   $$('.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit'; $('#view-attendance').hidden=t!=='attendance';
+  $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit'; $('#view-attendance').hidden=t!=='attendance'; ['chome','comm','cchat','ctasks'].forEach(k=>{$('#view-'+k).hidden=t!==k});
   $('#view-news').hidden=t!=='news'; $('#view-home').hidden=t!=='home'; $('#view-tasks').hidden=t!=='tasks'; $('#view-more').hidden=t!=='more'; $('#view-stars').hidden=t!=='stars'; $('#view-schedule').hidden=t!=='schedule'; $('#view-forms').hidden=t!=='forms'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs'; $('#view-perf').hidden=t!=='perf'; $('#view-training').hidden=t!=='training'; $('#view-updates').hidden=t!=='updates'; $('#view-calendar').hidden=t!=='calendar'; $('#view-team').hidden=t!=='team';
   if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='home'){renderHome();loadTasks()} if(t==='tasks'){renderTasks();loadTasks()} if(t==='more')renderMore(); if(t==='stars'){renderStars();ls.set(starSeenKey(),new Date().toISOString());$('#starCount').hidden=true;loadStars()} syncNav(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!can('workorders.submit')||!$('#woForm').hidden;loadWorkOrders()}
   if(t==='news'){markSeen('news');renderNews();loadNews();if(newsExtrasOn)markNewsRead()}
   if(t==='schedule'){renderSchedule();loadShifts(true)}
   if(t==='forms'){fmShowList();loadForms()}
-  if(t==='updates')renderUpdates(); if(t==='calendar')loadCal(); if(t==='training')trLoad(); if(t==='perf')pfLoadMine(); if(t==='team')tmLoad(); if(t==='attendance')attLoad(); if(t==='perf')attPerf(); if(t==='home'){attHome();loadShouts();tmFlagCount();renderSnap();loadTodos();loadHomeCal()}
+  if(t==='updates')renderUpdates(); if(t==='calendar')loadCal(); if(t==='training')trLoad(); if(t==='perf')pfLoadMine(); if(t==='team')tmLoad(); if(t==='attendance')attLoad(); if(t==='chome')chomeLoad(); if(t==='comm')commLoad(); if(t==='cchat')cchatLoad(); if(t==='ctasks')ctasksLoad(); if(t==='perf')attPerf(); if(t==='home'){attHome();loadShouts();tmFlagCount();renderSnap();loadTodos();loadHomeCal()}
   if(t==='tasks'){$('#tkAssignWrap').hidden=!can('tasks.assign');if(can('tasks.assign'))loadAllTasks()}
   if(t==='msgs'){$('#chatLog').dataset.init='';renderMsgs();loadMsgs()}
 }
@@ -3800,6 +3858,7 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+  ['2026-12-16','New Commissary department: product requests from stores, manager–commissary chat with photos, commissary announcements, and recurring production, cooling, cleaning, inventory and labeling logs.'],
   ['2026-12-16','A no-call, no-show now raises an urgent termination alert for the GM to confirm. The app no longer jumps back or clears what you’re typing when it refreshes in the background.'],
   ['2026-12-16','Attendance: an I’m Running Late button on Home, attendance points that drop off on their own, manager arrival checks and GM review alerts. GMs can now delete write-ups, and the laptop Home no longer leaves gaps.'],
  ['2026-12-16','Announcements can now go to specific roles and locations, like Baton Rouge managers only or Prairieville crew only.','mgr'],
@@ -3967,6 +4026,386 @@ async function loadHomeCal(){
   $('#homeCal').hidden=!up.length;
   $('#homeCalList').innerHTML=up.map(e=>`<button type="button" class="hnews" data-go="calendar" style="text-align:left"><span class="meta">${esc(evWhen(e))} · ${esc(e.store||'Whole company')}</span><b>${esc(e.title)}</b></button>`).join('');
 }
+
+// ---------- Commissary ----------
+const cmTime=t=>{if(!t)return '';const [h,m]=String(t).split(':').map(Number);return `${h%12||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go][data-cmsub]');if(b)cm.sub=b.dataset.cmsub},true);
+const CM_BUCKET='commissary-photos', CM_STORES=['Baton Rouge','Prairieville'];
+const CM_STATUSES=['Pending','Accepted','Preparing','Ready for delivery','Delivered','Completed'];
+const CM_PRI=['Routine','Time-Sensitive','Urgent'];
+const CM_KIND={production:'Production log',cooling:'Food safety / cooling log',cleaning:'Cleaning',inventory:'Inventory check',labeling:'Labeling and expiration check',other:'Other'};
+const CM_REPEAT={once:'One time',daily:'Every day',weekly:'Every week',monthly:'Every month'};
+const CM_WHEN={once:'One time',daily:'Today',weekly:'This week',monthly:'This month'};
+const isComm=()=>profile?.role==='commissary';
+const cmWork=()=>can('commissary.work'), cmReq=()=>can('commissary.request'), cmAdmin=()=>can('commissary.admin');
+const cmStores=()=>myStores().filter(s=>CM_STORES.includes(s));
+let cm={req:[],concerns:[],unread:{},tasks:[],hist:[],people:[],over:null,sub:null,loaded:false,
+  reqId:uuid(),reqPhotos:[],reqBusy:false,conId:uuid(),conPhotos:[],conBusy:false,conFor:null,annId:uuid(),annBusy:false,
+  chatId:uuid(),chatPhotos:[],chatBusy:false,msgs:[],taskId:uuid(),doneId:uuid(),doneBusy:false,openTask:null,taskPhoto:null};
+const cmPri=p=>`<span class="chip ${p==='Urgent'?'pri-Urgent':p==='Time-Sensitive'?'pri-TimeSensitive':'pri-Routine'}">${esc(p)}</span>`;
+const cmSt=s=>`<span class="chip cst-${esc(s.replace(/\s/g,''))}">${esc(s)}</span>`;
+const cmOpen=r=>!['Delivered','Completed'].includes(r.status);
+async function cmUpload(photos,folder,id){
+  const paths=[];
+  for(const [i,p] of photos.entries()){
+    if(!p.path){
+      const small=await shrink(p.file), path=`${folder}/${id}${photos.length>1?'-'+(i+1):''}.jpg`;
+      const {error}=await withTimeout(sb.storage.from(CM_BUCKET).upload(path,small?small.blob:p.file,{contentType:small?small.type:(p.file.type||'image/jpeg'),upsert:false}),60000);
+      if(error&&!/exists|duplicate/i.test(error.message||''))throw error;
+      p.path=path;
+    }
+    paths.push(p.path);
+  }
+  return paths;
+}
+const cmPhotoBtn=(id,list)=>`<div class="cmphotos" id="${id}Prev">${list.map((p,i)=>`<span class="cmthumb"><img src="${esc(p.url)}" alt="Photo ${i+1}"><button type="button" data-cmrm="${id}" data-i="${i}" aria-label="Remove photo">✕</button></span>`).join('')}</div>
+  <label class="ghost cmpick"><input type="file" accept="image/*" data-cmpick="${id}" hidden>${svg('camera')}<span>${list.length?'Add another photo':'Add a photo'}</span></label>`;
+function cmPick(id,file){
+  const list=id==='cmReq'?cm.reqPhotos:id==='cmCon'?cm.conPhotos:id==='cmChat'?cm.chatPhotos:null; if(!list||!file)return;
+  if(id==='cmTask'){return}
+  if(list.length>=3)return; list.push({file,url:URL.createObjectURL(file)});
+}
+async function cmShowPhotos(btn,paths){
+  btn.disabled=true; const {data,error}=await sb.storage.from(CM_BUCKET).createSignedUrls(paths,3600);
+  if(error){btn.disabled=false;return banner($('#globalMsg'),`Couldn't load photos (${friendly(error)}).`,'bad')}
+  btn.outerHTML=`<div class="cmphotos">${(data||[]).map(x=>x.signedUrl?`<a href="${esc(x.signedUrl)}" target="_blank" rel="noopener" class="cmthumb"><img src="${esc(x.signedUrl)}" alt="Photo"></a>`:'').join('')}</div>`;
+}
+
+async function cmLoad(){
+  if(!profile||!(cmWork()||cmReq()||cmAdmin()))return;
+  const [r,c,u]=await Promise.all([
+    sb.from('commissary_requests').select('*').order('created_at',{ascending:false}).limit(300),
+    sb.from('commissary_concerns').select('*').order('created_at',{ascending:false}).limit(200),
+    sb.rpc('comm_unread')]);
+  if(r.error){cm.err=r.error;return}
+  cm.err=null; cm.req=r.data||[]; cm.concerns=c.data||[]; cm.unread=Object.fromEntries((u.data||[]).map(x=>[x.store,x.unread])); cm.loaded=true;
+  if(cmWork()||cmAdmin()){const t=await sb.rpc('comm_tasks_now');cm.tasks=t.data||[]}
+  cmDots();
+}
+const cmUnreadAll=()=>Object.values(cm.unread).reduce((a,b)=>a+b,0);
+function cmDots(){
+  if(isComm()){const d=$('#bnav [data-nav="cchat"] .dot');if(d)d.hidden=!cmUnreadAll();const t=$('#bnav [data-nav="ctasks"] .dot');if(t)t.hidden=!cm.tasks.some(x=>!x.done_id)}
+  const b=$('#cmChatCount'); if(b){const n=cmUnreadAll();b.textContent=n;b.hidden=!n}
+}
+
+// ----- Commissary dashboard (their Home) -----
+async function chomeLoad(){
+  const h=new Date().getHours(); $('#chHi').textContent=`${h<12?'Good morning':h<17?'Good afternoon':'Good evening'}, ${(profile.full_name||'').split(' ')[0]||'there'}`;
+  $('#chDate').textContent=new Date().toLocaleDateString('en-US',{timeZone:TZ,weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  await cmLoad(); chomeRender();
+}
+function chomeRender(){
+  if(cm.err){$('#chKpis').innerHTML='';$('#chBody').innerHTML=`<p class="empty">Couldn't load the commissary (${esc(friendly(cm.err))}).${/relation|function|schema/i.test(cm.err.message||'')?' Run commissary.sql in Supabase first.':''}</p>`;return}
+  const today=bizNow().date, soon=addDays(today,3);
+  const pend=cm.req.filter(r=>r.status==='Pending'), urg=cm.req.filter(r=>r.priority==='Urgent'&&cmOpen(r));
+  const up=cm.req.filter(r=>['Accepted','Preparing','Ready for delivery'].includes(r.status)&&r.needed_date<=soon).sort((a,b)=>a.needed_date.localeCompare(b.needed_date));
+  const left=cm.tasks.filter(t=>!t.done_id), con=cm.concerns.filter(c=>c.status==='open');
+  const k=(l,v,s,go,tone)=>`<button type="button" class="kpi${tone?' '+tone:''}" data-go="${go}"><span class="kl">${esc(l)}</span><span class="kv">${v}</span><span class="ks">${esc(s)}</span></button>`;
+  $('#chKpis').innerHTML=k('Pending requests',pend.length,pend.length?'Waiting to be accepted':'All accepted','comm',pend.length?'warn':'')
+    +k('Urgent requests',urg.length,urg.length?'Store needs it fast':'None urgent','comm',urg.length?'bad':'')
+    +k('Upcoming deliveries',up.length,'Due in the next 3 days','comm')
+    +k('Unread messages',cmUnreadAll(),cmUnreadAll()?'From your stores':'All caught up','cchat',cmUnreadAll()?'warn':'')
+    +k('My tasks',left.length,left.length?'Still to do':'All done','ctasks',left.length?'warn':'')
+    +k('Quality concerns',con.length,con.length?'Need a response':'None open','comm',con.length?'bad':'');
+  $('#chKpis').hidden=false;
+  const reqRow=r=>`<button type="button" class="hnews" data-go="comm" style="text-align:left"><span class="meta"><span class="storetag ${stCls(r.store)}">${esc(r.store)}</span> #${r.number} · needed ${esc(prettyDate(r.needed_date))}</span><b>${esc(r.product)} · ${esc(r.quantity)}</b><span>${cmPri(r.priority)} ${cmSt(r.status)}</span></button>`;
+  const prod=cm.tasks.filter(t=>t.kind==='production'&&t.done_id), inv=cm.tasks.filter(t=>t.kind==='inventory'&&t.done_id);
+  const attention=[...urg,...pend.filter(r=>r.priority!=='Urgent')].slice(0,5);
+  $('#chBody').innerHTML=`<section class="card"><div class="hrow"><h3 class="sech" style="margin:0">Needs attention</h3><button type="button" class="link" data-go="comm">All requests</button></div>${attention.length?attention.map(reqRow).join(''):'<p class="hint">No pending or urgent requests.</p>'}</section>
+    <section class="card"><div class="hrow"><h3 class="sech" style="margin:0">Upcoming deliveries</h3></div>${up.length?up.slice(0,6).map(reqRow).join(''):'<p class="hint">Nothing due in the next 3 days.</p>'}</section>
+    <section class="card"><div class="hrow"><h3 class="sech" style="margin:0">Today's tasks</h3><button type="button" class="link" data-go="ctasks">Open tasks</button></div>${cm.tasks.length?cm.tasks.slice(0,6).map(t=>`<button type="button" class="task ${t.done_id?'done':''}" data-go="ctasks"><span class="tbox" aria-hidden="true">${t.done_id?'✓':''}</span><span class="tl"><b>${esc(t.title)}</b><small>${esc(CM_WHEN[t.repeat])}${t.due_time?' · by '+esc(cmTime(t.due_time)):''}${t.done_id?' · done by '+esc(t.done_name):''}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join(''):'<p class="hint">No tasks assigned yet.</p>'}</section>
+    <section class="card"><h3 class="sech" style="margin-top:0">Production and inventory today</h3>${prod.length||inv.length?prod.map(t=>`<div class="arow"><div><div class="an">${esc(t.log.item||t.title)}</div><div class="as">${esc(t.log.qty||'')}${t.log.batch?' · batch '+esc(t.log.batch):''} · ${esc(t.done_name)}</div></div></div>`).join('')+inv.map(t=>`<div class="arow"><div><div class="an">${esc(t.title)}</div><div class="as">${esc(t.log.counts||'')}${t.log.low?' · Low: '+esc(t.log.low):''}</div></div></div>`).join(''):'<p class="hint">No production or inventory logged yet today.</p>'}</section>
+    ${con.length?`<section class="card"><div class="hrow"><h3 class="sech" style="margin:0">Quality concerns</h3><button type="button" class="link" data-go="comm" data-cmsub="concerns">Respond</button></div>${con.slice(0,4).map(c=>`<div class="arow"><div><div class="an">${esc(c.product)}</div><div class="as"><span class="storetag ${stCls(c.store)}">${esc(c.store)}</span> ${esc(c.description)}</div></div></div>`).join('')}</section>`:''}`;
+}
+
+// ----- Commissary page (requests, concerns, announcements, overview, tasks) -----
+function cmSubs(){
+  const l=[];
+  if(cmAdmin())l.push(['over','Overview']);
+  l.push(['req','Requests'],['concerns','Concerns']);
+  if(cmWork())l.push(['announce','Announce']);
+  if(cmAdmin())l.push(['tasks','Tasks']);
+  return l;
+}
+async function commLoad(){
+  const subs=cmSubs(); if(!cm.sub||!subs.some(s=>s[0]===cm.sub))cm.sub=subs[0][0];
+  $('#cmSeg').innerHTML=subs.map(([k,l])=>`<button type="button" data-cmsub="${k}" aria-pressed="${cm.sub===k}">${esc(l)}</button>`).join('');
+  const tag=$('#cmStoreTag'); tag.textContent=store||''; tag.className='storetag '+stCls(store);
+  $('#cmBody').innerHTML='<p class="hint">Loading…</p>';
+  await cmLoad();
+  if(cmAdmin()&&(cm.sub==='over'||cm.sub==='tasks')){const [o,p,h,t]=await Promise.all([sb.rpc('comm_overview'),sb.rpc('comm_people'),sb.from('commissary_task_done').select('*').order('done_at',{ascending:false}).limit(60),sb.from('commissary_tasks').select('*').eq('active',true).order('created_at')]);cm.over=o.data;cm.people=p.data||[];cm.hist=h.data||[];cm.allTasks=t.data||[]}
+  commRender();
+}
+$('#cmSeg').addEventListener('click',e=>{const b=e.target.closest('[data-cmsub]');if(!b)return;cm.sub=b.dataset.cmsub;commLoad()});
+function commRender(){
+  const b=$('#cmBody');
+  if(cm.err){b.innerHTML=`<p class="empty">Couldn't load the commissary (${esc(friendly(cm.err))}).${/relation|function|schema/i.test(cm.err.message||'')?' Run commissary.sql in Supabase first.':''}</p>`;return}
+  const storeOk=CM_STORES.includes(store)&&cmStores().includes(store);
+  if(cm.sub!=='over'&&cm.sub!=='tasks'&&cm.sub!=='announce'&&!storeOk){b.innerHTML='<p class="empty">The commissary serves Baton Rouge and Prairieville. Pick one of those stores at the top.</p>';return}
+  if(cm.sub==='req')b.innerHTML=cmReqHTML();
+  else if(cm.sub==='concerns')b.innerHTML=cmConHTML();
+  else if(cm.sub==='announce')b.innerHTML=cmAnnHTML();
+  else if(cm.sub==='over')b.innerHTML=cmOverHTML();
+  else if(cm.sub==='tasks')b.innerHTML=cmTasksAdminHTML();
+}
+function cmReqCard(r){
+  const ups=cmWork()||cmAdmin();
+  return `<article class="entry" style="border-left-color:${r.priority==='Urgent'&&cmOpen(r)?'var(--out)':'var(--line)'}">
+    <div class="meta"><span class="storetag ${stCls(r.store)}">${esc(r.store)}</span><span>#${r.number}</span><span>Needed ${esc(prettyDate(r.needed_date))}${r.needed_date<bizNow().date&&cmOpen(r)?' · <b style="color:var(--out)">late</b>':''}</span></div>
+    <h3 style="font-size:18px;margin:4px 0">${esc(r.product)} · ${esc(r.quantity)}</h3>
+    <div class="chips">${cmPri(r.priority)}${cmSt(r.status)}</div>
+    ${r.notes?`<p class="note">${esc(r.notes)}</p>`:''}
+    ${r.photo_paths.length?`<button type="button" class="link" data-cmphotos="${esc(r.id)}" data-kind="req">View ${r.photo_paths.length} photo${r.photo_paths.length>1?'s':''}</button>`:''}
+    <p class="hint" style="margin:6px 0 0">Requested by ${esc(r.created_name)} · ${esc(when(r.created_at))}${r.updated_name&&r.status!=='Pending'?` · last update ${esc(r.updated_name)}, ${esc(when(r.updated_at))}`:''}</p>
+    ${ups?`<div class="cmupd"><select id="cs-${esc(r.id)}" aria-label="Status">${opts(CM_STATUSES.map(s=>[s,s]),CM_STATUSES[Math.min(CM_STATUSES.indexOf(r.status)+1,CM_STATUSES.length-1)])}</select><input type="text" id="cn-${esc(r.id)}" maxlength="300" placeholder="Note for the store (optional)"><button type="button" class="primary" data-cmstatus="${esc(r.id)}">Update</button></div>`:''}
+    ${cmReq()&&!cmWork()&&['Delivered','Completed'].includes(r.status)?`<button type="button" class="link" data-cmconcern="${esc(r.id)}">Report a quality concern</button>`:''}
+  </article>`;
+}
+function cmReqHTML(){
+  const mine=cm.req.filter(r=>r.store===store), open=mine.filter(cmOpen), done=mine.filter(r=>!cmOpen(r)).slice(0,20);
+  open.sort((a,b)=>(b.priority==='Urgent')-(a.priority==='Urgent')||a.needed_date.localeCompare(b.needed_date));
+  const form=cmReq()&&!cmWork()?`<section class="card"><h3 class="sech" style="margin-top:0">Request from the commissary <span class="storetag ${stCls(store)}">${esc(store)}</span></h3>
+    <label class="f" for="crProduct">Product</label><input type="text" id="crProduct" maxlength="120" placeholder="e.g. AB sauce, chili, shake mix" value="${esc(cm.reqDraft?.product||'')}">
+    <div class="row2"><div><label class="f" for="crQty">Quantity needed</label><input type="text" id="crQty" maxlength="60" placeholder="e.g. 6 bottles" value="${esc(cm.reqDraft?.qty||'')}"></div>
+    <div><label class="f" for="crDate">Date needed</label><input type="date" id="crDate" min="${bizNow().date}" value="${esc(cm.reqDraft?.date||addDays(bizNow().date,1))}"></div></div>
+    <label class="f">Priority</label><div class="seg" id="crPri">${CM_PRI.map(p=>`<button type="button" data-v="${p}" aria-pressed="${(cm.reqDraft?.pri||'Routine')===p}">${p}</button>`).join('')}</div>
+    <label class="f" for="crNotes">Notes</label><textarea id="crNotes" maxlength="1000" placeholder="Anything the commissary should know">${esc(cm.reqDraft?.notes||'')}</textarea>
+    ${cmPhotoBtn('cmReq',cm.reqPhotos)}
+    <div class="banner" id="crB" hidden role="alert"></div>
+    <button type="button" class="primary" id="crSave" style="margin-top:10px">Send request</button></section>`:'';
+  return form+`<h3 class="sech">Open requests (${open.length})</h3>${open.length?open.map(cmReqCard).join(''):'<p class="empty">No open requests for this store.</p>'}
+    ${done.length?`<h3 class="sech">Delivered and completed</h3>${done.map(cmReqCard).join('')}`:''}`;
+}
+function cmConHTML(){
+  const mine=cm.concerns.filter(c=>c.store===store), open=mine.filter(c=>c.status==='open'), done=mine.filter(c=>c.status!=='open').slice(0,20);
+  const rq=cm.conFor?cm.req.find(r=>r.id===cm.conFor):null;
+  const form=`<section class="card"><h3 class="sech" style="margin-top:0">Report a quality concern <span class="storetag ${stCls(store)}">${esc(store)}</span></h3>
+    ${rq?`<p class="hint" style="margin-top:0">About request #${rq.number}: ${esc(rq.product)}</p>`:''}
+    <label class="f" for="ccProduct">Product</label><input type="text" id="ccProduct" maxlength="120" value="${esc(rq?rq.product:'')}">
+    <label class="f" for="ccDesc">What's wrong?</label><textarea id="ccDesc" maxlength="1000" placeholder="Taste, texture, temperature, labeling, damaged packaging…"></textarea>
+    ${cmPhotoBtn('cmCon',cm.conPhotos)}
+    <div class="banner" id="ccB" hidden role="alert"></div>
+    <button type="button" class="primary" id="ccSave" style="margin-top:10px">Send concern</button></section>`;
+  const card=c=>`<article class="entry" style="border-left-color:${c.status==='open'?'var(--out)':'var(--line)'}"><div class="meta"><span class="storetag ${stCls(c.store)}">${esc(c.store)}</span><span>${esc(when(c.created_at))}</span><strong>${c.status==='open'?'Open':'Resolved'}</strong></div>
+    <h3 style="font-size:18px;margin:4px 0">${esc(c.product)}</h3><p class="note">${esc(c.description)}</p>
+    ${c.photo_paths.length?`<button type="button" class="link" data-cmphotos="${esc(c.id)}" data-kind="con">View photo${c.photo_paths.length>1?'s':''}</button>`:''}
+    <p class="hint" style="margin:4px 0 0">Reported by ${esc(c.created_name)}</p>
+    ${c.status==='open'&&(cmWork()||cmAdmin())?`<div class="cmupd"><input type="text" id="cr-${esc(c.id)}" maxlength="500" placeholder="What was done (replaced, credited, remade…)"><button type="button" class="primary" data-cmresolve="${esc(c.id)}">Mark resolved</button></div>`:''}
+    ${c.status!=='open'?`<p class="note" style="margin-top:6px">${esc(c.resolution)} — ${esc(c.resolved_name||'')}, ${esc(when(c.resolved_at))}</p>`:''}</article>`;
+  return (cmReq()||cmWork()?form:'')+`<h3 class="sech">Open (${open.length})</h3>${open.length?open.map(card).join(''):'<p class="empty">No open concerns for this store.</p>'}${done.length?`<h3 class="sech">Resolved</h3>${done.map(card).join('')}`:''}`;
+}
+function cmAnnHTML(){
+  const st=cmStores();
+  return `<section class="card"><h3 class="sech" style="margin-top:0">Post a commissary update</h3><p class="hint" style="margin-top:0">It goes to News for the stores you pick and sends a phone notification.</p>
+    <label class="f">About</label><div class="seg" id="caKind">${['Available','Shortage','Delivery'].map((k,i)=>`<button type="button" data-v="${k}" aria-pressed="${i===1}">${k==='Available'?'Product available':k}</button>`).join('')}</div>
+    <label class="f">Stores</label><div class="chips">${st.map(s=>`<label class="check"><input type="checkbox" name="caStore" value="${esc(s)}" checked> ${esc(s)}</label>`).join('')}</div>
+    <label class="check"><input type="checkbox" id="caMgr" checked> Managers only</label>
+    <label class="f" for="caTitle">Headline</label><input type="text" id="caTitle" maxlength="100" placeholder="e.g. Out of chili until Friday">
+    <label class="f" for="caBody">Details</label><textarea id="caBody" maxlength="2000"></textarea>
+    <div class="banner" id="caB" hidden role="alert"></div>
+    <button type="button" class="primary" id="caSave" style="margin-top:10px">Post update</button></section>`;
+}
+function cmOverHTML(){
+  const o=cm.over; if(!o)return '<p class="empty">Couldn\u2019t load the overview.</p>';
+  const pc=(d,e)=>e?Math.round(100*d/e)+'%':'—';
+  const late=cm.req.filter(r=>cmOpen(r)&&r.needed_date<bizNow().date), con=cm.concerns.filter(c=>c.status==='open');
+  return `<div class="astat"><div><b>${pc(o.done7,o.expected7)}</b><span>Tasks done, last 7 days (${o.done7} of ${o.expected7})</span></div><div><b>${pc(o.done30,o.expected30)}</b><span>Tasks done, last 30 days (${o.done30} of ${o.expected30})</span></div><div><b>${o.flagged7}</b><span>Flagged logs, last 7 days</span></div></div>
+    ${(o.stores||[]).map(s=>`<section class="card"><h3 class="sech" style="margin-top:0"><span class="storetag ${stCls(s.store)}">${esc(s.store)}</span></h3><div class="astat"><div><b>${s.open}</b><span>Open requests</span></div><div><b>${s.pending}</b><span>Not accepted yet</span></div><div><b>${s.urgent}</b><span>Urgent</span></div><div><b>${s.overdue}</b><span>Past the needed date</span></div><div><b>${s.concerns}</b><span>Open concerns</span></div><div><b>${s.messages7}</b><span>Chat messages, 7 days</span></div></div></section>`).join('')}
+    <section class="card"><h3 class="sech" style="margin-top:0">Unresolved</h3>${late.length||con.length?late.map(r=>`<div class="arow"><div><div class="an">#${r.number} ${esc(r.product)} · ${esc(r.quantity)}</div><div class="as"><span class="storetag ${stCls(r.store)}">${esc(r.store)}</span> needed ${esc(prettyDate(r.needed_date))} · ${esc(r.status)}</div></div></div>`).join('')+con.map(c=>`<div class="arow"><div><div class="an">Concern: ${esc(c.product)}</div><div class="as"><span class="storetag ${stCls(c.store)}">${esc(c.store)}</span> ${esc(c.description)}</div></div></div>`).join(''):'<p class="hint">Nothing late and no open concerns.</p>'}</section>`;
+}
+function cmTasksAdminHTML(){
+  const ppl=cm.people||[];
+  return `<section class="card"><h3 class="sech" style="margin-top:0">Assign a commissary task</h3>
+    <label class="f" for="ctTitle">Task</label><input type="text" id="ctTitle" maxlength="120" placeholder="e.g. Chili cooling log">
+    <div class="row2"><div><label class="f" for="ctKind">Type</label><select id="ctKind">${opts(Object.entries(CM_KIND),'production')}</select></div>
+    <div><label class="f" for="ctWho">Assigned to</label><select id="ctWho">${opts([['','Anyone in the commissary'],...ppl.map(p=>[p.id,p.full_name])],'')}</select></div></div>
+    <div class="row2"><div><label class="f" for="ctRepeat">How often</label><select id="ctRepeat">${opts(Object.entries(CM_REPEAT),'daily')}</select></div>
+    <div><label class="f" for="ctStart">Starting</label><input type="date" id="ctStart" value="${bizNow().date}"></div></div>
+    <div class="row2"><div><label class="f" for="ctDue">Due by (optional)</label><input type="time" id="ctDue"></div><div style="display:flex;align-items:flex-end"><label class="check"><input type="checkbox" id="ctPhoto"> Photo required</label></div></div>
+    <label class="f" for="ctDetails">Instructions</label><textarea id="ctDetails" maxlength="1000"></textarea>
+    <div class="banner" id="ctB" hidden role="alert"></div>
+    <button type="button" class="primary" id="ctSave" style="margin-top:10px">Assign task</button>
+    ${ppl.length?'':'<p class="hint">No one has the Commissary role yet. Set it under People.</p>'}</section>
+    <section class="card"><h3 class="sech" style="margin-top:0">Active tasks</h3>${(cm.allTasks||[]).length?cm.allTasks.map(t=>`<div class="arow"><div><div class="an">${esc(t.title)}</div><div class="as">${esc(CM_KIND[t.kind])} · ${esc(CM_REPEAT[t.repeat])} · ${esc((ppl.find(p=>p.id===t.assignee)||{}).full_name||'Anyone')}${t.needs_photo?' · photo':''}</div></div><div class="aact"><button type="button" class="ghost" data-ctstop="${esc(t.id)}">Stop</button></div></div>`).join(''):'<p class="hint">No commissary tasks yet.</p>'}</section>
+    <section class="card"><h3 class="sech" style="margin-top:0">Completion history</h3>${cm.hist.length?cm.hist.map(h=>{const t=(cm.allTasks||[]).find(x=>x.id===h.task_id);return `<div class="arow"><div><div class="an">${esc(t?t.title:'Task')}${h.flagged?' <span class="chip Out">Flagged</span>':''}</div><div class="as">${esc(h.done_name)} · ${esc(when(h.done_at))}${cmLogText(t?t.kind:'',h.log)?' · '+esc(cmLogText(t?t.kind:'',h.log)):''}${h.note?' · '+esc(h.note):''}</div></div>${h.photo_path?`<button type="button" class="link" data-cmphotos="${esc(h.id)}" data-kind="done">Photo</button>`:''}</div>`}).join(''):'<p class="hint">Nothing completed yet.</p>'}</section>`;
+}
+const cmLogText=(k,l)=>{l=l||{};return k==='production'?[l.item,l.qty,l.batch&&'batch '+l.batch,l.useby&&'use by '+l.useby].filter(Boolean).join(' · ')
+  :k==='cooling'?[l.item,l.t0!=null&&l.t0!==''&&`start ${l.t0}°F`,l.t2!=null&&`2 hr ${l.t2}°F`,l.t6!=null&&l.t6!==''&&`6 hr ${l.t6}°F`].filter(Boolean).join(' · ')
+  :k==='inventory'?[l.counts,l.low&&'low: '+l.low].filter(Boolean).join(' · '):k==='labeling'?[l.checked&&l.checked+' checked',l.expired&&l.expired+' expired pulled'].filter(Boolean).join(' · '):''};
+
+$('#cmBody').addEventListener('change',e=>{const id=e.target.dataset.cmpick;if(id){cmPick(id,e.target.files[0]);e.target.value='';cmKeepDraft();commRender()}});
+function cmKeepDraft(){if($('#crProduct'))cm.reqDraft={product:$('#crProduct').value,qty:$('#crQty').value,date:$('#crDate').value,notes:$('#crNotes').value,pri:($('#crPri [aria-pressed=true]')||{}).dataset?.v||'Routine'}}
+$('#cmBody').addEventListener('click',async e=>{
+  const segb=e.target.closest('#crPri [data-v],#caKind [data-v]'); if(segb){segb.parentElement.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===segb));return}
+  const rm=e.target.closest('[data-cmrm]'); if(rm){const list=rm.dataset.cmrm==='cmReq'?cm.reqPhotos:cm.conPhotos;list.splice(+rm.dataset.i,1);cmKeepDraft();commRender();return}
+  const ph=e.target.closest('[data-cmphotos]');
+  if(ph){const k=ph.dataset.kind, src=k==='req'?cm.req:k==='con'?cm.concerns:cm.hist, it=src.find(x=>x.id===ph.dataset.cmphotos);cmShowPhotos(ph,k==='done'?[it.photo_path]:it.photo_paths);return}
+  const cf=e.target.closest('[data-cmconcern]'); if(cf){cm.conFor=cf.dataset.cmconcern;cm.sub='concerns';commLoad();return}
+  if(e.target.id==='crSave'){
+    if(cm.reqBusy)return; const B=$('#crB'), product=$('#crProduct').value.trim(), qty=$('#crQty').value.trim(), dt=$('#crDate').value, pri=$('#crPri [aria-pressed=true]').dataset.v;
+    if(!product)return banner(B,'Add the product.','bad'); if(!qty)return banner(B,'Add the quantity.','bad'); if(!dt)return banner(B,'Pick the date you need it.','bad');
+    if(dt<bizNow().date)return banner(B,'Pick today or a later date.','bad');
+    cm.reqBusy=true; const btn=e.target; btn.disabled=true; btn.textContent='Sending…'; cmKeepDraft();
+    try{
+      const paths=await cmUpload(cm.reqPhotos,slugOf(store),cm.reqId);
+      const {data,error}=await withTimeout(sb.rpc('comm_request_create',{p_id:cm.reqId,p_store:store,p_product:product,p_quantity:qty,p_needed:dt,p_priority:pri,p_notes:$('#crNotes').value,p_photos:paths}),20000);
+      if(error)throw error;
+      cm.reqId=uuid(); cm.reqPhotos=[]; cm.reqDraft=null;
+      banner($('#cmMsg'),`Request #${data.number} sent to the commissary.`,'good'); await commLoad();
+    }catch(err){btn.disabled=false;btn.textContent='Send request';banner(B,`Not sent (${friendly(err)}). Your request is still here, so try again.`,'bad')}
+    finally{cm.reqBusy=false}
+    return;
+  }
+  const us=e.target.closest('[data-cmstatus]');
+  if(us){
+    if(us.disabled)return; const id=us.dataset.cmstatus; us.disabled=true;
+    const {error}=await withTimeout(sb.rpc('comm_request_status',{p_id:id,p_status:$('#cs-'+id).value,p_note:$('#cn-'+id).value}),20000).catch(x=>({error:x}));
+    if(error){us.disabled=false;return banner($('#cmMsg'),`Not saved (${friendly(error)}).`,'bad')}
+    banner($('#cmMsg'),'Status updated. The store was notified.','good'); commLoad(); return;
+  }
+  if(e.target.id==='ccSave'){
+    if(cm.conBusy)return; const B=$('#ccB'), product=$('#ccProduct').value.trim(), desc=$('#ccDesc').value.trim();
+    if(!product)return banner(B,'Add the product.','bad'); if(!desc)return banner(B,'Describe the problem.','bad');
+    cm.conBusy=true; const btn=e.target; btn.disabled=true; btn.textContent='Sending…';
+    try{
+      const paths=await cmUpload(cm.conPhotos,slugOf(store),cm.conId);
+      const {error}=await withTimeout(sb.rpc('comm_concern_create',{p_id:cm.conId,p_store:store,p_request:cm.conFor,p_product:product,p_description:desc,p_photos:paths}),20000);
+      if(error)throw error;
+      cm.conId=uuid(); cm.conPhotos=[]; cm.conFor=null; banner($('#cmMsg'),'Concern sent to the commissary and your GM.','good'); await commLoad();
+    }catch(err){btn.disabled=false;btn.textContent='Send concern';banner(B,`Not sent (${friendly(err)}). Your entry is still here.`,'bad')}
+    finally{cm.conBusy=false}
+    return;
+  }
+  const rs=e.target.closest('[data-cmresolve]');
+  if(rs){
+    const id=rs.dataset.cmresolve, note=$('#cr-'+id).value.trim(); if(!note)return banner($('#cmMsg'),'Say what was done.','bad');
+    rs.disabled=true; const {error}=await sb.rpc('comm_concern_resolve',{p_id:id,p_resolution:note});
+    if(error){rs.disabled=false;return banner($('#cmMsg'),`Not saved (${friendly(error)}).`,'bad')}
+    banner($('#cmMsg'),'Marked resolved.','good'); commLoad(); return;
+  }
+  if(e.target.id==='caSave'){
+    if(cm.annBusy)return; const B=$('#caB'), st=$$('input[name=caStore]:checked').map(x=>x.value), t=$('#caTitle').value.trim();
+    if(!st.length)return banner(B,'Pick at least one store.','bad'); if(!t)return banner(B,'Add a headline.','bad');
+    cm.annBusy=true; e.target.disabled=true;
+    const {error}=await withTimeout(sb.rpc('comm_announce',{p_id:cm.annId,p_kind:$('#caKind [aria-pressed=true]').dataset.v,p_stores:st,p_managers_only:$('#caMgr').checked,p_title:t,p_body:$('#caBody').value}),20000).catch(x=>({error:x}));
+    cm.annBusy=false; e.target.disabled=false;
+    if(error)return banner(B,`Not posted (${friendly(error)}). Your update is still here.`,'bad');
+    cm.annId=uuid(); $('#caTitle').value=''; $('#caBody').value=''; banner(B,'Posted to News.','good'); return;
+  }
+  if(e.target.id==='ctSave'){
+    const B=$('#ctB'), t=$('#ctTitle').value.trim(); if(!t)return banner(B,'Add the task.','bad');
+    e.target.disabled=true;
+    const {error}=await withTimeout(sb.rpc('comm_task_save',{p_id:cm.taskId,p_title:t,p_details:$('#ctDetails').value,p_kind:$('#ctKind').value,p_assignee:$('#ctWho').value||null,p_repeat:$('#ctRepeat').value,p_start:$('#ctStart').value,p_due_time:$('#ctDue').value||null,p_needs_photo:$('#ctPhoto').checked}),20000).catch(x=>({error:x}));
+    e.target.disabled=false;
+    if(error)return banner(B,`Not saved (${friendly(error)}).`,'bad');
+    cm.taskId=uuid(); banner($('#cmMsg'),'Task assigned.','good'); commLoad(); return;
+  }
+  const stp=e.target.closest('[data-ctstop]');
+  if(stp){if(stp.dataset.confirm!=='1'){stp.dataset.confirm='1';stp.textContent='Tap again';return}
+    const {error}=await sb.rpc('comm_task_stop',{p_id:stp.dataset.ctstop}); if(error)return banner($('#cmMsg'),`Not saved (${friendly(error)}).`,'bad'); commLoad()}
+});
+
+// ----- Store ↔ commissary chat -----
+async function cchatLoad(){
+  const tag=$('#ccStoreTag'); tag.textContent=store||''; tag.className='storetag '+stCls(store);
+  if(!CM_STORES.includes(store)||!cmStores().includes(store)){$('#ccList').innerHTML='<p class="empty">The commissary serves Baton Rouge and Prairieville. Pick one of those stores at the top.</p>';$('#ccBar').hidden=true;return}
+  $('#ccBar').hidden=false;
+  $('#ccHint').textContent=cmWork()?`Messages with ${store} managers.`:cmAdmin()&&!cmReq()?'':'Messages between this store\u2019s managers and the commissary.';
+  const st=store, {data,error}=await sb.from('commissary_messages').select('*').eq('store',st).order('created_at',{ascending:false}).limit(100);
+  if(st!==store)return;
+  if(error){$('#ccList').innerHTML=`<p class="empty">Couldn't load messages (${esc(friendly(error))}).${/relation|schema/i.test(error.message||'')?' Run commissary.sql in Supabase first.':''}</p>`;return}
+  cm.msgs=(data||[]).reverse(); cchatRender();
+  sb.rpc('comm_mark_read',{p_store:st}).then(()=>{cm.unread[st]=0;cmDots()},()=>{});
+}
+function cchatRender(){
+  const L=$('#ccList');
+  L.innerHTML=cm.msgs.length?cm.msgs.map(m=>`<div class="ccmsg ${m.sender_id===me.id?'me':''} ${m.from_commissary?'cm':''}"><span class="ccw">${esc(m.sender_name)}${m.from_commissary?' · Commissary':''} · ${esc(when(m.created_at))}</span>${m.body?`<p>${esc(m.body)}</p>`:''}${m.photo_paths.length?`<button type="button" class="link" data-ccph="${esc(m.id)}">View photo${m.photo_paths.length>1?'s':''}</button>`:''}</div>`).join(''):'<p class="empty">No messages yet. Say hello.</p>';
+  $('#ccPrev').innerHTML=cm.chatPhotos.map((p,i)=>`<span class="cmthumb"><img src="${esc(p.url)}" alt="Photo ${i+1}"><button type="button" data-ccrm="${i}" aria-label="Remove photo">✕</button></span>`).join('');
+  L.scrollTop=L.scrollHeight;
+}
+$('#ccPick').addEventListener('change',e=>{const f=e.target.files[0];if(f&&cm.chatPhotos.length<3)cm.chatPhotos.push({file:f,url:URL.createObjectURL(f)});e.target.value='';cchatRender()});
+$('#ccPrev').addEventListener('click',e=>{const b=e.target.closest('[data-ccrm]');if(b){cm.chatPhotos.splice(+b.dataset.ccrm,1);cchatRender()}});
+$('#ccList').addEventListener('click',e=>{const b=e.target.closest('[data-ccph]');if(b){const m=cm.msgs.find(x=>x.id===b.dataset.ccph);cmShowPhotos(b,m.photo_paths)}});
+$('#ccSend').addEventListener('click',async()=>{
+  if(cm.chatBusy)return; const body=$('#ccText').value.trim(), B=$('#ccMsg');
+  if(!body&&!cm.chatPhotos.length)return;
+  cm.chatBusy=true; $('#ccSend').disabled=true;
+  try{
+    const paths=await cmUpload(cm.chatPhotos,slugOf(store),cm.chatId);
+    const {error}=await withTimeout(sb.rpc('comm_send',{p_id:cm.chatId,p_store:store,p_body:body,p_photos:paths}),20000);
+    if(error)throw error;
+    cm.chatId=uuid(); cm.chatPhotos=[]; $('#ccText').value=''; B.hidden=true; await cchatLoad();
+  }catch(err){banner(B,`Not sent (${friendly(err)}). Your message is still here.`,'bad')}
+  finally{cm.chatBusy=false;$('#ccSend').disabled=false}
+});
+
+// ----- Commissary tasks (their checklist and logs) -----
+async function ctasksLoad(){
+  const L=$('#ctList'); L.innerHTML='<p class="hint">Loading…</p>';
+  const [t,h]=await Promise.all([sb.rpc('comm_tasks_now'),sb.from('commissary_task_done').select('*').order('done_at',{ascending:false}).limit(40)]);
+  if(t.error){L.innerHTML=`<p class="empty">Couldn't load tasks (${esc(friendly(t.error))}).${/function|relation|schema/i.test(t.error.message||'')?' Run commissary.sql in Supabase first.':''}</p>`;return}
+  cm.tasks=t.data||[]; cm.hist=h.data||[]; ctasksRender(); cmDots();
+}
+function ctForm(t){
+  const f={production:`<div class="row2"><div><label class="f" for="lgItem">What was made</label><input type="text" id="lgItem" maxlength="80"></div><div><label class="f" for="lgQty">Quantity</label><input type="text" id="lgQty" maxlength="40" placeholder="e.g. 4 gallons"></div></div>
+      <div class="row2"><div><label class="f" for="lgBatch">Batch or lot</label><input type="text" id="lgBatch" maxlength="40"></div><div><label class="f" for="lgUse">Use by</label><input type="date" id="lgUse"></div></div>`,
+    cooling:`<label class="f" for="lgItem">Item</label><input type="text" id="lgItem" maxlength="80">
+      <div class="row2"><div><label class="f" for="lgT0">Start temp (°F)</label><input type="number" id="lgT0" inputmode="decimal"></div><div><label class="f" for="lgT2">After 2 hours (°F)</label><input type="number" id="lgT2" inputmode="decimal"></div></div>
+      <label class="f" for="lgT6">After 6 hours (°F, if done)</label><input type="number" id="lgT6" inputmode="decimal" style="max-width:200px">
+      <p class="hint">Must reach 70°F within 2 hours and 41°F within 6. Anything over is flagged to the GM.</p>`,
+    inventory:`<label class="f" for="lgCounts">Counts</label><textarea id="lgCounts" maxlength="1000" placeholder="Item: count, one per line"></textarea><label class="f" for="lgLow">Running low</label><input type="text" id="lgLow" maxlength="200">`,
+    labeling:`<div class="row2"><div><label class="f" for="lgChecked">Items checked</label><input type="number" id="lgChecked" min="0" inputmode="numeric"></div><div><label class="f" for="lgExp">Expired or unlabeled pulled</label><input type="number" id="lgExp" min="0" inputmode="numeric" value="0"></div></div>`}[t.kind]||'';
+  return `<div class="attform" id="ctForm">${t.details?`<p class="note" style="margin-top:0">${esc(t.details)}</p>`:''}${f}
+    <label class="f">Photo${t.needs_photo?' (required)':' (optional)'}</label>
+    <div class="cmphotos">${cm.taskPhoto?`<span class="cmthumb"><img src="${esc(cm.taskPhoto.url)}" alt="Photo"><button type="button" data-ctrm aria-label="Remove photo">✕</button></span>`:''}</div>
+    <label class="ghost cmpick"><input type="file" accept="image/*" id="ctPick" hidden>${svg('camera')}<span>${cm.taskPhoto?'Change photo':'Take a photo'}</span></label>
+    <label class="f" for="lgNote">Note</label><input type="text" id="lgNote" maxlength="500">
+    <div class="banner" id="ctdB" hidden role="alert"></div>
+    <div class="row2" style="margin-top:8px"><button type="button" class="ghost" data-ctcancel>Cancel</button><button type="button" class="primary" data-ctdone="${esc(t.id)}">Mark done</button></div></div>`;
+}
+function ctasksRender(){
+  const L=$('#ctList'), todo=cm.tasks.filter(t=>!t.done_id), done=cm.tasks.filter(t=>t.done_id);
+  const card=t=>`<article class="entry" style="border-left-color:${t.done_id?(t.flagged?'var(--out)':'var(--ok)'):'var(--line)'}"><div class="meta"><span>${esc(CM_KIND[t.kind])}</span><span>${esc(CM_WHEN[t.repeat])}${t.due_time?' · by '+esc(cmTime(t.due_time)):''}</span>${t.assignee?`<span>${esc(t.assignee_name)}</span>`:''}</div>
+    <h3 style="font-size:18px;margin:4px 0">${esc(t.title)}${t.needs_photo?' <span class="chip">Photo</span>':''}</h3>
+    ${t.done_id?`<p class="hint" style="margin:0">Done by ${esc(t.done_name)} · ${esc(when(t.done_at))}${t.flagged?' · <b style="color:var(--out)">flagged to GM</b>':''}</p>${cmLogText(t.kind,t.log)?`<p class="note" style="margin:4px 0 0">${esc(cmLogText(t.kind,t.log))}</p>`:''}`
+      :(cmWork()?(cm.openTask===t.id?ctForm(t):`<button type="button" class="primary" data-ctopen="${esc(t.id)}" style="margin-top:6px">${t.kind==='cooling'||t.kind==='production'||t.kind==='inventory'||t.kind==='labeling'?'Fill in log':'Mark done'}</button>`):'<p class="hint" style="margin:0">Not done yet</p>')}</article>`;
+  L.innerHTML=`<h3 class="sech" style="margin-top:4px">To do (${todo.length})</h3>${todo.length?todo.map(card).join(''):'<p class="empty">All done. Nice work.</p>'}${done.length?`<h3 class="sech">Done</h3>${done.map(card).join('')}`:''}`;
+  const hist=cm.hist.slice(0,25);
+  $('#ctHist').innerHTML=hist.length?hist.map(h=>`<div class="arow"><div><div class="an">${esc(h.done_name)}${h.flagged?' <span class="chip Out">Flagged</span>':''}</div><div class="as">${esc(when(h.done_at))}${cmLogText((cm.tasks.find(t=>t.id===h.task_id)||{}).kind,h.log)?' · '+esc(cmLogText((cm.tasks.find(t=>t.id===h.task_id)||{}).kind,h.log)):''}${h.note?' · '+esc(h.note):''}</div></div></div>`).join(''):'<p class="hint">No completed tasks yet.</p>';
+}
+$('#ctList').addEventListener('change',e=>{if(e.target.id==='ctPick'){const f=e.target.files[0];if(f){cm.taskPhoto={file:f,url:URL.createObjectURL(f)};const keep=ctKeep();ctasksRender();ctRestore(keep)}}});
+const CT_FIELDS=['lgItem','lgQty','lgBatch','lgUse','lgT0','lgT2','lgT6','lgCounts','lgLow','lgChecked','lgExp','lgNote'];
+const ctKeep=()=>Object.fromEntries(CT_FIELDS.filter(id=>$('#'+id)).map(id=>[id,$('#'+id).value]));
+const ctRestore=v=>Object.entries(v).forEach(([id,x])=>{if($('#'+id))$('#'+id).value=x});
+$('#ctList').addEventListener('click',async e=>{
+  const o=e.target.closest('[data-ctopen]'); if(o){cm.openTask=o.dataset.ctopen;cm.taskPhoto=null;cm.doneId=uuid();ctasksRender();return}
+  if(e.target.closest('[data-ctcancel]')){cm.openTask=null;ctasksRender();return}
+  if(e.target.closest('[data-ctrm]')){const k=ctKeep();cm.taskPhoto=null;ctasksRender();ctRestore(k);return}
+  const d=e.target.closest('[data-ctdone]'); if(!d||cm.doneBusy)return;
+  const t=cm.tasks.find(x=>x.id===d.dataset.ctdone), B=$('#ctdB'), v=ctKeep(), n=x=>x===''||x==null?null:Number(x);
+  const log=t.kind==='production'?{item:v.lgItem.trim(),qty:v.lgQty.trim(),batch:v.lgBatch.trim(),useby:v.lgUse}:t.kind==='cooling'?{item:v.lgItem.trim(),t0:n(v.lgT0),t2:n(v.lgT2),t6:n(v.lgT6)}
+    :t.kind==='inventory'?{counts:v.lgCounts.trim(),low:v.lgLow.trim()}:t.kind==='labeling'?{checked:n(v.lgChecked),expired:n(v.lgExp)||0}:{};
+  if(t.kind==='production'&&!log.item)return banner(B,'Add what was made.','bad');
+  if(t.kind==='cooling'&&(!log.item||log.t2==null))return banner(B,'Add the item and the 2-hour temperature.','bad');
+  if(t.kind==='inventory'&&!log.counts)return banner(B,'Add the counts.','bad');
+  if(t.needs_photo&&!cm.taskPhoto)return banner(B,'Add a photo to finish this task.','bad');
+  cm.doneBusy=true; d.disabled=true; d.textContent='Saving…';
+  try{
+    let path=null;
+    if(cm.taskPhoto){const p=[cm.taskPhoto];await cmUpload(p,'tasks',cm.doneId);path=p[0].path}
+    const {data,error}=await withTimeout(sb.rpc('comm_task_complete',{p_id:cm.doneId,p_task:t.id,p_log:log,p_photo:path,p_note:v.lgNote||''}),20000);
+    if(error)throw error;
+    cm.openTask=null; cm.taskPhoto=null; cm.doneId=uuid();
+    banner($('#globalMsg'),data&&data.flagged?'Saved. This log was flagged to the GM.':'Saved. Task done.',data&&data.flagged?'info':'good'); await ctasksLoad();
+  }catch(err){d.disabled=false;d.textContent='Mark done';banner(B,`Not saved (${friendly(err)}). Your entries are still here.`,'bad')}
+  finally{cm.doneBusy=false}
+});
+$('#ccBar .ccam').innerHTML=svg('camera');
+// Live chat updates
+try{sb.channel('comm-chat').on('postgres_changes',{event:'INSERT',schema:'public',table:'commissary_messages'},p=>{
+  const m=p.new||{}; if(!profile)return;
+  if(tab==='cchat'&&m.store===store)cchatLoad(); else if(m.sender_id!==me?.id){cm.unread[m.store]=(cm.unread[m.store]||0)+1;cmDots();if(tab==='chome')chomeRender()}
+}).subscribe()}catch{}
 
 // ---------- Home layout: two independent columns on laptops ----------
 const HOME_COLS=[['homeTasksCard','homeCrew','homeCal','homeNewsWrap'],['snapCard','spHome','todoCard','homeShout']];

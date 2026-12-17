@@ -9,7 +9,7 @@
 create table if not exists public.invites (
   id uuid primary key,
   email text not null check (email = lower(btrim(email)) and email like '%_@_%.__%'),
-  role text not null check (role in ('gm','lead_manager','shift_manager','crew')),
+  role text not null check (role in ('gm','lead_manager','shift_manager','crew','commissary')),
   stores text[] not null default '{}' check (stores <@ array['Baton Rouge','Prairieville','Veterans']),
   auto_approve boolean not null default true,
   invited_by uuid not null,
@@ -35,7 +35,7 @@ begin
   if exists (select 1 from public.invites where id = p_id) then return; end if;   -- second tap
   if not public.has_perm('people.manage') then raise exception 'not allowed'; end if;
   if e !~ '^[^@\s]+@[^@\s]+\.[^@\s]{2,}$' then raise exception 'Enter a valid email address.'; end if;
-  if p_role not in ('gm','lead_manager','shift_manager','crew') then raise exception 'Pick a role.'; end if;
+  if p_role not in ('gm','lead_manager','shift_manager','crew','commissary') then raise exception 'Pick a role.'; end if;
   if public.invite_rank(p_role) >= public.invite_rank(mine) then raise exception 'You can only invite roles below your own.'; end if;
   if p_role <> 'gm' and coalesce(cardinality(p_stores), 0) = 0 then raise exception 'Pick at least one store.'; end if;
   if exists (select 1 from unnest(coalesce(p_stores, '{}')) s where not public.can_store(s)) then raise exception 'You can only invite people to your own stores.'; end if;

@@ -7,7 +7,7 @@ alter table public.announcements add column if not exists audience_stores text[]
 alter table public.announcements add column if not exists audience_roles text[];
 do $$ begin
   alter table public.announcements add constraint announcements_roles_ok
-    check (audience_roles is null or audience_roles <@ array['crew','shift_manager','lead_manager','gm','owner']::text[]);
+    check (audience_roles is null or audience_roles <@ array['crew','shift_manager','lead_manager','gm','owner','commissary']::text[]);
 exception when duplicate_object then null; end $$;
 do $$ begin
   alter table public.announcements add constraint announcements_stores_ok
