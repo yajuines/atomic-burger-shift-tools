@@ -625,6 +625,19 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
 }
 .mvsw{display:flex;gap:12px;align-items:flex-start;cursor:pointer}.mvsw input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:var(--brand-r)}.mvsw small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
 .mvrow{display:flex;gap:8px;margin-top:8px}.mvrow input{flex:1;min-width:0}.mvrow button{flex:none;min-width:44px}
+.cgrid{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:10px}
+.ccol{background:var(--bg);border:1px solid var(--line);border-top:5px solid var(--store,#1a1817);border-radius:10px;padding:10px;min-width:0}
+.ccol .f{font-size:14px;margin:10px 0 4px}.ccol .f input{margin-top:4px;font-weight:400}.ccol details summary{min-height:40px;display:flex;align-items:center;cursor:pointer}
+.cpts{font-size:14px;margin:8px 0 2px;color:var(--mute)}.cpts b{font-size:26px;color:var(--ink)}
+.csub{font-size:13px;color:var(--mute);margin:3px 0 0;line-height:1.35;overflow-wrap:anywhere}.csub b{color:var(--ink)}
+.cstat{font-size:14px;font-weight:700;margin:6px 0 0}.cstat .cl{display:block;color:var(--mute);font-size:12px;font-weight:600}
+.chip.pend{color:var(--low)}
+.compnav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:8px;text-align:center}.compnav small{display:block;color:var(--mute);font-size:13px}.compnav .ghost{padding:0;font-size:22px}.compnav .ghost:disabled{opacity:.35}
+section.card.comphero{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,var(--brand-y),#ffe27a);border:0;color:#1a1817}.comphero h2{margin:2px 0 0;font-size:24px}.comphero small{opacity:.75}.chtop{font-size:40px;line-height:1}
+.crank{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.crank:first-of-type{border-top:0}.crank .n{font-weight:800;font-size:22px;width:24px}.crank .tt{margin-left:auto;font-weight:800;font-size:22px}.crank .tt small{font-size:14px;color:var(--mute);font-weight:600}
+.cfocus{border-left:6px solid var(--store)}
+.chist{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:start;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;min-height:48px;color:inherit}.chist:first-of-type{border-top:0}.chist span{font-size:14px;color:var(--mute)}
+#compHome .chtop{font-size:28px}
 .cpkok{color:#15803d}.cpkbad{color:var(--out)}.cpkna{color:var(--mute)}
 .cpkseg button{font-size:13px;line-height:1.15;padding:4px}.cpkseg button.cpkok[aria-pressed=true]{background:#15803d;border-color:#15803d;color:#fff}.cpkseg button.cpkbad[aria-pressed=true]{background:var(--out);border-color:var(--out);color:#fff}.cpkseg button.cpkna[aria-pressed=true]{background:#6b7280;border-color:#6b7280;color:#fff}
 .cpkitem .cpknote{margin-top:8px}.cpkres{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}.cpkres:first-of-type{border-top:0}
@@ -748,6 +761,7 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
       <section class="card attcard" id="attCard" hidden aria-label="Today's shift"></section>
       <section class="kpis" id="kpis" aria-label="Today at a glance" hidden></section>
       <button type="button" class="homeshift" id="homeCpk" data-go="cpk" data-cpknew="1" hidden></button>
+      <button type="button" class="homeshift" id="compHome" data-go="comp" hidden></button>
       <button type="button" class="homeshift" id="homeComm" data-go="comm" data-cmsub="req" hidden></button>
       <section class="card" id="todoCard" hidden>
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 style="margin:0">My to-do</h2><span class="hint" style="margin:0">Private to you</span></div>
@@ -857,6 +871,7 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
       <button type="button" data-tab="motivate" hidden>Motivational messages</button>
       <button type="button" data-tab="hr" hidden>Personnel files</button>
       <button type="button" data-tab="cpk" hidden>CPK walkthroughs<span class="badge" id="cpkCount" hidden></span></button>
+      <button type="button" data-tab="comp" hidden>Store competition</button>
       <button type="button" data-tab="attendance" hidden>Attendance</button>
       <button type="button" data-tab="comm" hidden>Commissary</button>
       <button type="button" data-tab="cchat" hidden>Commissary chat<span class="badge" id="cmChatCount" hidden></span></button>
@@ -1294,6 +1309,7 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
     </div>
 
     <div id="view-cpk" hidden><div id="cpkBody"></div></div>
+    <div id="view-comp" hidden><div id="compBody"></div></div>
     <div id="view-hr" hidden><div id="hrBody"></div></div>
     <div id="view-motivate" hidden>
       <p class="hint">Each person gets one of these at a random time during their scheduled Homebase shift, at most once a day. Nobody gets one on a day off. Write {name} to use their first name.</p>
@@ -1335,7 +1351,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-17.034136';
+const APP_VERSION='2026-12-17.155152';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1516,7 +1532,7 @@ async function route(force,soft){
   const TAB_PERM={writeups:['announcements.read','writeups.document','writeups.recommend','writeups.issue'],prep:['prep.record'],saved:['prep.view'],news:['announcements.read'],msgs:['messages.send','messages.read_all'],people:['people.view','people.manage'],attendance:['attendance.manage'],cpk:['cpk.walk','reports.submit'],comm:['commissary.work','commissary.request','commissary.admin'],cchat:['commissary.work','commissary.request'],ctasks:['commissary.work','commissary.admin'],chome:['commissary.work'],audit:['audit.view'],team:['perf.manage'],reports:['reports.submit','reports.review'],workorders:['workorders.submit','workorders.manage']};
   $$('.tabs [data-tab]').forEach(b=>b.hidden=!(TAB_PERM[b.dataset.tab]||[]).some(can));
   $('.tabs [data-tab="motivate"]').hidden=!(['owner','gm'].includes(profile?.role)&&profile?.status==='active');
-  $('.tabs [data-tab="hr"]').hidden=!hrOK(); hrMyLoad(); celebLoad();
+  $('.tabs [data-tab="hr"]').hidden=!hrOK(); $('.tabs [data-tab="comp"]').hidden=!compOK(); hrMyLoad(); celebLoad();
   if(can('people.manage'))loadPeople();
   loadWriteups(); $('#wuDate').value=$('#wuDate').value||bizNow().date; $('#wuDate').max=local().date;
   if(!$('#wuCat').options.length){$('#wuCat').innerHTML=opts([['','Pick one'],...WU_CATS.map(x=>[x,x])],'');$('#wuLevel').innerHTML=opts([['','Pick one'],...WU_LEVELS.map(x=>[x,x])],'')}
@@ -2034,7 +2050,7 @@ const ICON={
   help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.5M12 17h.01"/>',
   bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
   out:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h9"/>'};
-ICON.motivate=ICON.stars; ICON.hr=ICON.people; ICON.cpk=ICON.tasks; ICON.chome=ICON.home; ICON.cchat=ICON.msgs; ICON.ctasks=ICON.tasks;
+ICON.motivate=ICON.stars; ICON.comp=ICON.perf; ICON.hr=ICON.people; ICON.cpk=ICON.tasks; ICON.chome=ICON.home; ICON.cchat=ICON.msgs; ICON.ctasks=ICON.tasks;
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]||''}</svg>`;
 const MORE_ITEMS=[
   ['cpk','CPK walkthroughs','Clean, Pretty, Kind visits and follow-ups'],
@@ -2046,6 +2062,7 @@ const MORE_ITEMS=[
   ['perf','My performance','How you’re doing, and what to work on'],
   ['team','Team performance','Quality checks, training, close-out and flags'],
   ['stars','Gold Stars','Your stars and recognition'],
+  ['comp','Store competition','Weekly scores: Baton Rouge vs Prairieville'],
   ['prep','Prep tracker','Record prep and see saved entries'],
   ['reports','Shift reports','Submit and review end-of-shift reports'],['workorders','Work orders','Maintenance, supplies and tech requests'],
   ['writeups','Write-ups',''],['attendance','Attendance','Late notices, points and alerts'],['comm','Commissary','Product requests, concerns and updates'],['cchat','Commissary chat','Message the commissary'],['ctasks','Commissary tasks','Logs, checklists and history'],['people','People','Approve staff, roles and stores'],['hr','Personnel files','Employee files, pay history and missing info'],['audit','Audit log','Every access change, with who and when'],
@@ -2053,7 +2070,7 @@ const MORE_ITEMS=[
 const MORE_GROUPS=[
   ['g-sched','My Schedule','schedule','Your shifts and the store calendar',['schedule','calendar']],
   ['g-train','Training','training','Modules, lessons and sign-offs',['training']],
-  ['g-perf','Performance','perf','Your progress, team and Gold Stars',['perf','team','stars']],
+  ['g-perf','Performance','perf','Your progress, team, Gold Stars and store competition',['perf','team','stars','comp']],
   ['g-ops','Store Operations','ops','Prep, shift reports, work orders, commissary and forms',['prep','reports','cpk','workorders','comm','cchat','ctasks','forms']],
   ['g-team','People & HR','people','People, personnel files, write-ups, attendance and audit log',['people','hr','writeups','attendance','audit']],
   ['g-new','What’s New','updates','Every update to the app',['updates']],
@@ -2802,13 +2819,13 @@ function setTab(t){
   if(!tabOK(t))t='home';
   tab=t; if(!location.hash||/^#[a-z]+$/.test(location.hash))try{history.replaceState(null,'','#'+t)}catch{}
   $$('.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit'; $('#view-motivate').hidden=t!=='motivate'; $('#view-cpk').hidden=t!=='cpk'; $('#view-hr').hidden=t!=='hr'; $('#view-attendance').hidden=t!=='attendance'; ['chome','comm','cchat','ctasks'].forEach(k=>{$('#view-'+k).hidden=t!==k});
+  $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit'; $('#view-motivate').hidden=t!=='motivate'; $('#view-cpk').hidden=t!=='cpk'; $('#view-comp').hidden=t!=='comp'; $('#view-hr').hidden=t!=='hr'; $('#view-attendance').hidden=t!=='attendance'; ['chome','comm','cchat','ctasks'].forEach(k=>{$('#view-'+k).hidden=t!==k});
   $('#view-news').hidden=t!=='news'; $('#view-home').hidden=t!=='home'; $('#view-tasks').hidden=t!=='tasks'; $('#view-more').hidden=t!=='more'; $('#view-stars').hidden=t!=='stars'; $('#view-schedule').hidden=t!=='schedule'; $('#view-forms').hidden=t!=='forms'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs'; $('#view-perf').hidden=t!=='perf'; $('#view-training').hidden=t!=='training'; $('#view-updates').hidden=t!=='updates'; $('#view-calendar').hidden=t!=='calendar'; $('#view-team').hidden=t!=='team';
-  if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='motivate')mvLoad(); if(t==='cpk')cpkLoad(); if(t==='hr')hrLoad(); if(t==='home'){renderHome();loadTasks()} if(t==='tasks'){renderTasks();loadTasks()} if(t==='more')renderMore(); if(t==='stars'){renderStars();ls.set(starSeenKey(),new Date().toISOString());$('#starCount').hidden=true;loadStars()} syncNav(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!can('workorders.submit')||!$('#woForm').hidden;loadWorkOrders()}
+  if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='motivate')mvLoad(); if(t==='cpk')cpkLoad(); if(t==='comp')compLoad(); if(t==='hr')hrLoad(); if(t==='home'){renderHome();loadTasks()} if(t==='tasks'){renderTasks();loadTasks()} if(t==='more')renderMore(); if(t==='stars'){renderStars();ls.set(starSeenKey(),new Date().toISOString());$('#starCount').hidden=true;loadStars()} syncNav(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!can('workorders.submit')||!$('#woForm').hidden;loadWorkOrders()}
   if(t==='news'){markSeen('news');renderNews();loadNews();if(newsExtrasOn)markNewsRead()}
   if(t==='schedule'){renderSchedule();loadShifts(true)}
   if(t==='forms'){fmShowList();loadForms()}
-  if(t==='updates')renderUpdates(); if(t==='calendar')loadCal(); if(t==='training')trLoad(); if(t==='perf')pfLoadMine(); if(t==='team')tmLoad(); if(t==='attendance')attLoad(); if(t==='chome')chomeLoad(); if(t==='comm')commLoad(); if(t==='cchat')cchatLoad(); if(t==='ctasks')ctasksLoad(); if(t==='perf')attPerf(); if(t==='home'){attHome();loadShouts();tmFlagCount();renderSnap();loadTodos();loadHomeCal()}
+  if(t==='updates')renderUpdates(); if(t==='calendar')loadCal(); if(t==='training')trLoad(); if(t==='perf')pfLoadMine(); if(t==='team')tmLoad(); if(t==='attendance')attLoad(); if(t==='chome')chomeLoad(); if(t==='comm')commLoad(); if(t==='cchat')cchatLoad(); if(t==='ctasks')ctasksLoad(); if(t==='perf')attPerf(); if(t==='home'){attHome();loadShouts();tmFlagCount();renderSnap();loadTodos();loadHomeCal();compHomeLoad()}
   if(t==='tasks'){$('#tkAssignWrap').hidden=!can('tasks.assign');if(can('tasks.assign'))loadAllTasks()}
   if(t==='msgs'){$('#chatLog').dataset.init='';renderMsgs();loadMsgs()}
 }
@@ -3920,6 +3937,7 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+  ['2026-12-17','New Weekly Store Competition under Performance: Baton Rouge vs Prairieville on ticket times, sales, shift execution and CPK. Once the GM publishes a week, everyone sees the rankings, the winner and their store’s focus.'],
   ['2026-12-17','Birthdays and work anniversaries now show on Home for the Owner and GMs, with a phone notification the morning of. They come from the date of birth and hire date in each personnel file.','admin'],
   ['2026-12-17','New Personnel files under People & HR: one digital file per employee with personal info, age and tenure, emergency contacts, a confidential pay history, documents, uniforms, separation records, and their write-ups, attendance, training, performance and Gold Stars pulled in automatically. A checklist shows what’s missing, and you can ask the employee to fill it in. Owner and GMs only.','admin'],
   ['2026-12-16','New CPK walkthrough: the GM rates Clean, Pretty, Kind items on a shift visit, results go privately to the shift lead, and Needs Attention items become follow-ups. AM shift reports now have a CPK checked box.'],
@@ -4298,6 +4316,271 @@ async function rpCpkOpen(){
   box.innerHTML=`<div class="item"><div class="name">Open CPK items <span class="chip act">${data.length}</span></div><p class="hint" style="margin:0 0 6px">From the GM’s walkthroughs. These stay open for the next manager until someone marks them fixed.</p>
     ${data.map(f=>`<p style="margin:4px 0"><b>${esc(f.item_label)}</b> · ${esc(f.note)} <span class="hint">(${prettyDate(f.business_date)} ${esc(f.shift)})</span></p>`).join('')}
     <button type="button" class="link" data-go="cpk">Open CPK follow-ups</button></div>`;
+}
+
+// ---------- Weekly store competition ----------
+const COMP_STORES=['Baton Rouge','Prairieville'];
+const COMP_CATS=[['ticket','Ticket times'],['sales','Sales'],['shift','Shift execution'],['cpk','CPK']];
+const COMP_TARGET={regular:360,busy:600};
+const comp={data:null,draft:null,busy:false,confirm:false,latest:null,latestAt:0,seq:0};
+const compOK=()=>!!profile&&profile.status==='active'&&(can('comp.manage')||(profile.stores||[]).some(s=>COMP_STORES.includes(s)));
+const mmss=s=>s==null||s===''||isNaN(s)?'':`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`;
+// "6:30", "6.30" or "630" all mean 6 minutes 30 seconds.
+function parseMMSS(v){v=String(v??'').trim();if(!v)return null;let m=v.match(/^(\d{1,2})[:.](\d{2})$/)||v.match(/^(\d{1,2})(\d{2})$/);if(!m)return NaN;const s=+m[2];return s>59?NaN:(+m[1])*60+s}
+function parseMoney(v){v=String(v??'').replace(/[$,\s]/g,'');if(!v)return null;return /^\d+(\.\d{1,2})?$/.test(v)?+v:NaN}
+function parseCount(v){v=String(v??'').replace(/[,\s]/g,'');if(!v)return null;return /^\d+$/.test(v)?+v:NaN}
+const money=n=>n==null||n===''?'':'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:Number(n)%1?2:0,maximumFractionDigits:2});
+const pts1=n=>(Math.round(Number(n)*10)/10).toFixed(1);
+const shortDate=iso=>prettyDate(iso).replace(/^\w+, /,'');
+const compWeekLabel=ws=>`${shortDate(ws)} – ${shortDate(addDays(ws,6))}`;
+const compKey=ws=>`ab.compDraft.${me?.id||''}.${ws}`;
+function compDiffText(diff){const a=Math.abs(diff), amt=a<60?`${a} second${a===1?'':'s'}`:`${mmss(a)} min`;return diff>0?`${amt} slower than goal`:diff<0?`${amt} faster than goal`:'Right on goal'}
+function compPctText(p){p=Number(p);return p>0?`${p.toFixed(1)}% above target`:p<0?`${Math.abs(p).toFixed(1)}% below target`:'On target'}
+// Same math as the server, for the live preview while typing.
+function compTicketLine(avg,target){if(!(avg>0)||!(target>0))return '';const pts=Math.min(30,30*target/avg),pct=Math.round(1000*(avg-target)/target)/10;return `${compDiffText(avg-target)} · ${compPctText(pct)} · ${pts1(pts)}/30 points`}
+function compSalesLine(s,g){if(s==null||isNaN(s)||!(g>0))return '';return `${(Math.round(1000*s/g)/10).toFixed(1)}% of goal · ${pts1(Math.min(25,25*s/g))}/25 points`}
+
+async function compLoad(week){
+  if(!profile)return;
+  const el=$('#compBody'), seq=++comp.seq;
+  if(!comp.data)el.innerHTML='<p class="hint">Loading…</p>';
+  const {data,error}=await withTimeout(sb.rpc('comp_get',{p_week:week||null}),20000).catch(err=>({error:err}));
+  if(seq!==comp.seq)return;
+  if(error){el.innerHTML=`<p class="empty">Couldn't load the store competition (${esc(friendly(error))}). If this is new, run comp.sql in Supabase.</p>`;return}
+  comp.data=data; comp.confirm=false; compInitDraft(); compRender();
+}
+function compInitDraft(fresh){
+  const d=comp.data; comp.draft=null;
+  if(!d||d.access!=='manage'||!d.week||d.result?.status==='published')return;
+  const saved=!fresh&&ls.get(compKey(d.week)); if(saved){comp.draft=saved;comp.draft.unsaved=true;return}
+  const r=d.result||{}, st={};
+  COMP_STORES.forEach(s=>{const i=r.stores?.[s]?.inputs||{};
+    st[s]={avg:mmss(i.avg_ticket_secs),on:i.orders_on_time??'',tot:i.orders_total??'',sales:i.sales??'',goal:i.sales_goal??(d.prev_goals?.[s]??'')}});
+  comp.draft={period:r.period||'regular',target:mmss(r.target_secs||360),st,focus:{...(d.focus_custom||{})}};
+}
+function compSaveDraft(){const d=comp.data;if(comp.draft&&d?.week){comp.draft.unsaved=true;ls.set(compKey(d.week),comp.draft)}}
+
+function compCell(o,k){
+  const c=o[k]||{};
+  if(c.status==='excluded')return `<div class="cpts"><span class="chip cpkna">Not counted</span></div><p class="csub">${k==='cpk'?'Both stores need a GM walkthrough this week to compare CPK.':'Needs required tasks or shift reports at both stores.'}</p>`;
+  if(c.status==='pending')return `<div class="cpts"><span class="chip pend">Pending</span></div><p class="csub">${k==='ticket'?'Average ticket time not entered yet.':'Sales and sales goal not entered yet.'}</p>`;
+  const head=`<div class="cpts"><b>${pts1(c.pts)}</b> / ${c.max} pts</div>`;
+  if(k==='ticket')return head+`<p class="csub">Average <b>${mmss(c.avg)}</b> · Target <b>${mmss(c.target)}</b></p>
+    <p class="cstat"><span class="cl">Above or below time target</span>${esc(compPctText(c.pct_vs_target))}</p>
+    <p class="csub">${esc(compDiffText(c.diff_secs))} · ${esc(compPctText(c.pct_vs_target))} · ${pts1(c.pts)}/30 points</p>
+    ${c.orders_total?`<p class="cstat"><span class="cl">Orders on time</span>${c.orders_on_time} of ${c.orders_total} (${Number(c.orders_pct).toFixed(1)}%)</p>`:''}`;
+  if(k==='sales')return head+`<p class="csub">${money(c.sales)} of ${money(c.goal)} goal · ${Number(c.pct).toFixed(1)}%</p>`;
+  if(k==='shift')return head+`<p class="csub">${Number(c.pct).toFixed(1)}% on time</p><p class="csub">Tasks ${c.tasks_on} of ${c.tasks_req} · Shift reports ${c.reports_on} of ${c.reports_req}</p>`;
+  return head+`<p class="csub">${Number(c.pct).toFixed(1)}% Meets Standard</p><p class="csub">${c.meets} of ${c.observed} observed items · ${c.walks} walkthrough${c.walks===1?'':'s'}</p>`;
+}
+function compBreakdown(r){
+  const sts=COMP_STORES.filter(s=>r.stores?.[s]); if(!sts.length)return '';
+  const grid=f=>`<div class="cgrid" style="--n:${sts.length}">${sts.map(s=>`<div class="ccol" style="--store:${COLORS[s]}"><span class="storetag ${stCls(s)}">${esc(s)}</span>${f(r.stores[s],s)}</div>`).join('')}</div>`;
+  const maxOf={ticket:30,sales:25,shift:25,cpk:20};
+  return COMP_CATS.map(([k,l])=>`<section class="card"><h3 class="sech" style="margin-top:0">${l} <small class="hint">${maxOf[k]} pts</small></h3>${grid(o=>compCell(o,k))}</section>`).join('')
+    +`<section class="card"><h3 class="sech" style="margin-top:0">Total</h3>${grid(o=>o.pending?`<div class="cpts"><span class="chip pend">Pending</span></div><p class="csub">Out of ${o.max}</p>`
+        :`<div class="cpts"><b>${pts1(o.total)}</b> / ${o.max}</div>${(r.ranking||[]).length?`<p class="csub">${(r.ranking.find(x=>x.store===o.store)||{}).rank===1?(r.winner==='Tie'?'Tied for 1st':'🏆 1st place'):'2nd place'}</p>`:''}`)}
+      ${!r.cpk_counted?'<p class="hint" style="margin:10px 0 0">CPK isn’t counted this week because both stores didn’t have a GM walkthrough, so both are scored without it.</p>':''}
+      ${!r.shift_counted?'<p class="hint" style="margin:10px 0 0">Shift execution isn’t counted this week because one store had no required tasks or shift reports.</p>':''}</section>`;
+}
+function compHero(r){
+  if(!r?.ranking?.length)return '';
+  const mx=r.ranking[0].max;
+  return `<section class="card comphero"><div class="chtop">🏆</div><div><small>Week of ${esc(compWeekLabel(r.week_start))}</small><h2>${r.winner==='Tie'?'It’s a tie!':esc(r.winner)+' wins the week'}</h2></div></section>
+    <section class="card"><h3 class="sech" style="margin-top:0">Rankings</h3>${r.ranking.map(x=>`<div class="crank"><span class="n">${x.rank}</span><span class="storetag ${stCls(x.store)}">${esc(x.store)}</span><span class="tt">${pts1(x.total)}<small> / ${x.max}</small></span></div>`).join('')}
+    ${mx<100?`<p class="hint" style="margin:8px 0 0">Both stores were scored out of ${mx} this week${r.cpk_counted===false?' (no comparable CPK walkthrough)':''}.</p>`:''}</section>`;
+}
+function compFocus(r,mine){
+  const f=r.focus?Object.entries(r.focus):COMP_STORES.filter(s=>r.stores?.[s]&&mine.includes(s)).map(s=>[s,r.stores[s].focus]);
+  return f.filter(([s])=>mine.includes(s)).map(([s,t])=>`<section class="card cfocus" style="--store:${COLORS[s]}"><span class="storetag ${stCls(s)}">${esc(s)}</span><h3 class="sech" style="margin:8px 0 4px">Focus for next week</h3><p style="margin:0">${esc(t)}</p></section>`).join('');
+}
+function compHistory(d){
+  const h=(d.history||[]).filter(x=>x.week_start!==d.week); if(!h.length)return '';
+  return `<section class="card"><h3 class="sech" style="margin-top:0">Past weeks</h3>${h.map(x=>`<button type="button" class="chist" data-compweek="${esc(x.week_start)}"><b>${esc(compWeekLabel(x.week_start))}</b><span>${x.winner==='Tie'?'Tie':'🏆 '+esc(x.winner)} · ${(x.ranking||[]).map(y=>`${y.store==='Baton Rouge'?'BR':'PV'} ${pts1(y.total)}`).join(' · ')}${x.period==='busy'?' · busy period':''}</span></button>`).join('')}</section>`;
+}
+function compNav(d){
+  const pub=d.result?.status==='published', canNav=d.access!=='crew';
+  const chip=!d.result?'':pub?'<span class="chip cpkok">Published</span>':'<span class="chip pend">Not published yet</span>';
+  const prog=d.result?.in_progress?`<span class="chip cpkna">Week in progress · ends ${esc(prettyDate(addDays(d.week,6)))}</span>`:'';
+  return `<section class="card"><div class="compnav">${canNav?`<button type="button" class="ghost" data-compnav="-7" aria-label="Previous week">‹</button>`:'<span></span>'}
+    <div><b>Week of ${esc(compWeekLabel(d.week))}</b><small>Monday to Sunday · Central time</small></div>
+    ${canNav?`<button type="button" class="ghost" data-compnav="7" aria-label="Next week"${d.week>=d.current_week?' disabled':''}>›</button>`:'<span></span>'}</div>
+    <div class="chips" style="justify-content:center">${chip}${prog}</div></section>`;
+}
+function compForm(d){
+  const f=comp.draft; if(!f)return '';
+  const seg=`<div class="seg" role="group" id="compPeriod">${[['regular','Regular · 6:00'],['busy','Busy · 10:00']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${f.period===v}">${l}</button>`).join('')}</div>`;
+  const tgt=parseMMSS(f.target);
+  return `<section class="card" id="compForm"><h3 class="sech" style="margin-top:0">Enter the numbers</h3>
+    ${f.unsaved?'<p class="hint" style="margin:0 0 6px"><span class="chip pend">Not saved yet</span> Tap Save numbers to update the scores.</p>':''}
+    <label class="f" style="margin-top:0">Ticket time period</label>${seg}<p class="hint" style="margin:6px 0 0">Applies to both stores so the comparison is fair.</p>
+    <label class="f" for="compTarget">Target time (MM:SS)</label><input type="text" id="compTarget" inputmode="numeric" autocomplete="off" value="${esc(f.target)}" placeholder="6:00" style="max-width:140px"><div class="err" id="compTargetErr" hidden></div>
+    <div class="cgrid" style="--n:2;margin-top:12px">${COMP_STORES.map(s=>{const v=f.st[s], a=parseMMSS(v.avg), sa=parseMoney(v.sales), g=parseMoney(v.goal);return `<div class="ccol" style="--store:${COLORS[s]}" data-cst="${esc(s)}"><span class="storetag ${stCls(s)}">${esc(s)}</span>
+      <label class="f">Average ticket time<input type="text" data-cf="avg" inputmode="numeric" autocomplete="off" value="${esc(v.avg)}" placeholder="MM:SS"></label>
+      <p class="csub" data-cprev="avg">${a>0&&tgt>0?esc(compTicketLine(a,tgt)):(v.avg?'':'<span class="chip pend">Pending</span>')}</p>
+      <label class="f">Weekly sales<input type="text" data-cf="sales" inputmode="decimal" autocomplete="off" value="${esc(v.sales)}" placeholder="$0"></label>
+      <label class="f">Sales goal<input type="text" data-cf="goal" inputmode="decimal" autocomplete="off" value="${esc(v.goal)}" placeholder="$0"></label>
+      <p class="csub" data-cprev="sales">${sa!=null&&g>0?esc(compSalesLine(sa,g)):'<span class="chip pend">Pending</span>'}</p>
+      <details${v.on!==''||v.tot!==''?' open':''}><summary class="csub">Orders on time (optional)</summary>
+        <label class="f">Orders that met target<input type="text" data-cf="on" inputmode="numeric" autocomplete="off" value="${esc(v.on)}"></label>
+        <label class="f">Total orders<input type="text" data-cf="tot" inputmode="numeric" autocomplete="off" value="${esc(v.tot)}"></label></details>
+      <div class="err" hidden></div></div>`}).join('')}</div>
+    <p class="hint" style="margin:10px 0 0">Type 630 for 6:30. Shift execution and CPK fill in on their own from tasks, shift reports and CPK walkthroughs.</p>
+    <div class="banner" id="compMsg" hidden role="alert"></div>
+    <button type="button" class="primary" id="compSave" style="width:100%;margin-top:10px">Save numbers</button></section>`;
+}
+function compPublishCard(d){
+  const r=d.result; if(!r)return '';
+  if(r.status==='published')return `<section class="card"><p style="margin:0">Published ${esc(when(r.published_at))}${r.published_name?` by ${esc(r.published_name)}`:''}. Crew at both stores can see the rankings and their focus.</p>
+    <button type="button" class="ghost" id="compUnpub" style="width:100%;margin-top:10px">Unpublish to make changes</button><div class="banner" id="compMsg" hidden role="alert" style="margin-top:10px"></div></section>`;
+  const pend=compPending(); const f=comp.draft||{focus:{}};
+  return `<section class="card" id="compPub"><h3 class="sech" style="margin-top:0">Focus areas and publish</h3>
+    ${COMP_STORES.map(s=>`<label class="f" for="compFocus-${stCls(s)}"><span class="storetag ${stCls(s)}">${esc(s)}</span> focus crew will see</label>
+      <input type="text" id="compFocus-${stCls(s)}" data-cfocus="${esc(s)}" maxlength="200" value="${esc(f.focus?.[s]||'')}" placeholder="${esc(r.stores?.[s]?.focus_auto||'')}">
+      <p class="hint" style="margin:4px 0 0">Leave blank to use the suggestion (their lowest-scoring category).</p>`).join('')}
+    <div class="banner info" id="compPend" style="margin-top:12px"${pend.length?'':' hidden'}>${pend.length?`<b>Pending:</b> ${esc(pend.join(', '))}. Enter these before publishing.`:''}</div>
+    ${r.in_progress&&!pend.length?'<p class="hint" style="margin:12px 0 0">This week isn’t over yet. Shift execution and CPK freeze at whatever they are when you publish.</p>':''}
+    <div class="banner" id="compPubMsg" hidden role="alert" style="margin-top:12px"></div>
+    ${comp.confirm?`<p style="margin:12px 0 6px"><b>Publish now?</b> Everyone at Baton Rouge and Prairieville gets a notification and sees the rankings and their store’s focus.</p>
+      <div class="row2"><button type="button" class="ghost" id="compPubNo">Cancel</button><button type="button" class="primary" id="compPubYes">Publish</button></div>`
+      :`<button type="button" class="primary" id="compPubGo" style="width:100%;margin-top:12px"${pend.length?' disabled':''}>Publish results</button>`}</section>`;
+}
+// What's still missing, from what's typed in (Publish saves first, so typed numbers count).
+function compPending(){
+  const f=comp.draft, r=comp.data?.result, out=[];
+  COMP_STORES.forEach(s=>{
+    if(f){const v=f.st[s];if(!(parseMMSS(v.avg)>0))out.push(`${s} ticket time`);if(parseMoney(v.sales)==null||!(parseMoney(v.goal)>0))out.push(`${s} sales or goal`)}
+    else{const o=r?.stores?.[s]||{};if(o.ticket?.status==='pending')out.push(`${s} ticket time`);if(o.sales?.status==='pending')out.push(`${s} sales or goal`)}});
+  return out;
+}
+function compPubState(){const p=compPending(),b=$('#compPubGo'),box=$('#compPend');if(b)b.disabled=!!p.length;if(box){box.hidden=!p.length;box.innerHTML=p.length?`<b>Pending:</b> ${esc(p.join(', '))}. Enter these before publishing.`:''}}
+function compRules(d){
+  const s=d.settings||{};
+  return `<details class="card"><summary><b>How scoring works</b></summary>
+    <p class="csub"><b>Ticket times (30):</b> 30 × goal ÷ average, capped at 30. Regular period goal 6:00, busy 10:00.</p>
+    <p class="csub"><b>Sales (25):</b> 25 × sales ÷ goal, capped at 25.</p>
+    <p class="csub"><b>Shift execution (25):</b> share of required tasks and AM/PM shift reports done on time. A task is on time if done by its due time (or by 4 AM if it has none). Excused and handed-off tasks don’t count.</p>
+    <p class="csub"><b>CPK (20):</b> share of observed items marked Meets Standard on the GM’s walkthroughs that week. Not Observed is left out. If either store has no walkthrough, CPK is left out for both and they’re scored out of 80.</p>
+    <div class="row2"><div><label class="f" for="compAm">AM report on time by</label><input type="time" id="compAm" value="${esc(s.am_report_due||'17:00')}"></div>
+      <div><label class="f" for="compPm">PM report on time by</label><input type="time" id="compPm" value="${esc(s.pm_report_due||'04:00')}"></div></div>
+    <p class="hint" style="margin:6px 0 0">A PM time before noon means the next morning.</p>
+    <div class="banner" id="compRuleMsg" hidden role="alert" style="margin-top:8px"></div>
+    <button type="button" class="ghost" id="compRuleSave" style="width:100%;margin-top:8px">Save report times</button></details>`;
+}
+function compRender(){
+  const el=$('#compBody'), d=comp.data; if(!el||!d)return;
+  const mine=d.my_stores||[], r=d.result, h=['<div class="banner" id="compTop" hidden role="status"></div>'];
+  if(!d.week){
+    h.push(`<p class="empty">No results yet. They’ll show here after the GM publishes the week.</p>`);
+    el.innerHTML=h.join(''); return;
+  }
+  h.push(compNav(d));
+  if(d.access==='crew'){
+    if(!r)h.push('<p class="empty">This week hasn’t been published yet.</p>');
+    else h.push(compHero(r)+compFocus(r,mine));
+  }else if(d.access==='store'){
+    if(r?.status==='published')h.push(compHero(r)+compFocus(r,mine));
+    else h.push('<p class="hint">Live numbers for your store. Rankings show once the GM publishes the week.</p>');
+    if(r)h.push(compBreakdown(r));
+  }else{
+    if(r?.status==='published')h.push(compHero(r)+compFocus(r,COMP_STORES));
+    else h.push(compForm(d));
+    if(r){if(r.status!=='published'&&r.ranking?.length)h.push(`<h2 class="sech">Preview</h2>`+compHero(r)); h.push(compBreakdown(r)); h.push(compPublishCard(d))}
+    h.push(compRules(d));
+  }
+  h.push(compHistory(d));
+  el.innerHTML=h.join('');
+}
+function compFieldErr(col,msg){const e=col.querySelector('.err');e.textContent=msg;e.hidden=!msg}
+function compCollect(){
+  const f=comp.draft, out={entries:{},ok:true,first:null}, bad=(el,msg)=>{out.ok=false;out.first=out.first||el;compFieldErr(el,msg)};
+  const t=parseMMSS(f.target), te=$('#compTargetErr');
+  if(!(t>=60&&t<=3600)){te.textContent='Enter the target as MM:SS, like 6:00.';te.hidden=false;out.ok=false;out.first=$('#compTarget')}else te.hidden=true;
+  out.target=t;
+  COMP_STORES.forEach(s=>{const v=f.st[s], col=$(`[data-cst="${s}"]`); compFieldErr(col,'');
+    const avg=parseMMSS(v.avg), sales=parseMoney(v.sales), goal=parseMoney(v.goal), on=parseCount(v.on), tot=parseCount(v.tot);
+    if(Number.isNaN(avg)||avg===0)bad(col,'Enter the average ticket time as MM:SS, like 6:30.');
+    else if(Number.isNaN(sales))bad(col,'Enter weekly sales as dollars, like 41250.50.');
+    else if(Number.isNaN(goal)||goal===0)bad(col,'Enter a sales goal above $0.');
+    else if(Number.isNaN(on)||Number.isNaN(tot)||tot===0)bad(col,'Orders must be whole numbers, and total orders above 0.');
+    else if(on!=null&&tot!=null&&on>tot)bad(col,'Orders that met target can’t be more than total orders.');
+    out.entries[s]={avg_ticket_secs:avg,sales,sales_goal:goal,orders_on_time:on,orders_total:tot};
+  });
+  out.focus={}; COMP_STORES.forEach(s=>{const x=(f.focus?.[s]||'').trim(); if(x)out.focus[s]=x});
+  return out;
+}
+async function compSave(andPublish){
+  if(comp.busy||!comp.draft)return;
+  const c=compCollect(), msg=$('#compMsg'); msg.hidden=true;
+  if(!c.ok){banner(msg,'Check the fields marked in red.','bad');c.first?.scrollIntoView({block:'center'});comp.confirm=false;return}
+  const wk=comp.data.week, btns=[$('#compSave'),$('#compPubYes')].filter(Boolean);
+  comp.busy=true; btns.forEach(b=>{b.disabled=true;b.dataset.l=b.textContent;b.textContent=andPublish?'Publishing…':'Saving…'});
+  try{
+    const s=await withTimeout(sb.rpc('comp_save',{p_week:wk,p_period:comp.draft.period,p_target_secs:c.target,p_entries:c.entries,p_focus:c.focus}),20000);
+    if(s.error)throw s.error;
+    ls.del(compKey(wk)); comp.data=s.data;
+    if(andPublish){const p=await withTimeout(sb.rpc('comp_publish',{p_week:wk}),20000); if(p.error){compInitDraft(true);throw p.error} comp.data=p.data}
+    comp.confirm=false; compInitDraft(true); compRender(); comp.latestAt=0;
+    banner($('#compTop'),andPublish?'Published. Everyone at Baton Rouge and Prairieville can see the results now.':'Saved. Scores are updated below.','good');
+    window.scrollTo(0,0);
+  }catch(err){
+    const box=andPublish&&$('#compPubMsg')?$('#compPubMsg'):msg;
+    banner(box,`Not ${andPublish?'published':'saved'} (${friendly(err)}). Your numbers are still here. Try again.`,'bad');
+    btns.forEach(b=>{b.disabled=false;b.textContent=b.dataset.l||'Save numbers'});
+  }finally{comp.busy=false}
+}
+$('#compBody').addEventListener('click',async e=>{
+  const t=e.target;
+  const nv=t.closest('[data-compnav]'); if(nv&&!nv.disabled){if(comp.busy)return;compLoad(addDays(comp.data.week,+nv.dataset.compnav));return}
+  const wk=t.closest('[data-compweek]'); if(wk){compLoad(wk.dataset.compweek);window.scrollTo(0,0);return}
+  const pb=t.closest('#compPeriod button'); if(pb&&comp.draft){comp.draft.period=pb.dataset.v;comp.draft.target=mmss(COMP_TARGET[pb.dataset.v]);compSaveDraft();compRender();return}
+  if(t.closest('#compSave')){compSave(false);return}
+  if(t.closest('#compPubGo')){comp.confirm=true;compRender();$('#compPub')?.scrollIntoView({block:'center'});return}
+  if(t.closest('#compPubNo')){comp.confirm=false;compRender();return}
+  if(t.closest('#compPubYes')){compSave(true);return}
+  const un=t.closest('#compUnpub');
+  if(un){if(comp.busy)return;comp.busy=true;un.disabled=true;
+    try{const {data,error}=await withTimeout(sb.rpc('comp_unpublish',{p_week:comp.data.week}),20000);if(error)throw error;
+      comp.data=data;compInitDraft(true);compRender();comp.latestAt=0;banner($('#compTop'),'Unpublished. Crew no longer see this week. Make your changes, then publish again.','info')}
+    catch(err){banner($('#compMsg'),`Couldn’t unpublish (${friendly(err)}). Try again.`,'bad');un.disabled=false}
+    finally{comp.busy=false} return}
+  const rs=t.closest('#compRuleSave');
+  if(rs){if(comp.busy)return;const am=$('#compAm').value,pm=$('#compPm').value;if(!am||!pm){banner($('#compRuleMsg'),'Enter both times.','bad');return}
+    comp.busy=true;rs.disabled=true;
+    try{const {error}=await withTimeout(sb.rpc('comp_settings_save',{p_am:am,p_pm:pm}),20000);if(error)throw error;
+      comp.busy=false;await compLoad(comp.data.week);banner($('#compTop'),'Report times saved. Shift execution is updated.','good')}
+    catch(err){banner($('#compRuleMsg'),`Not saved (${friendly(err)}). Try again.`,'bad');rs.disabled=false}
+    finally{comp.busy=false} return}
+});
+$('#compBody').addEventListener('input',e=>{
+  const t=e.target, f=comp.draft; if(!f)return;
+  if(t.id==='compTarget'){f.target=t.value;compSaveDraft();COMP_STORES.forEach(compPreview);return}
+  if(t.dataset.cfocus){f.focus=f.focus||{};f.focus[t.dataset.cfocus]=t.value;compSaveDraft();return}
+  const k=t.dataset.cf, col=t.closest('[data-cst]'); if(!k||!col)return;
+  f.st[col.dataset.cst][k]=t.value; compSaveDraft(); compPreview(col.dataset.cst); compFieldErr(col,''); compPubState(); const m=$('#compMsg'); if(m&&m.classList.contains('bad'))m.hidden=true;
+});
+$('#compBody').addEventListener('change',e=>{const t=e.target;if(t.dataset.cf==='avg'||t.id==='compTarget'){const v=parseMMSS(t.value);if(v>0){t.value=mmss(v);if(t.id==='compTarget')comp.draft.target=t.value;else comp.draft.st[t.closest('[data-cst]').dataset.cst].avg=t.value;compSaveDraft()}}});
+function compPreview(s){
+  const f=comp.draft, col=$(`[data-cst="${s}"]`); if(!f||!col)return;
+  const v=f.st[s], a=parseMMSS(v.avg), tg=parseMMSS(f.target), sa=parseMoney(v.sales), g=parseMoney(v.goal);
+  col.querySelector('[data-cprev="avg"]').innerHTML=a>0&&tg>0?esc(compTicketLine(a,tg)):(Number.isNaN(a)?'Use MM:SS, like 6:30':'<span class="chip pend">Pending</span>');
+  col.querySelector('[data-cprev="sales"]').innerHTML=sa!=null&&!Number.isNaN(sa)&&g>0?esc(compSalesLine(sa,g)):'<span class="chip pend">Pending</span>';
+}
+// Home: the latest published week.
+async function compHomeLoad(){
+  const el=$('#compHome'); if(!el)return;
+  if(!compOK()){el.hidden=true;return}
+  if(Date.now()-comp.latestAt>5*60e3){
+    const {data,error}=await withTimeout(sb.rpc('comp_latest'),20000).catch(err=>({error:err}));
+    if(!error){comp.latest=data;comp.latestAt=Date.now()}
+  }
+  const r=comp.latest;
+  if(!r||!r.ranking?.length||r.week_start<addDays(bizNow().date,-20)){el.hidden=true;return}
+  const f=Object.entries(r.focus||{});
+  el.innerHTML=`<span class="chtop" aria-hidden="true">🏆</span><span><b>${r.winner==='Tie'?'Store competition: it’s a tie!':esc(r.winner)+' won the store competition'}</b>
+    <small>Week of ${esc(compWeekLabel(r.week_start))} · ${r.ranking.map(x=>`${esc(x.store)} ${pts1(x.total)}`).join(' · ')}</small>
+    ${f.length===1?`<small>Your focus: ${esc(f[0][1])}</small>`:''}</span>`;
+  el.hidden=false;
 }
 
 // ---------- Motivational messages ----------
