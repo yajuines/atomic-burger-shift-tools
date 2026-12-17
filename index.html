@@ -29,6 +29,7 @@ header h1{font-size:34px}
 .hb{display:flex;gap:10px;align-items:center}.hlogo{width:44px;height:44px;border-radius:50%;background:#fff;flex:none}
 header .brand{font-size:13px;opacity:.85}
 header .who{font-size:13px;text-align:right;opacity:.9}
+header .who #whoName{font-weight:700;opacity:1}header .who #whoRole{font-size:12px;contain:inline-size;line-height:1.25;opacity:.85;margin-top:1px}
 header .who button{background:transparent;border:1.5px solid rgba(255,255,255,.6);color:#fff;border-radius:8px;min-height:36px;padding:0 10px;margin-top:4px;font-size:13px;font-weight:600}
 .stores{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:14px 0 0}
 .stores button{min-height:52px;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:12px 12px 0 0;font-weight:700;font-size:16px;border-bottom:0;padding:0 4px;line-height:1.15}
@@ -361,7 +362,7 @@ header .top>.hb{flex:none}
 .storesel select{min-height:36px;height:36px;width:auto;max-width:210px;padding:0 30px 0 32px;font-size:14px;font-weight:600;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235f6670' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;appearance:none;-webkit-appearance:none;cursor:pointer}
 .storesel select:hover{border-color:#c9ced5}
 header .who{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);opacity:1}
-header .who #whoName{display:none}
+header .who #whoName,header .who #whoRole{display:none}
 header .who .whoav{width:32px;height:32px;min-height:32px;margin:0;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600;overflow:hidden;border:0;padding:0;flex:none}
 .whoav img{width:100%;height:100%;object-fit:cover}
 header .who button#signOut{border:1px solid var(--line);color:var(--ink);border-radius:var(--r-sm);min-height:32px;margin:0}
@@ -645,7 +646,7 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
     <div class="top">
       <div class="hb"><img src="logo.png" alt="" width="44" height="44" class="hlogo" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='logo.png?r='+Date.now()}"><div><div class="brand">Atomic Burger Team</div><h1 id="storeTitle">Sign in</h1></div></div>
       <label class="storesel" id="storeSelWrap"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9.5 5.5 5h13L20 9.5"/><path d="M4 9.5h16v1a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0z"/><path d="M5.5 12.5V20h13v-7.5"/></svg><span class="sr">Store</span><select id="storeSel" aria-label="Store"></select></label>
-      <div class="who" id="whoBox" hidden><div id="whoName"></div><button type="button" class="whoav" id="whoAv" aria-label="Your profile and settings" hidden></button><button type="button" id="signOut" hidden>Sign out</button></div>
+      <div class="who" id="whoBox" hidden><div id="whoName"></div><div id="whoRole" hidden></div><button type="button" class="whoav" id="whoAv" aria-label="Your profile and settings" hidden></button><button type="button" id="signOut" hidden>Sign out</button></div>
     </div>
     <div class="stores" role="group" aria-label="Store" id="storeBtns" hidden>
       <button type="button" data-store="Baton Rouge" aria-pressed="false">Baton Rouge</button>
@@ -1126,7 +1127,8 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
         <div class="banner good" id="fmOk" hidden></div>
         <button type="button" class="primary" id="fmNew">＋ New form, survey or poll</button>
         <div id="fmBuild" class="card" hidden>
-          <h2 style="margin-top:0">New</h2>
+          <h2 style="margin-top:0" id="fbHead">New</h2>
+          <p class="hint" id="fbEditNote" hidden></p>
           <div class="seg" id="fbKind"><button type="button" data-v="poll" aria-pressed="true">Poll</button><button type="button" data-v="survey" aria-pressed="false">Survey</button><button type="button" data-v="form" aria-pressed="false">Form</button></div>
           <p class="hint" id="fbKindHint"></p>
           <label class="f" for="fbTitle">Title</label><input id="fbTitle" maxlength="120">
@@ -1145,7 +1147,7 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
           <button type="button" class="primary" id="fbSend">Send</button>
           <button type="button" class="link" id="fbCancel" style="width:100%;margin-top:8px">Cancel</button>
         </div>
-        <h2 class="sech" style="margin-top:24px">Sent</h2><div id="fmSent"></div>
+        <div id="fmSentWrap"><h2 class="sech" style="margin-top:24px">Sent</h2><div id="fmSent"></div></div>
       </section>
       <section id="fmRes" hidden>
         <button type="button" class="link" id="fmResBack">‹ Forms & polls</button>
@@ -1309,7 +1311,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-17.022749';
+const APP_VERSION='2026-12-17.025756';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1473,6 +1475,7 @@ async function route(force,soft){
     profile=data;
   }
   $('#whoName').textContent=profile?.full_name||me.email;
+  {const rl=profile?.status==='active'?((profile.title||'').trim()||ROLE_NAMES[profile.role]||''):'';$('#whoRole').textContent=rl;$('#whoRole').hidden=!rl}
   if(!profile||profile.status!=='active'){
     const st=profile?.status;
     $('#pendTitle').textContent=st==='suspended'?'Access paused':st==='deactivated'?'Access turned off':'Waiting for approval';
@@ -2500,7 +2503,7 @@ async function phSave(inp,B,btn){
 $('#phHomeSave').addEventListener('click',()=>phSave('#phHome','#phHomeB','#phHomeSave'));
 $('#phMoreSave').addEventListener('click',()=>phSave('#phMore','#phMoreB','#phMoreSave'));
 // ---------- Forms, surveys and polls ----------
-let fmMine=[], fmSent=[], fmOpen=null, fmAns={}, fmSubmitting=false, fmBuildId=null, fmSending=false, fmPeople=[], fbQ=[];
+let fmMine=[], fmSent=[], fmOpen=null, fmAns={}, fmSubmitting=false, fmBuildId=null, fmSending=false, fmPeople=[], fbQ=[], fmEditId=null, fmLock=null, fmEditForm=null;
 const KIND={poll:'Poll',survey:'Survey',form:'Form'};
 const QTYPES=[['choice','Pick one'],['multi','Pick any'],['yesno','Yes / No'],['rating','1 to 5 rating'],['short','Short answer'],['long','Long answer']];
 const fmLate=f=>f.deadline&&new Date(f.deadline)<new Date();
@@ -2513,7 +2516,7 @@ async function loadForms(){
   const n=fmMine.filter(fmPending).length; $('#fmCount').textContent=n; $('#fmCount').hidden=!n;
   if(tab==='forms')renderFormsList(); syncNav(); if(tab==='home')renderHome(); if(tab==='tasks')renderTasks(); if(tab==='more')renderMore();
 }
-function fmShowList(){fmOpen=null;$('#fmFill').hidden=true;$('#fmRes').hidden=true;$('#fmListWrap').hidden=false;$('#fmSendWrap').hidden=!can('forms.send');renderFormsList()}
+function fmShowList(){fmOpen=null;if(fmEditId){fbReset();fbEditMode(null);$('#fmBuild').hidden=true;$('#fmNew').hidden=false;fmBuildId=null}$('#fmFill').hidden=true;$('#fmRes').hidden=true;$('#fmListWrap').hidden=false;$('#fmSendWrap').hidden=!can('forms.send');renderFormsList()}
 function renderFormsList(){
   if(fmOpen)return;
   const card=f=>`<button type="button" class="task" data-fm="${f.id}"><span class="tbox" aria-hidden="true">${f.answered_at?'✓':''}</span><span class="tl"><b>${esc(f.title)}</b><small>${esc(KIND[f.kind])} · ${f.answered_at?'Answered '+esc(when(f.answered_at)):f.closed?'Closed':fmLate(f)?'Deadline passed':esc(fmDue(f)||'No deadline')}</small></span><span class="chev" aria-hidden="true">›</span></button>`;
@@ -2574,11 +2577,13 @@ function fbPaint(){
   $('#fbAnonWrap').hidden=k==='form'; $('#fbShowWrap').hidden=k!=='poll'; $('#fbAddQ').hidden=k==='poll'&&fbQ.length>=1;
   $('#fbStoreWrap').hidden=!['store','role'].includes(a); $('#fbRoleWrap').hidden=a!=='role'; $('#fbPeopleWrap').hidden=a!=='people';
   $('#fbQs').innerHTML=fbQ.map((q,i)=>`<div class="qb" data-qi="${i}"><label class="f" style="margin-top:0">Question ${k==='poll'?'':i+1}</label><input data-ql value="${esc(q.label)}" maxlength="200" placeholder="${k==='poll'?'e.g. Which day works for the team meeting?':'Type the question'}">
-    <div class="row2"><div><label class="f">Answer type</label><select data-qtype ${k==='poll'?'disabled':''}>${opts(QTYPES,q.type)}</select></div><label class="check"><input type="checkbox" data-qreq${q.required?' checked':''}> Required</label></div>
-    ${['choice','multi'].includes(q.type)?`<label class="f">Choices (one per line)</label><textarea data-qopts rows="3" placeholder="Option 1&#10;Option 2">${esc((q.options||[]).join('\n'))}</textarea>`:''}
-    ${k==='poll'?'':`<button type="button" class="link" data-qdel>Remove question</button>`}</div>`).join('');
+    <div class="row2"><div><label class="f">Answer type</label><select data-qtype ${k==='poll'||fmLock?.[q.id]?'disabled':''}>${opts(QTYPES,q.type)}</select></div><label class="check"><input type="checkbox" data-qreq${q.required?' checked':''}> Required</label></div>
+    ${['choice','multi'].includes(q.type)?`<label class="f">Choices (one per line)</label><textarea data-qopts rows="3" placeholder="Option 1&#10;Option 2">${esc((q.options||[]).join('\n'))}</textarea>${fmLock?.[q.id]?'<p class="hint" style="margin:4px 0 0">People already answered, so you can add choices but not remove or rename them.</p>':''}`:''}
+    ${k==='poll'||fmLock?.[q.id]?'':`<button type="button" class="link" data-qdel>Remove question</button>`}</div>`).join('');
+  $$('#fbKind button').forEach(b=>b.disabled=!!fmEditId);
+  $('#fbAnon').disabled=!!(fmEditForm&&fmEditForm.responded&&fmEditForm.anonymous);
 }
-['fbKind','fbAud'].forEach(id=>$('#'+id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;segSet(id,b.dataset.v);if(id==='fbKind'&&b.dataset.v==='poll'){fbQ=fbQ.slice(0,1);if(!fbQ.length)fbQ=[{id:'q1',type:'choice',label:'',required:true,options:[]}];fbQ[0].type='choice';fbQ[0].required=true}fbPaint()}));
+['fbKind','fbAud'].forEach(id=>$('#'+id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||(id==='fbKind'&&fmEditId))return;segSet(id,b.dataset.v);if(id==='fbKind'&&b.dataset.v==='poll'){fbQ=fbQ.slice(0,1);if(!fbQ.length)fbQ=[{id:'q1',type:'choice',label:'',required:true,options:[]}];fbQ[0].type='choice';fbQ[0].required=true}fbPaint()}));
 $('#fbQs').addEventListener('input',e=>{const d=e.target.closest('[data-qi]');if(!d)return;const q=fbQ[+d.dataset.qi];
   if(e.target.matches('[data-ql]'))q.label=e.target.value; if(e.target.matches('[data-qopts]'))q.options=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean);
   if(e.target.matches('[data-qreq]'))q.required=e.target.checked; if(e.target.matches('[data-qtype]')){q.type=e.target.value;fbPaint()}});
@@ -2588,14 +2593,42 @@ $('#fbAddQ').addEventListener('click',()=>{fbQ.push({id:'q'+(Date.now()%1e7)+fbQ
 $('#fmNew').addEventListener('click',async()=>{
   $('#fmOk').hidden=true; $('#fmNew').hidden=true; $('#fmBuild').hidden=false; fmBuildId=uuid();
   fbQ=[{id:'q1',type:'choice',label:'',required:true,options:[]}]; segSet('fbKind','poll'); segSet('fbAud','everyone');
+  fbEditMode(null);
   $('#fbStore').innerHTML=opts(STORES.map(x=>[x,x]),store||STORES[0]);
-  const r=await sb.rpc('task_people').then(x=>x,()=>({error:true}));
-  const ppl=!r.error&&r.data?r.data:(typeof staff!=='undefined'?staff:[]);
-  $('#fbPeople').innerHTML=ppl.filter(p=>p.id!==me.id).map(p=>`<label class="check"><input type="checkbox" data-fbp="${esc(p.id)}"> ${esc(p.full_name)}</label>`).join('')||'<p class="hint">No one yet.</p>';
+  await fbLoadPeople([]);
   fbPaint(); $('#fbTitle').focus();
 });
+async function fbLoadPeople(sel){
+  const r=await sb.rpc('task_people').then(x=>x,()=>({error:true}));
+  const ppl=!r.error&&r.data?r.data:(typeof staff!=='undefined'?staff:[]);
+  $('#fbPeople').innerHTML=ppl.filter(p=>p.id!==me.id).map(p=>`<label class="check"><input type="checkbox" data-fbp="${esc(p.id)}"${sel.includes(p.id)?' checked':''}> ${esc(p.full_name)}</label>`).join('')||'<p class="hint">No one yet.</p>';
+}
+// Edit mode: f is the form from form_for_edit, or null for a new one
+function fbEditMode(f){
+  fmEditForm=f; fmEditId=f?f.id:null;
+  fmLock=f&&f.responded?Object.fromEntries(f.questions.map(q=>[q.id,q.options||[]])):null;
+  $('#fbHead').textContent=f?`Edit ${KIND[f.kind].toLowerCase()}`:'New';
+  $('#fbEditNote').hidden=!f; if(f)$('#fbEditNote').textContent=f.responded?`${f.responded} ${f.responded===1?'person has':'people have'} answered. Their answers stay as they are. Saving doesn’t send a new notification.`:'No one has answered yet. Saving doesn’t send a new notification.';
+  $('#fbSend').textContent=f?'Save changes':'Send';
+  $('#fmSentWrap').hidden=!!f;
+}
+const dtLocal=iso=>{if(!iso)return '';const d=new Date(iso),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
+async function fmEdit(id){
+  const {data:f,error}=await sb.rpc('form_for_edit',{p_form:id}).then(x=>x,()=>({error:true}));
+  if(error||!f){banner($('#fmResFail'),error&&error.code==='PGRST202'?'Editing isn’t set up yet. Run forms_edit.sql in Supabase, then try again.':'Couldn’t open this for editing. Check your connection and try again.','bad');return}
+  $('#fmRes').hidden=true; $('#fmListWrap').hidden=true; $('#fmSendWrap').hidden=false; $('#fmOk').hidden=true; $('#fmNew').hidden=true; $('#fmBuild').hidden=false; $('#fbFail').hidden=true;
+  fbEditMode(f); fmBuildId=f.id;
+  $('#fbTitle').value=f.title; $('#fbDesc').value=f.description||''; $('#fbDeadline').value=dtLocal(f.deadline);
+  $('#fbAnon').checked=!!f.anonymous; $('#fbShow').checked=!!f.show_results;
+  fbQ=f.questions.map(q=>({id:q.id,type:q.type,label:q.label,required:!!q.required,options:[...(q.options||[])]}));
+  segSet('fbKind',f.kind); segSet('fbAud',f.audience);
+  $('#fbStore').innerHTML=opts(STORES.map(x=>[x,x]),f.store||store||STORES[0]);
+  if(f.role)$('#fbRole').value=f.role;
+  await fbLoadPeople(f.people||[]);
+  fbPaint(); window.scrollTo(0,0);
+}
 function fbReset(){$('#fbTitle').value='';$('#fbDesc').value='';$('#fbDeadline').value='';$('#fbAnon').checked=false;$('#fbShow').checked=true;$('#fbFail').hidden=true;fbQ=[]}
-$('#fbCancel').addEventListener('click',()=>{$('#fmBuild').hidden=true;$('#fmNew').hidden=false;fbReset();fmBuildId=null});
+$('#fbCancel').addEventListener('click',()=>{const ed=fmEditId;$('#fmBuild').hidden=true;$('#fmNew').hidden=false;fbReset();fmBuildId=null;fbEditMode(null);if(ed){$('#fmSendWrap').hidden=true;fmResults(ed)}});
 $('#fbSend').addEventListener('click',async()=>{
   if(fmSending||!fmBuildId)return;
   const k=segVal('fbKind'), a=segVal('fbAud'), title=$('#fbTitle').value.trim()||(k==='poll'&&fbQ[0]?.label.trim())||'';
@@ -2603,20 +2636,29 @@ $('#fbSend').addEventListener('click',async()=>{
   const bad=m=>banner($('#fbFail'),m,'bad');
   if(!title)return bad('Add a title.');
   if(!fbQ.length)return bad('Add at least one question.');
-  for(const q of fbQ){if(!q.label.trim())return bad('Every question needs a question.');if(['choice','multi'].includes(q.type)&&(q.options||[]).length<2)return bad(`Give "${q.label}" at least two choices.`)}
+  for(const q of fbQ){if(!q.label.trim())return bad('Every question needs a question.');if(['choice','multi'].includes(q.type)&&(q.options||[]).length<2)return bad(`Give "${q.label}" at least two choices.`);
+    const gone=fmLock?.[q.id]?.filter(o=>!(q.options||[]).includes(o))||[];if(['choice','multi'].includes(q.type)&&gone.length)return bad(`People already picked from "${q.label}", so "${gone[0]}" can’t be removed or renamed. You can add new choices.`)}
   if(a==='people'&&!people.length)return bad('Pick at least one person.');
   const dl=$('#fbDeadline').value?new Date($('#fbDeadline').value):null;
-  if(dl&&dl<new Date())return bad('The deadline has already passed.');
-  fmSending=true; const b=$('#fbSend'); b.disabled=true; b.textContent='Sending…'; $('#fbFail').hidden=true;
-  try{const {error}=await withTimeout(sb.rpc('create_form',{p_id:fmBuildId,p_kind:k,p_title:title,p_description:$('#fbDesc').value.trim(),
+  const ed=fmEditId, same=!!(ed&&dl&&fmEditForm.deadline&&Math.abs(dl-new Date(fmEditForm.deadline))<60000);
+  if(dl&&dl<new Date()&&!same)return bad('The deadline has already passed.');
+  fmSending=true; const b=$('#fbSend'); b.disabled=true; b.textContent=ed?'Saving…':'Sending…'; $('#fbFail').hidden=true;
+  try{if(ed){const {error}=await withTimeout(sb.rpc('update_form',{p_form:ed,p_title:title,p_description:$('#fbDesc').value.trim(),
+      p_questions:fbQ.map(q=>({id:q.id,type:q.type,label:q.label.trim(),required:!!q.required,options:['choice','multi'].includes(q.type)?q.options:[]})),
+      p_audience:a,p_store:['store','role'].includes(a)?$('#fbStore').value:null,p_role:a==='role'?$('#fbRole').value:null,p_people:a==='people'?people:[],
+      p_deadline:same?fmEditForm.deadline:dl?dl.toISOString():null,p_anonymous:$('#fbAnon').checked,p_show_results:$('#fbShow').checked}),20000);
+    if(error)throw error;
+    $('#fmBuild').hidden=true; $('#fmNew').hidden=false; fbReset(); fmBuildId=null; fbEditMode(null); $('#fmSendWrap').hidden=true;
+    await fmResults(ed); banner($('#fmResFail'),'✓ Changes saved.','good'); loadForms(); return}
+    const {error}=await withTimeout(sb.rpc('create_form',{p_id:fmBuildId,p_kind:k,p_title:title,p_description:$('#fbDesc').value.trim(),
       p_questions:fbQ.map(q=>({id:q.id,type:q.type,label:q.label.trim(),required:!!q.required,options:['choice','multi'].includes(q.type)?q.options:[]})),
       p_audience:a,p_store:['store','role'].includes(a)?$('#fbStore').value:null,p_role:a==='role'?$('#fbRole').value:null,p_people:a==='people'?people:[],
       p_deadline:dl?dl.toISOString():null,p_anonymous:$('#fbAnon').checked,p_show_results:$('#fbShow').checked}),20000);
     if(error)throw error;
     banner($('#fmOk'),`✓ ${KIND[k]} sent. Everyone it went to gets a notification.`,'good');
     $('#fmBuild').hidden=true; $('#fmNew').hidden=false; fbReset(); fmBuildId=null; loadForms();
-  }catch(err){bad('Not sent. '+(err&&err.message&&!/fetch|network|timed out/i.test(err.message)?err.message:'Check your connection and try again. Your form is still here.'))}
-  finally{fmSending=false;b.disabled=false;b.textContent='Send'}
+  }catch(err){bad((fmEditId?'Not saved. ':'Not sent. ')+(err&&err.code==='PGRST202'?'Editing isn’t set up yet. Run forms_edit.sql in Supabase.':err&&err.message&&!/fetch|network|timed out/i.test(err.message)?err.message:'Check your connection and try again. Your changes are still here.'))}
+  finally{fmSending=false;b.disabled=false;b.textContent=fmEditId?'Save changes':'Send'}
 });
 // results
 async function fmResults(id){
@@ -2634,10 +2676,13 @@ async function fmResults(id){
   const who=f.anonymous?'':`<section class="card"><h3 style="margin-top:0">Who answered</h3>${R.map(r=>`<div>✓ ${esc(r.name)} <small class="pe">· ${esc(when(r.at))}</small></div>`).join('')||'<p class="hint">No one yet.</p>'}
     <h3>Still waiting on</h3>${(data.waiting||[]).length?(data.waiting||[]).map(x=>`<div>${esc(x)}</div>`).join(''):'<p class="hint">Everyone has answered.</p>'}</section>`;
   $('#fmResBody').innerHTML=`<h2 style="margin:4px 0">${esc(f.title)}</h2><p class="hint" style="margin-top:0">${esc(KIND[f.kind])} · ${n} answered · ${data.waiting_count} waiting${f.deadline?' · '+esc(fmDue(f)):''}${f.anonymous?' · Anonymous':''}${f.closed?' · Closed':''}</p>
+    <div class="banner" id="fmResFail" hidden role="status"></div>
+    <button type="button" class="primary" id="fmEditBtn" data-id="${f.id}" style="width:100%;margin-bottom:10px">Edit</button>
     ${q}${who}<button type="button" class="ghost" id="fmClose" data-id="${f.id}" data-closed="${f.closed?1:0}" style="width:100%">${f.closed?'Reopen':'Close it now'}</button>`;
 }
 $('#fmResBack').addEventListener('click',()=>{fmShowList();loadForms();window.scrollTo(0,0)});
-$('#fmResBody').addEventListener('click',async e=>{const b=e.target.closest('#fmClose');if(!b)return;b.disabled=true;await sb.rpc('close_form',{p_form:b.dataset.id,p_closed:b.dataset.closed!=='1'}).then(x=>x,()=>0);fmResults(b.dataset.id)});
+$('#fmResBody').addEventListener('click',async e=>{const eb=e.target.closest('#fmEditBtn');if(eb){if(eb.disabled)return;eb.disabled=true;eb.textContent='Opening…';await fmEdit(eb.dataset.id);eb.disabled=false;eb.textContent='Edit';return}
+  const b=e.target.closest('#fmClose');if(!b)return;b.disabled=true;await sb.rpc('close_form',{p_form:b.dataset.id,p_closed:b.dataset.closed!=='1'}).then(x=>x,()=>0);fmResults(b.dataset.id)});
 // ---------- First-time welcome ----------
 let welI=0, welPages=[];
 const welKey=()=>`ab.welcome.${me.id}`;
@@ -3892,6 +3937,7 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+  ['2026-12-17','You can now edit a form, survey or poll after sending it: open it under Sent and tap Edit. Answers people already gave are kept.','admin'],
   ['2026-12-16','New CPK walkthrough: the GM rates Clean, Pretty, Kind items on a shift visit, results go privately to the shift lead, and Needs Attention items become follow-ups. AM shift reports now have a CPK checked box.'],
   ['2026-12-16','Staff now get a random motivational message once during their scheduled shift. Owner and GMs can edit the messages in Settings.'],
   ['2026-12-16','Managers now have a Request from commissary button right on Home.'],

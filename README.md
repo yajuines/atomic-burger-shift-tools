@@ -34,6 +34,8 @@ Run `roles.sql`, then `rbac.sql`, then `writeups.sql`, after `schema.sql`. All r
 | Change roles, stores, permissions | Yes | Yes (not Owners or GMs) | No | No | No |
 | Audit log | Yes | No | No | No | No |
 
+**Job titles:** the top of the app shows each person's role under their name. To show a custom title instead (like "Director of Operations"), run `title.sql` once, then set it in SQL Editor: `update public.profiles set title = 'Director of Operations' where email = 'you@example.com';`. A title is display only and doesn't change anyone's access.
+
 - Owners and GMs can allow or block single permissions for any person they manage (People > Edit > Custom permissions). Nobody can grant a permission they don't have.
 - Nobody can change their own access. Only an Owner can create or change Owner and GM accounts.
 - Suspending or deactivating someone cuts off everything immediately.
@@ -114,6 +116,8 @@ their stores' staff list with numbers; Owners and GMs see everyone. Crew can't s
 Run `forms.sql` in the Supabase SQL Editor. Owners and GMs send them from More → Forms & polls
 to everyone, a store, a role at a store, or chosen people, with an optional deadline
 (a reminder goes out about 24 hours before). Staff see only what was sent to them.
+
+**Editing after sending:** run `forms_edit.sql` once (after `forms.sql`). Then open a form under Sent and tap **Edit** to change the title, note, questions, choices, who it goes to or the deadline. Once anyone has answered, existing questions and choices can't be removed or renamed (new ones can be added) and an anonymous survey stays anonymous. Editing doesn't send a new notification.
 Anonymous surveys never show who said what.
 
 ## Veterans store
