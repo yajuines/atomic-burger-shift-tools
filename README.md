@@ -127,21 +127,37 @@ and run it again.
 Run `avatars.sql` in the Supabase SQL Editor. Everyone sets their own photo from More (tap the circle by
 their name). Approved staff see coworkers' photos in People, Working today and chats.
 
-## Personal employee files
-Run `personalfiles.sql` once in the Supabase SQL editor (after `rbac.sql` and `writeups.sql`).
+## Personnel files (People & HR)
+Run `personnel.sql` once in the Supabase SQL editor, after `rbac.sql`, `writeups.sql`, `attendance.sql`, `perf.sql`,
+`training_modules.sql`, `stars.sql`, `positions.sql` and `notify.sql`. Safe to run again.
 
-In **People**, tap **📁 File** on anyone to open their private file: hire date, birthday, home address,
-emergency contact, pay rate and notes, plus uploaded documents (photos, PDFs or Word files up to 10 MB,
-tagged ID, Tax or payroll, Certification, Signed form, Write-up or note, or Other).
+**More → People & HR → Personnel files** (or **📁 File** on anyone in People) is the digital filing cabinet:
+- **Header:** name, role and positions, store(s), employee ID, status, hire date and tenure, birthday and age (flags minors), phone and email.
+- **Information checklist:** what's missing for that person. The list shows everyone's progress, with a "Missing items only" filter.
+  Default checklist: employee ID, date of birth, phone, home address, emergency contact, hire date, position, store, current pay rate,
+  pay verified in the last 90 days, job application, handbook acknowledgment, uniform issued, plus a current minor work certificate
+  for anyone under 18 and a separation record for anyone deactivated.
+- **Ask for missing info:** pick the items, and the employee gets a notification and a short form on Home with just those items
+  (date of birth, phone, address, personal email, emergency contact, or a document photo). They never see the rest of their file.
+  What they send goes straight into the file and you're notified.
+- **Personal and employment info, emergency contacts, uniform history, separation record:** entered by management.
+- **Compensation (confidential):** current hourly rate or salary, full history with effective dates, reasons, who approved and who
+  entered each change, and when the rate was last verified. Entries can't be edited; fix mistakes with a "Correction" entry.
+  The app has no Toast payroll connection, so rates are entered by hand and marked "Verified in Toast today".
+- **Employment documents:** photos, PDFs or Word files up to 10 MB, with optional expiry dates (minor certificates, food safety).
+- **Pulled in automatically:** write-ups, attendance points, training modules and station sign-offs, quality checks and
+  observations, and Gold Stars.
+- **Not stored here (Toast keeps them):** Social Security numbers, tax forms, bank and direct deposit details, pay stubs.
 
 | | Owner | General Manager | Everyone else |
 |---|---|---|---|
-| Open, edit and upload to files | Everyone's | Lead Managers, Shift Managers, Crew, Commissary | No |
-| See their own file | Yes | No | No |
+| Open and edit personnel files | Everyone, every store | Lead Managers, Shift Managers, Crew and Commissary at Baton Rouge and Prairieville | No |
+| See their own file | Yes | No | No (they only see a request's form) |
 
-- The rule is tied to the role, not a custom permission, so it can't be granted to anyone below GM.
-- Documents live in a private storage bucket (`employee-files`) and open through links that expire after an hour.
-- Every save, upload and removal is recorded in the audit log. Files stay when someone is deactivated.
+- A GM's access covers Baton Rouge and Prairieville, or only the one of those ticked on their account. Never Veterans.
+- Tied to the role, not a custom permission, so it can't be granted to anyone below GM.
+- Documents live in a private storage bucket (`personnel-files`) and open through links that expire after an hour.
+- Every change is recorded in the audit log.
 
 ## Invite by email
 Run `invites.sql` once in the Supabase SQL editor. Owners and GMs then see **✉️ Invite by email** at the top of People:
