@@ -135,6 +135,28 @@ textarea{min-height:90px;resize:vertical}
 .permrow{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
 .permrow .pe{color:var(--mute);font-size:13px}
 .editor{width:100%;border-top:1px dashed var(--line);margin-top:8px;padding-top:4px}
+.hrrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 0;min-height:64px;color:inherit;font:inherit;cursor:pointer}.hrrow:first-child{border-top:0}
+.hrrt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.hrrt small{color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.hrbar{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}.hrbar i{display:block;height:100%;background:#2e9e5b}
+small.hrmiss,.hrmiss{color:var(--out);font-weight:600}small.hrok,.hrok{color:#2e7d4f;font-weight:600}
+.hrtog{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
+.hrhead{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}.hrhead>div{flex:1;min-width:0}.hrstore{display:inline-block;margin:4px 0;padding:2px 10px;border-radius:999px;background:var(--store,#1a1817);color:var(--store-ink,#fff);font-size:13px;font-weight:700}
+.hrfacts{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:4px 0 0}.hrfacts dt{font-size:12px;color:var(--mute)}.hrfacts dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.hrsec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:44px}.hrsec>summary::-webkit-details-marker{display:none}
+.hrsec>summary:after{content:'›';font-size:22px;color:var(--mute);transition:transform .15s}.hrsec[open]>summary:after{transform:rotate(90deg)}
+.hrsec>summary span{display:flex;flex-direction:column}.hrsec>summary small{color:var(--mute);font-size:13px;font-weight:400}
+.hrin{border-top:1px solid var(--line);margin-top:8px;padding-top:4px}.hrin h4{margin:14px 0 4px;font-size:15px}
+.hrchk{list-style:none;padding:0;margin:6px 0}.hrchk li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.hrchk li:first-child{border-top:0}
+.hrchk li>span{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff}.hrchk li.y>span{background:#2e9e5b}.hrchk li.n>span{background:var(--out)}
+.hrchk li small{margin-left:auto;color:var(--mute);font-size:12px}.hrchk li.n{font-weight:600}
+.hritem{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.hritem>div:first-child{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.hritem .acts{display:flex;gap:8px}
+.hrlink{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;text-decoration:none;color:inherit;cursor:pointer}.hrpick{width:100%;box-sizing:border-box}
+.hrform{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px}.hrform input[type=tel]{width:100%}
+.hradd{width:100%;margin-top:10px}.hrsave{margin-top:10px;min-height:48px;width:100%}
+.hrpay{display:grid;grid-template-columns:1fr;gap:10px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}.hrpay>div{display:flex;flex-direction:column;gap:4px}.hrpay b{font-size:24px}.hrpay small{color:var(--mute)}
+.hrreq{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;margin-top:8px}.hrreq.open{background:#fff7e6;border:1px solid #f3d19b}.hrreq.done{background:#eef8f1;border:1px solid #b9e2c6}.hrreq small{color:var(--mute)}.hrreq .link{align-self:flex-start}
+#hrReqCard input[type=tel]{width:100%}
 .checks{display:flex;gap:16px;flex-wrap:wrap}
 details.perms{margin-top:12px}details.perms summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
 .sech{font-size:22px;margin:16px 0 8px}
@@ -721,6 +743,7 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
         <div class="hirow"><div><h2 id="hiText">Hi!</h2><p id="hiDate"></p></div><span class="dashrole" id="dashRole"></span></div>
         <p class="line" id="hiLine"></p>
       </section>
+      <section class="card" id="hrReqCard" hidden aria-label="Info needed for your employee file"></section>
       <section class="card attcard" id="attCard" hidden aria-label="Today's shift"></section>
       <section class="kpis" id="kpis" aria-label="Today at a glance" hidden></section>
       <button type="button" class="homeshift" id="homeCpk" data-go="cpk" data-cpknew="1" hidden></button>
@@ -831,6 +854,7 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
       <button type="button" data-tab="people" hidden>People<span class="badge" id="pendingCount" hidden></span></button>
       <button type="button" data-tab="audit" hidden>Audit log</button>
       <button type="button" data-tab="motivate" hidden>Motivational messages</button>
+      <button type="button" data-tab="hr" hidden>Personnel files</button>
       <button type="button" data-tab="cpk" hidden>CPK walkthroughs<span class="badge" id="cpkCount" hidden></span></button>
       <button type="button" data-tab="attendance" hidden>Attendance</button>
       <button type="button" data-tab="comm" hidden>Commissary</button>
@@ -1269,6 +1293,7 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
     </div>
 
     <div id="view-cpk" hidden><div id="cpkBody"></div></div>
+    <div id="view-hr" hidden><div id="hrBody"></div></div>
     <div id="view-motivate" hidden>
       <p class="hint">Each person gets one of these at a random time during their scheduled Homebase shift, at most once a day. Nobody gets one on a day off. Write {name} to use their first name.</p>
       <section class="card">
@@ -1309,7 +1334,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-17.022749';
+const APP_VERSION='2026-12-17.032204';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1452,7 +1477,7 @@ $('#npGo').addEventListener('click',async()=>{
   try{const {error}=await sb.auth.updateUser({password:pw});if(error)throw error;recovering=false;banner($('#globalMsg'),'Password saved.','good');route()}
   catch(err){banner(B,friendly(err),'bad')} finally{$('#npGo').disabled=false}
 });
-$('#signOut').addEventListener('click',async()=>{stopComms();await dropPush();['#wofStore','#rpfStore','#sfStore','#sfEmp'].forEach(x=>$(x).innerHTML='');$$('.tabs .badge').forEach(b=>{b.hidden=true;b.textContent=''});stars=[];starTargets=[];star=null;shiftsMine=[];shiftsStore=[];shStatus=null;tkMine=[];tkAll=[];tkPeople=[];tkState={};spData=null;$('#spWrap').hidden=true;$('#spHome').hidden=true;fmMine=[];fmSent=[];fmOpen=null;['#fmSent','#fmTodo','#fmDone','#fmResBody','#fmQs','#tkAll','#tkMine','#shDays','#shMine','#mcLog','#mcList'].forEach(x=>{const e=$(x);if(e)e.innerHTML=''});$('#fmBuild').hidden=true;$('#fmNew').hidden=false;$('#fmOk').hidden=true;$('#tkfStore').innerHTML='';$('#tkStore').innerHTML='';$('#tkfDate').value='';$('#tkForm').hidden=true;$('#tkNew').hidden=false;$('#tkOk').hidden=true;$('#shStore').innerHTML='';$('#homeShift').hidden=true;$('#homeCrew').hidden=true;if('clearAppBadge' in navigator)navigator.clearAppBadge().catch(()=>{});badgeLast=-1;if('caches' in window)caches.delete('ab-badge').catch(()=>{});avMap={};avAt=0;avOpen=false;$('#homeCrewBody').innerHTML='';$('#welcome').hidden=true;$('#phoneEdit').hidden=true;$('#phoneCard').hidden=true;$('#sfMonth').value='';$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='home';route()});
+$('#signOut').addEventListener('click',async()=>{stopComms();hr.emp=null;hr.file=null;hr.list=null;hr.d=null;hrMy.req=null;hrMy.done=false;await dropPush();['#wofStore','#rpfStore','#sfStore','#sfEmp'].forEach(x=>$(x).innerHTML='');$$('.tabs .badge').forEach(b=>{b.hidden=true;b.textContent=''});stars=[];starTargets=[];star=null;shiftsMine=[];shiftsStore=[];shStatus=null;tkMine=[];tkAll=[];tkPeople=[];tkState={};spData=null;$('#spWrap').hidden=true;$('#spHome').hidden=true;fmMine=[];fmSent=[];fmOpen=null;['#fmSent','#fmTodo','#fmDone','#fmResBody','#fmQs','#tkAll','#tkMine','#shDays','#shMine','#mcLog','#mcList'].forEach(x=>{const e=$(x);if(e)e.innerHTML=''});$('#fmBuild').hidden=true;$('#fmNew').hidden=false;$('#fmOk').hidden=true;$('#tkfStore').innerHTML='';$('#tkStore').innerHTML='';$('#tkfDate').value='';$('#tkForm').hidden=true;$('#tkNew').hidden=false;$('#tkOk').hidden=true;$('#shStore').innerHTML='';$('#homeShift').hidden=true;$('#homeCrew').hidden=true;if('clearAppBadge' in navigator)navigator.clearAppBadge().catch(()=>{});badgeLast=-1;if('caches' in window)caches.delete('ab-badge').catch(()=>{});avMap={};avAt=0;avOpen=false;$('#homeCrewBody').innerHTML='';$('#welcome').hidden=true;$('#phoneEdit').hidden=true;$('#phoneCard').hidden=true;$('#sfMonth').value='';$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='home';route()});
 $('#checkAgain').addEventListener('click',()=>route(true));
 
 sb.auth.onAuthStateChange((ev,session)=>{
@@ -1490,6 +1515,7 @@ async function route(force,soft){
   const TAB_PERM={writeups:['announcements.read','writeups.document','writeups.recommend','writeups.issue'],prep:['prep.record'],saved:['prep.view'],news:['announcements.read'],msgs:['messages.send','messages.read_all'],people:['people.view','people.manage'],attendance:['attendance.manage'],cpk:['cpk.walk','reports.submit'],comm:['commissary.work','commissary.request','commissary.admin'],cchat:['commissary.work','commissary.request'],ctasks:['commissary.work','commissary.admin'],chome:['commissary.work'],audit:['audit.view'],team:['perf.manage'],reports:['reports.submit','reports.review'],workorders:['workorders.submit','workorders.manage']};
   $$('.tabs [data-tab]').forEach(b=>b.hidden=!(TAB_PERM[b.dataset.tab]||[]).some(can));
   $('.tabs [data-tab="motivate"]').hidden=!(['owner','gm'].includes(profile?.role)&&profile?.status==='active');
+  $('.tabs [data-tab="hr"]').hidden=!hrOK(); hrMyLoad();
   if(can('people.manage'))loadPeople();
   loadWriteups(); $('#wuDate').value=$('#wuDate').value||bizNow().date; $('#wuDate').max=local().date;
   if(!$('#wuCat').options.length){$('#wuCat').innerHTML=opts([['','Pick one'],...WU_CATS.map(x=>[x,x])],'');$('#wuLevel').innerHTML=opts([['','Pick one'],...WU_LEVELS.map(x=>[x,x])],'')}
@@ -2007,7 +2033,7 @@ const ICON={
   help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.5M12 17h.01"/>',
   bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
   out:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h9"/>'};
-ICON.motivate=ICON.stars; ICON.cpk=ICON.tasks; ICON.chome=ICON.home; ICON.cchat=ICON.msgs; ICON.ctasks=ICON.tasks;
+ICON.motivate=ICON.stars; ICON.hr=ICON.people; ICON.cpk=ICON.tasks; ICON.chome=ICON.home; ICON.cchat=ICON.msgs; ICON.ctasks=ICON.tasks;
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]||''}</svg>`;
 const MORE_ITEMS=[
   ['cpk','CPK walkthroughs','Clean, Pretty, Kind visits and follow-ups'],
@@ -2021,14 +2047,14 @@ const MORE_ITEMS=[
   ['stars','Gold Stars','Your stars and recognition'],
   ['prep','Prep tracker','Record prep and see saved entries'],
   ['reports','Shift reports','Submit and review end-of-shift reports'],['workorders','Work orders','Maintenance, supplies and tech requests'],
-  ['writeups','Write-ups',''],['attendance','Attendance','Late notices, points and alerts'],['comm','Commissary','Product requests, concerns and updates'],['cchat','Commissary chat','Message the commissary'],['ctasks','Commissary tasks','Logs, checklists and history'],['people','People','Approve staff, roles and stores'],['audit','Audit log','Every access change, with who and when'],
+  ['writeups','Write-ups',''],['attendance','Attendance','Late notices, points and alerts'],['comm','Commissary','Product requests, concerns and updates'],['cchat','Commissary chat','Message the commissary'],['ctasks','Commissary tasks','Logs, checklists and history'],['people','People','Approve staff, roles and stores'],['hr','Personnel files','Employee files, pay history and missing info'],['audit','Audit log','Every access change, with who and when'],
   ['updates','What’s new','Every update to the app']];
 const MORE_GROUPS=[
   ['g-sched','My Schedule','schedule','Your shifts and the store calendar',['schedule','calendar']],
   ['g-train','Training','training','Modules, lessons and sign-offs',['training']],
   ['g-perf','Performance','perf','Your progress, team and Gold Stars',['perf','team','stars']],
   ['g-ops','Store Operations','ops','Prep, shift reports, work orders, commissary and forms',['prep','reports','cpk','workorders','comm','cchat','ctasks','forms']],
-  ['g-team','Team Management','people','People, write-ups, attendance and audit log',['people','writeups','attendance','audit']],
+  ['g-team','People & HR','people','People, personnel files, write-ups, attendance and audit log',['people','hr','writeups','attendance','audit']],
   ['g-new','What’s New','updates','Every update to the app',['updates']],
   ['g-set','Settings & Profile','gear','Photo, phone, notifications and sign out',[]]];
 const SEG={prep:['prep','saved'],saved:['prep','saved'],perf:['perf','team','stars'],team:['perf','team','stars'],stars:['perf','team','stars']};
@@ -2775,9 +2801,9 @@ function setTab(t){
   if(!tabOK(t))t='home';
   tab=t; if(!location.hash||/^#[a-z]+$/.test(location.hash))try{history.replaceState(null,'','#'+t)}catch{}
   $$('.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit'; $('#view-motivate').hidden=t!=='motivate'; $('#view-cpk').hidden=t!=='cpk'; $('#view-attendance').hidden=t!=='attendance'; ['chome','comm','cchat','ctasks'].forEach(k=>{$('#view-'+k).hidden=t!==k});
+  $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit'; $('#view-motivate').hidden=t!=='motivate'; $('#view-cpk').hidden=t!=='cpk'; $('#view-hr').hidden=t!=='hr'; $('#view-attendance').hidden=t!=='attendance'; ['chome','comm','cchat','ctasks'].forEach(k=>{$('#view-'+k).hidden=t!==k});
   $('#view-news').hidden=t!=='news'; $('#view-home').hidden=t!=='home'; $('#view-tasks').hidden=t!=='tasks'; $('#view-more').hidden=t!=='more'; $('#view-stars').hidden=t!=='stars'; $('#view-schedule').hidden=t!=='schedule'; $('#view-forms').hidden=t!=='forms'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs'; $('#view-perf').hidden=t!=='perf'; $('#view-training').hidden=t!=='training'; $('#view-updates').hidden=t!=='updates'; $('#view-calendar').hidden=t!=='calendar'; $('#view-team').hidden=t!=='team';
-  if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='motivate')mvLoad(); if(t==='cpk')cpkLoad(); if(t==='home'){renderHome();loadTasks()} if(t==='tasks'){renderTasks();loadTasks()} if(t==='more')renderMore(); if(t==='stars'){renderStars();ls.set(starSeenKey(),new Date().toISOString());$('#starCount').hidden=true;loadStars()} syncNav(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!can('workorders.submit')||!$('#woForm').hidden;loadWorkOrders()}
+  if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='motivate')mvLoad(); if(t==='cpk')cpkLoad(); if(t==='hr')hrLoad(); if(t==='home'){renderHome();loadTasks()} if(t==='tasks'){renderTasks();loadTasks()} if(t==='more')renderMore(); if(t==='stars'){renderStars();ls.set(starSeenKey(),new Date().toISOString());$('#starCount').hidden=true;loadStars()} syncNav(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!can('workorders.submit')||!$('#woForm').hidden;loadWorkOrders()}
   if(t==='news'){markSeen('news');renderNews();loadNews();if(newsExtrasOn)markNewsRead()}
   if(t==='schedule'){renderSchedule();loadShifts(true)}
   if(t==='forms'){fmShowList();loadForms()}
@@ -2950,6 +2976,7 @@ function stopComms(){if(live&&sb.removeChannel)sb.removeChannel(live);live=null;
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&profile?.status==='active'){route(true,true)}});
 // Background refresh: update counts and lists without touching a form someone is filling in.
 function softRefresh(){
+  hrMyLoad();
   const typing=document.activeElement&&document.activeElement.matches('input,textarea,select,[contenteditable]');
   if(tab!=='reports'&&(can('reports.submit')||can('reports.review')))loadReports();
   if(tab!=='workorders'&&(can('workorders.submit')||can('workorders.manage')))loadWorkOrders();
@@ -3892,6 +3919,7 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+  ['2026-12-17','New Personnel files under People & HR: one digital file per employee with personal info, age and tenure, emergency contacts, a confidential pay history, documents, uniforms, separation records, and their write-ups, attendance, training, performance and Gold Stars pulled in automatically. A checklist shows what’s missing, and you can ask the employee to fill it in. Owner and GMs only.','admin'],
   ['2026-12-16','New CPK walkthrough: the GM rates Clean, Pretty, Kind items on a shift visit, results go privately to the shift lead, and Needs Attention items become follow-ups. AM shift reports now have a CPK checked box.'],
   ['2026-12-16','Staff now get a random motivational message once during their scheduled shift. Owner and GMs can edit the messages in Settings.'],
   ['2026-12-16','Managers now have a Request from commissary button right on Home.'],
@@ -5054,7 +5082,7 @@ function renderPeople(){
       ${(p.positions||[]).length?`<div>${p.positions.map(x=>`<span class="pos ${esc(x)}">${esc(x)}</span>`).join('')}</div>`:''}
       ${p.phone?`<div class="pe"><a href="tel:${esc(p.phone.replace(/\D/g,''))}">${esc(p.phone)}</a></div>`:''}
       <div class="pe">${esc(p.email||'')}${(p.perm_grants||[]).length||(p.perm_denies||[]).length?' · custom permissions':''}</div></div></div>
-      ${canEdit(p)||(can('stars.award')&&p.status==='active'&&p.id!==me.id)?`<div class="acts">${can('stars.award')&&p.status==='active'&&p.id!==me.id?`<button type="button" class="ghost givestar" data-star="${esc(p.id)}">★ Give star</button>`:''}${canEdit(p)?`<button type="button" class="ghost" data-edit="${esc(p.id)}">${p.status==='pending'?'Review':'Edit'}</button>`:''}</div>`:''}
+      ${canEdit(p)||canFile(p)||(can('stars.award')&&p.status==='active'&&p.id!==me.id)?`<div class="acts">${can('stars.award')&&p.status==='active'&&p.id!==me.id?`<button type="button" class="ghost givestar" data-star="${esc(p.id)}">★ Give star</button>`:''}${canFile(p)&&p.status!=='pending'?`<button type="button" class="ghost" data-hrgo="${esc(p.id)}">📁 File</button>`:''}${canEdit(p)?`<button type="button" class="ghost" data-edit="${esc(p.id)}">${p.status==='pending'?'Review':'Edit'}</button>`:''}</div>`:''}
       ${editing===p.id?editorHTML(p):''}
     </div>`;
   const groups=[['Waiting for approval',pend],['Active',here.filter(p=>p.status==='active')],['Suspended or deactivated',here.filter(p=>['suspended','deactivated'].includes(p.status))]];
@@ -5107,6 +5135,384 @@ $('#peopleList').addEventListener('click',async e=>{
     if(r.error){sv.disabled=false;sv.textContent='Save';banner(B,'Access saved, but positions weren’t: '+friendly(r.error),'bad');loadPeople();return}
   }
   editing=null; banner($('#globalMsg'),`Saved ${p.full_name||'changes'}.`,'good'); loadPeople();
+});
+
+// ---------- Personnel files (People & HR). Owner: everyone. GM: staff below GM at Baton Rouge and Prairieville. ----------
+// The database enforces the same rule (personnel.sql); this only decides what to show.
+const hr={emp:null,list:null,listErr:null,store:'all',q:'',missing:false,former:false,file:null,fileErr:null,urls:{},open:new Set(['check','info']),msg:{},busy:{},d:null,contact:null,pay:null,doc:null,uni:null,seq:0};
+const HR_DOC_TYPES=['Job application','Offer letter','Handbook acknowledgment','Minor work certificate','Food safety certification','Training record','Performance review','Disciplinary document','Separation document','Other employment document'];
+const HR_PAY_REASONS=['Starting rate','Annual raise','Merit raise','Promotion','Role change','Market adjustment','Correction','Other'];
+const HR_SEP_TYPES=['Resigned','Terminated','Job abandonment','Laid off','Seasonal or temporary end','Other'];
+const HR_TYPES={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',heic:'image/heic',heif:'image/heif',pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};
+const HR_D_FIELDS=['employee_number','birth_date','hire_date','address','personal_email','notes','separation_date','separation_type','separation_reason','rehire_eligible'];
+const HR_BUCKET='personnel-files';
+const hrOK=()=>!!profile&&profile.status==='active'&&['owner','gm'].includes(profile.role);
+function canFile(p){return hrOK()&&(profile.role==='owner'||(p.id!==me.id&&!['owner','gm'].includes(p.role)&&((p.stores||[]).length?p.stores:[p.home_store]).some(s=>['Baton Rouge','Prairieville'].includes(s))))}
+const hrToday=()=>local().date;
+const hrD=iso=>{if(!iso)return '';const [y,m,d]=String(iso).slice(0,10).split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
+function hrAge(b){if(!b)return null;const [y,m,d]=b.split('-').map(Number),[ty,tm,td]=hrToday().split('-').map(Number);return ty-y-((tm<m||(tm===m&&td<d))?1:0)}
+function hrTenure(from,to){if(!from)return '';const [y,m,d]=from.split('-').map(Number),[ty,tm,td]=(to||hrToday()).split('-').map(Number);let mo=(ty-y)*12+(tm-m)-(td<d?1:0);if(mo<0)return 'Starts '+hrD(from);const yr=Math.floor(mo/12);mo%=12;return [yr?yr+' yr':'',mo||!yr?mo+' mo':''].filter(Boolean).join(' ')}
+const hrMoney=(a,t)=>a==null?'':'$'+Number(a).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+(t==='Salary'?'/yr':'/hr');
+const hrSize=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const hrStores=x=>['owner','gm'].includes(x.role)?'All stores':((x.stores||[]).length?x.stores:[x.home_store].filter(Boolean)).join(', ')||'No store yet';
+// The checklist. x is a row from pf_list() (or the same shape built from an open file).
+function hrCheck(x){
+  const age=hrAge(x.birth_date), ver=x.pay_verified_at&&(Date.now()-new Date(x.pay_verified_at))<90*864e5, docs=x.doc_types||[];
+  const items=[
+    ['Personal','Employee ID',!!x.employee_number],['Personal','Date of birth',!!x.birth_date],['Personal','Phone number',!!x.phone],
+    ['Personal','Home address',!!x.has_address],['Personal','Emergency contact',x.contacts>0],
+    ['Employment','Hire date',!!x.hire_date],['Employment','Position (FOH, BOH or cross-trained)',(x.positions||[]).length>0],
+    ['Employment','Store',['owner','gm'].includes(x.role)||(x.stores||[]).length>0],
+    ['Pay','Current pay rate',x.pay_amount!=null],['Pay','Pay rate verified in the last 90 days',!!ver],
+    ['Documents','Job application',docs.includes('Job application')],['Documents','Handbook acknowledgment',docs.includes('Handbook acknowledgment')],
+    ['Uniform','Uniform issued',x.uniforms>0]];
+  if(age!=null&&age<18)items.push(['Documents','Minor work certificate (under 18), not expired',!!x.minor_cert_until&&x.minor_cert_until>=hrToday()]);
+  if(x.status==='deactivated')items.push(['Separation','Separation date and type',!!x.separation_date&&!!x.separation_type]);
+  return items;
+}
+function hrRowFromFile(f){const p=f.profile, d=f.details||{}, today=hrToday(), cur=(f.pay||[]).find(x=>x.effective_date<=today);
+  const minor=(f.docs||[]).filter(x=>x.doc_type==='Minor work certificate').map(x=>x.expires_on||'9999-12-31').sort().pop();
+  return {...p,employee_number:d.employee_number,birth_date:d.birth_date,hire_date:d.hire_date,has_address:!!(d.address||'').trim(),contacts:(f.contacts||[]).length,
+    pay_amount:cur?cur.amount:null,pay_type:cur?cur.pay_type:null,pay_verified_at:d.pay_verified_at,doc_types:[...new Set((f.docs||[]).map(x=>x.doc_type))],minor_cert_until:minor||null,
+    uniforms:(f.uniforms||[]).length,separation_date:d.separation_date,separation_type:d.separation_type}}
+
+async function hrLoad(){
+  if(!hrOK()){$('#hrBody').innerHTML='<p class="empty">Only the Owner and General Managers can open personnel files.</p>';return}
+  if(hr.emp)return hrOpen(hr.emp);
+  const seq=++hr.seq; if(!hr.list)hrPaint();
+  const {data,error}=await withTimeout(sb.rpc('pf_list'),20000).then(x=>x,er=>({error:er}));
+  if(seq!==hr.seq)return;
+  if(error){hr.listErr=friendly(error)}else{hr.list=data||[];hr.listErr=null}
+  hrPaint();
+}
+async function hrOpen(id,keepMsgs){
+  const seq=++hr.seq; if(hr.emp!==id){hr.emp=id;hr.file=null;hr.d=null;hr.contact=null;hr.pay=null;hr.doc=null;hr.uni=null;hr.open=new Set(['check','info'])}
+  if(!keepMsgs)hr.msg={}; hr.fileErr=null; if(!hr.file)hrPaint();
+  const {data,error}=await withTimeout(sb.rpc('pf_get',{p_emp:id}),20000).then(x=>x,er=>({error:er}));
+  if(seq!==hr.seq||hr.emp!==id)return;
+  if(error){hr.fileErr=friendly(error);hrPaint();return}
+  hr.file=data; hr.urls={};
+  if(!hr.d){hr.d={};HR_D_FIELDS.forEach(k=>hr.d[k]=(data.details&&data.details[k])||'')}
+  const paths=(data.docs||[]).map(x=>x.path);
+  if(paths.length){const {data:u}=await sb.storage.from(HR_BUCKET).createSignedUrls(paths,3600).then(x=>x,()=>({}));(u||[]).forEach((x,i)=>{if(x&&x.signedUrl)hr.urls[paths[i]]=x.signedUrl})}
+  if(seq!==hr.seq)return; hrPaint();
+}
+function hrPaint(){const el=$('#hrBody'); if(!el)return; el.innerHTML=hr.emp?hrFileHTML():hrListHTML()}
+
+function hrListHTML(){
+  const head=`<p class="hint">Private: only the Owner${profile.role==='owner'?' and General Managers':''} can see these. ${profile.role==='gm'?'You see staff below GM at Baton Rouge and Prairieville.':'GMs see staff below GM at Baton Rouge and Prairieville only.'} SSNs, tax forms, bank details and pay stubs stay in Toast.</p>`;
+  if(hr.listErr&&!hr.list)return head+`<p class="empty">Couldn’t load personnel files (${esc(hr.listErr)}). If this is new, run personnel.sql in Supabase.</p><button type="button" class="ghost" data-hr="reload">Try again</button>`;
+  if(!hr.list)return head+'<p class="hint">Loading…</p>';
+  const sts=profile.role==='owner'?STORES:['Baton Rouge','Prairieville'];
+  const q=hr.q.trim().toLowerCase();
+  const rows=hr.list.map(x=>({x,c:hrCheck(x)})).filter(({x,c})=>(hr.former?x.status==='deactivated':x.status!=='deactivated')
+    &&(hr.store==='all'||['owner','gm'].includes(x.role)||((x.stores||[]).length?x.stores:[x.home_store]).includes(hr.store))
+    &&(!q||(x.full_name||'').toLowerCase().includes(q)||(x.employee_number||'').toLowerCase().includes(q))
+    &&(!hr.missing||c.some(i=>!i[2])));
+  const miss=rows.filter(r=>r.c.some(i=>!i[2])).length;
+  return head+`<section class="card">
+    <div class="seg" role="group" aria-label="Store">${[['all','All'],...sts.map(s=>[s,s])].map(([v,l])=>`<button type="button" data-hrstore="${esc(v)}" aria-pressed="${hr.store===v}">${esc(l)}</button>`).join('')}</div>
+    <input type="search" id="hrQ" placeholder="Search by name or employee ID" value="${esc(hr.q)}" style="margin-top:10px;width:100%" autocomplete="off">
+    <div class="hrtog"><label class="check"><input type="checkbox" data-hrtog="missing"${hr.missing?' checked':''}> Missing items only</label><label class="check"><input type="checkbox" data-hrtog="former"${hr.former?' checked':''}> Former employees</label></div>
+    <p class="hint" style="margin:8px 0 0">${rows.length} ${hr.former?'former ':''}employee${rows.length===1?'':'s'}${hr.store!=='all'?' at '+esc(hr.store):''} · ${miss?`<b>${miss} with missing items</b>`:'nothing missing'}</p></section>
+    <section class="card">${rows.length?rows.map(({x,c})=>{const done=c.filter(i=>i[2]).length, gaps=c.filter(i=>!i[2]).map(i=>i[1]);
+      return `<button type="button" class="hrrow" data-hropen="${esc(x.id)}">${av(x.id,x.full_name,'sm')}<span class="hrrt"><b>${esc(x.full_name||'(no name)')}</b><small>${esc(ROLE_NAMES[x.role]||x.role)} · ${esc(hrStores(x))}${x.employee_number?' · ID '+esc(x.employee_number):''}${x.request_open?' · <span class="ob na">Info requested</span>':''}</small>
+        <span class="hrbar" aria-hidden="true"><i style="width:${Math.round(done/c.length*100)}%"></i></span><small class="${gaps.length?'hrmiss':'hrok'}">${gaps.length?`${done} of ${c.length} · Missing: ${esc(gaps.slice(0,2).join(', '))}${gaps.length>2?` +${gaps.length-2} more`:''}`:`Complete · ${c.length} of ${c.length}`}</small></span><span class="chev" aria-hidden="true">›</span></button>`}).join('')
+      :`<p class="empty">${hr.list.length?'No one matches.':'No one yet.'}</p>`}</section>`;
+}
+
+const hrMsg=k=>hr.msg[k]?`<div class="banner ${hr.msg[k][1]}" role="alert">${esc(hr.msg[k][0])}</div>`:'';
+const hrSec=(k,title,sub,body)=>`<details class="card hrsec" data-hrsec="${k}"${hr.open.has(k)?' open':''}><summary><span><b>${title}</b>${sub?`<small>${sub}</small>`:''}</span></summary><div class="hrin">${body}</div></details>`;
+const hrIn=(k,label,type='text',extra='')=>`<label class="f">${label}</label><input type="${type}" data-hrd="${k}" value="${esc(hr.d[k]||'')}" autocomplete="off" ${extra}>`;
+const hrSel=(attr,k,list,cur,label)=>`<label class="f">${label}</label><select ${attr}="${k}">${opts([['','Pick one'],...list.map(x=>[x,x])],cur||'')}</select>`;
+const hrBtn=(act,label,busyLabel)=>`<button type="button" class="primary hrsave" data-hr="${act}"${hr.busy[act]?' disabled':''}>${hr.busy[act]?busyLabel:label}</button>`;
+
+function hrFileHTML(){
+  const back=`<button type="button" class="link" data-hr="back" style="margin-bottom:8px">‹ All personnel files</button>`;
+  if(hr.fileErr&&!hr.file)return back+`<p class="empty">Couldn’t open this file (${esc(hr.fileErr)}).</p><button type="button" class="ghost" data-hr="retry">Try again</button>`;
+  if(!hr.file)return back+'<p class="hint">Loading…</p>';
+  const f=hr.file, p=f.profile, d=f.details||{}, row=hrRowFromFile(f), chk=hrCheck(row), gaps=chk.filter(i=>!i[2]), age=hrAge(d.birth_date), today=hrToday();
+  const cur=(f.pay||[]).find(x=>x.effective_date<=today), next=(f.pay||[]).filter(x=>x.effective_date>today).pop();
+  const sepd=p.status==='deactivated';
+  const header=`<section class="card hrhead">${av(p.id,p.full_name)}<div><h2 style="margin:0">${esc(p.full_name||'')}</h2>
+    <div class="pe">${esc(ROLE_NAMES[p.role]||p.role)}${(p.positions||[]).length?' · '+p.positions.map(esc).join(', '):''}</div>
+    <div class="hrstore">${esc(hrStores(p))}</div>
+    <div class="pe">${d.employee_number?'Employee ID '+esc(d.employee_number)+' · ':''}${p.status==='active'?'Active':`<strong>${esc(STATUS_NAMES[p.status]||p.status)}</strong>`}</div></div>
+    <dl class="hrfacts"><div><dt>Hired</dt><dd>${d.hire_date?esc(hrD(d.hire_date)):'—'}</dd></div><div><dt>Tenure</dt><dd>${d.hire_date?esc(hrTenure(d.hire_date,d.separation_date)):'—'}</dd></div>
+    <div><dt>Birthday</dt><dd>${d.birth_date?esc(hrD(d.birth_date)):'—'}</dd></div><div><dt>Age</dt><dd>${age!=null?age+(age<18?' <span class="ob mid">Minor</span>':''):'—'}</dd></div>
+    <div><dt>Phone</dt><dd>${p.phone?`<a href="tel:${esc(p.phone.replace(/\D/g,''))}">${esc(p.phone)}</a>`:'—'}</dd></div><div><dt>Email</dt><dd>${esc(p.email||'—')}</dd></div></dl></section>`;
+  const check=hrSec('check','Information checklist',gaps.length?`<span class="hrmiss">${gaps.length} missing</span> · ${chk.length-gaps.length} of ${chk.length} done`:`<span class="hrok">Complete</span>`,
+    `<ul class="hrchk">${chk.map(i=>`<li class="${i[2]?'y':'n'}"><span aria-hidden="true">${i[2]?'✓':'!'}</span>${esc(i[1])}<small>${esc(i[0])}</small></li>`).join('')}</ul>
+     <p class="hint">Phone, position and store come from People. Everything else is filled in below.</p>${hrReqHTML(f,gaps)}`);
+  const info=hrSec('info','Personal and employment info',d.updated_at?'Last saved '+esc(when(d.updated_at))+' by '+esc(d.updated_by_name||'someone'):'',
+    `${hrIn('employee_number','Employee ID','text','maxlength="40" placeholder="e.g. Toast employee number"')}
+     <div class="row2"><div>${hrIn('hire_date','Hire date','date')}</div><div>${hrIn('birth_date','Date of birth','date')}</div></div>
+     <label class="f">Home address</label><textarea data-hrd="address" rows="2" maxlength="400">${esc(hr.d.address||'')}</textarea>
+     ${hrIn('personal_email','Personal email (if different)','email','maxlength="200" inputmode="email"')}
+     <label class="f">Notes</label><textarea data-hrd="notes" rows="3" maxlength="8000" placeholder="Anything else to keep on file">${esc(hr.d.notes||'')}</textarea>
+     <p class="hint">Don’t enter Social Security numbers, tax, bank or direct deposit details. Those stay in Toast.</p>
+     ${hrMsg('info')}${hrBtn('saveinfo','Save info','Saving…')}`);
+  const cf=hr.contact;
+  const contacts=hrSec('contacts','Emergency contacts',(f.contacts||[]).length?`${f.contacts.length} on file`:'<span class="hrmiss">None yet</span>',
+    `${(f.contacts||[]).map(c=>`<div class="hritem"><div><b>${esc(c.name)}</b>${c.is_primary?' <span class="ob ok">Primary</span>':''}<div class="pe">${esc(c.relation||'')}${c.relation?' · ':''}<a href="tel:${esc(c.phone.replace(/\D/g,''))}">${esc(c.phone)}</a>${c.alt_phone?' · '+esc(c.alt_phone):''}</div></div>
+       <div class="acts"><button type="button" class="ghost" data-hrcedit="${esc(c.id)}">Edit</button><button type="button" class="ghost" data-hrcdel="${esc(c.id)}">Remove</button></div></div>`).join('')||'<p class="hint">No emergency contacts yet.</p>'}
+     ${cf?`<div class="hrform"><b>${cf.isNew?'Add a contact':'Edit contact'}</b>
+       <label class="f">Name</label><input type="text" data-hrc="name" maxlength="120" value="${esc(cf.name)}" autocomplete="off">
+       <div class="row2"><div><label class="f">Relationship</label><input type="text" data-hrc="relation" maxlength="60" value="${esc(cf.relation)}" placeholder="Mom, spouse…" autocomplete="off"></div>
+       <div><label class="f">Phone</label><input type="tel" inputmode="tel" data-hrc="phone" maxlength="40" value="${esc(cf.phone)}" autocomplete="off"></div></div>
+       <label class="f">Other phone (optional)</label><input type="tel" inputmode="tel" data-hrc="alt_phone" maxlength="40" value="${esc(cf.alt_phone)}" autocomplete="off">
+       <label class="check" style="margin-top:10px"><input type="checkbox" data-hrc="is_primary"${cf.is_primary?' checked':''}> Primary contact</label>
+       ${hrMsg('contact')}<div class="row2" style="margin-top:10px"><button type="button" class="ghost" data-hr="ccancel">Cancel</button>${hrBtn('csave','Save contact','Saving…')}</div></div>`
+     :`${hrMsg('contact')}<button type="button" class="ghost hradd" data-hr="cadd">+ Add emergency contact</button>`}`);
+  const pf=hr.pay;
+  const verified=d.pay_verified_at?`Last verified ${esc(when(d.pay_verified_at))} by ${esc(d.pay_verified_by_name||'someone')}`:'Never verified';
+  const stale=!d.pay_verified_at||(Date.now()-new Date(d.pay_verified_at))>=90*864e5;
+  const pay=hrSec('pay','Compensation 🔒',cur?esc(hrMoney(cur.amount,cur.pay_type))+' · '+(stale?'<span class="hrmiss">verify</span>':'verified'):'<span class="hrmiss">No pay rate yet</span>',
+    `<p class="hint" style="margin-top:0">Confidential. Entered by hand: the app isn’t connected to Toast payroll, so check the rate in Toast and tap “Verified in Toast today”.</p>
+     <div class="hrpay"><div><small>Current ${cur?esc(cur.pay_type.toLowerCase()):'pay'}</small><b>${cur?esc(hrMoney(cur.amount,cur.pay_type)):'Not set'}</b>${cur?`<small>Since ${esc(hrD(cur.effective_date))} · ${esc(cur.reason)}</small>`:''}${next?`<small>Scheduled: ${esc(hrMoney(next.amount,next.pay_type))} on ${esc(hrD(next.effective_date))}</small>`:''}</div>
+     <div><small class="${stale?'hrmiss':''}">${verified}</small><button type="button" class="ghost" data-hr="verify"${hr.busy.verify?' disabled':''}>${hr.busy.verify?'Saving…':'Verified in Toast today'}</button></div></div>
+     ${hrMsg('verify')}
+     <h4>Pay history</h4>${(f.pay||[]).length?`<div class="hrhist">${f.pay.map((x,i)=>{const prev=f.pay[i+1];const ch=prev&&prev.pay_type===x.pay_type?x.amount-prev.amount:null;
+       return `<div class="hritem"><div><b>${esc(hrMoney(x.amount,x.pay_type))}</b>${ch?` <span class="ob ${ch>0?'ok':'mid'}">${ch>0?'+':'−'}$${Math.abs(ch).toFixed(2)}</span>`:''}${x.effective_date>today?' <span class="ob na">Scheduled</span>':''}
+         <div class="pe">Effective ${esc(hrD(x.effective_date))} · ${esc(x.reason)}</div><div class="pe">Approved by ${esc(x.approved_by_name)} · entered by ${esc(x.entered_by_name||'')} ${esc(hrD(x.created_at))}</div>${x.note?`<div class="pe">“${esc(x.note)}”</div>`:''}</div></div>`}).join('')}</div>`:'<p class="hint">No pay records yet.</p>'}
+     ${pf?`<div class="hrform"><b>Record a pay change</b>
+       <div class="seg" role="group" aria-label="Pay type" style="margin-top:8px">${['Hourly','Salary'].map(t=>`<button type="button" data-hrpt="${t}" aria-pressed="${pf.pay_type===t}">${t}</button>`).join('')}</div>
+       <div class="row2"><div><label class="f">${pf.pay_type==='Salary'?'Yearly salary ($)':'Hourly rate ($)'}</label><input type="number" inputmode="decimal" step="0.01" min="0" data-hrp="amount" value="${esc(pf.amount)}"></div>
+       <div><label class="f">Effective date</label><input type="date" data-hrp="effective_date" value="${esc(pf.effective_date)}"></div></div>
+       ${hrSel('data-hrp','reason',HR_PAY_REASONS,pf.reason,'Reason')}
+       <label class="f">Approved by</label><input type="text" data-hrp="approved_by_name" maxlength="120" value="${esc(pf.approved_by_name)}" autocomplete="off">
+       <label class="f">Note (optional)</label><input type="text" data-hrp="note" maxlength="500" value="${esc(pf.note)}" autocomplete="off">
+       <p class="hint">Pay records can’t be edited. To fix a mistake, add a new one with the reason “Correction”.</p>
+       ${hrMsg('pay')}<div class="row2" style="margin-top:10px"><button type="button" class="ghost" data-hr="pcancel">Cancel</button>${hrBtn('psave','Save pay change','Saving…')}</div></div>`
+     :`${hrMsg('pay')}<button type="button" class="ghost hradd" data-hr="padd">+ Record a pay change</button>`}`);
+  const df=hr.doc;
+  const docs=hrSec('docs','Employment documents',`${(f.docs||[]).length} on file`,
+    `${(f.docs||[]).map(x=>{const exp=x.expires_on&&x.expires_on<today;return `<div class="hritem"><div><b>${esc(x.title)}</b>${exp?' <span class="ob mid">Expired</span>':''}<div class="pe">${esc(x.doc_type)} · ${esc(hrSize(x.size_bytes))}${x.expires_on?' · expires '+esc(hrD(x.expires_on)):''}</div><div class="pe">Added ${esc(hrD(x.created_at))} by ${esc(x.uploaded_by_name||'someone')}</div></div>
+       <div class="acts">${hr.urls[x.path]?`<a class="ghost hrlink" href="${esc(hr.urls[x.path])}" target="_blank" rel="noopener">Open</a>`:''}<button type="button" class="ghost" data-hrddel="${esc(x.id)}">Remove</button></div></div>`}).join('')||'<p class="hint">No documents yet.</p>'}
+     ${df?`<div class="hrform"><b>Add a document</b>
+       ${hrSel('data-hrf','doc_type',HR_DOC_TYPES,df.doc_type,'Type')}
+       <label class="f">Name</label><input type="text" data-hrf="title" maxlength="120" value="${esc(df.title)}" placeholder="e.g. Signed handbook page" autocomplete="off">
+       ${['Minor work certificate','Food safety certification'].includes(df.doc_type)?`<label class="f">Expires (optional)</label><input type="date" data-hrf="expires_on" value="${esc(df.expires_on)}">`:''}
+       <label class="f">File</label><label class="ghost hrlink hrpick"><input type="file" data-hrf="file" accept="image/*,.pdf,.doc,.docx,application/pdf" hidden>${df.file?'Change file':'Take photo or choose file'}</label>
+       ${df.file?`<p class="hint" style="margin:6px 0 0">Chosen: ${esc(df.file.name||'photo')} (${esc(hrSize(df.file.size))})</p>`:''}
+       <p class="hint">Photos, PDFs or Word files up to 10 MB. No tax forms, SSN cards, bank forms or pay stubs.</p>
+       ${hrMsg('doc')}<div class="row2" style="margin-top:10px"><button type="button" class="ghost" data-hr="dcancel">Cancel</button>${hrBtn('dsave',typeof hr.busy.dsave==='string'?hr.busy.dsave:'Upload','Uploading…')}</div></div>`
+     :`${hrMsg('doc')}<button type="button" class="ghost hradd" data-hr="dadd">+ Add a document</button>`}`);
+  const uf=hr.uni;
+  const uni=hrSec('uni','Uniform history',(f.uniforms||[]).length?`${f.uniforms.length} record${f.uniforms.length>1?'s':''}`:'<span class="hrmiss">None yet</span>',
+    `${(f.uniforms||[]).map(u=>`<div class="hritem"><div><b>${u.qty>1?u.qty+' × ':''}${esc(u.item)}</b>${u.size?' · '+esc(u.size):''}${u.returned_on?' <span class="ob na">Returned</span>':''}<div class="pe">Issued ${esc(hrD(u.issued_on))} by ${esc(u.by_name||'')}${u.returned_on?' · returned '+esc(hrD(u.returned_on)):''}</div>${u.note?`<div class="pe">${esc(u.note)}</div>`:''}</div>
+       <div class="acts">${u.returned_on?'':`<button type="button" class="ghost" data-hruret="${esc(u.id)}">Returned</button>`}<button type="button" class="ghost" data-hrudel="${esc(u.id)}">Remove</button></div></div>`).join('')||'<p class="hint">No uniforms recorded yet.</p>'}
+     ${uf?`<div class="hrform"><b>Issue uniform</b>
+       <div class="row2"><div><label class="f">Item</label><input type="text" data-hru="item" maxlength="80" value="${esc(uf.item)}" placeholder="Shirt, hat, apron…" autocomplete="off"></div><div><label class="f">Size</label><input type="text" data-hru="size" maxlength="20" value="${esc(uf.size)}" autocomplete="off"></div></div>
+       <div class="row2"><div><label class="f">How many</label><input type="number" inputmode="numeric" min="1" max="50" data-hru="qty" value="${esc(uf.qty)}"></div><div><label class="f">Date issued</label><input type="date" data-hru="issued_on" value="${esc(uf.issued_on)}"></div></div>
+       ${hrMsg('uni')}<div class="row2" style="margin-top:10px"><button type="button" class="ghost" data-hr="ucancel">Cancel</button>${hrBtn('usave','Save','Saving…')}</div></div>`
+     :`${hrMsg('uni')}<button type="button" class="ghost hradd" data-hr="uadd">+ Issue uniform</button>`}`);
+  // Pulled in automatically from the app's own records.
+  const obs=f.observations||[], ql=f.quality||[], q90=f.quality_90||{};
+  const perf=hrSec('perf','Performance records','From Team performance · '+(obs.length+ql.length?`${q90.passed||0} passed, ${q90.needs_correction||0} needs correction (90 days)`:'nothing yet'),
+    `${obs.map(o=>`<div class="hritem"><div><b>${o.kind==='strong'?'Strong':'To improve'}</b> · ${esc(o.category)}<div class="pe">${esc(o.note)}</div><div class="pe">${esc(o.store)} · ${esc(hrD(o.at))} · ${esc(o.by)}</div></div></div>`).join('')}
+     ${ql.map(q=>`<div class="hritem"><div><b>Quality check</b> · ${esc(q.type)} · <span class="ob ${q.result==='passed'?'ok':q.result==='needs_correction'?'mid':'na'}">${esc(q.result.replace('_',' '))}</span>${q.note?`<div class="pe">${esc(q.note)}</div>`:''}<div class="pe">${esc(q.store)} · ${esc(hrD(q.date))} · ${esc(q.by)}</div></div></div>`).join('')}
+     ${obs.length+ql.length?'':'<p class="hint">No observations or quality checks yet.</p>'}`);
+  const att=hrSec('att','Attendance points',`${f.attendance_points||0} active point${f.attendance_points===1?'':'s'}`,
+    `${(f.attendance||[]).map(a=>`<div class="hritem"><div><b>${esc(a.category)}</b> · ${a.points} pt${a.points===1?'':'s'} <span class="ob ${a.status==='confirmed'?'mid':'na'}">${esc(a.status)}</span><div class="pe">${esc(a.store)} · ${esc(hrD(a.date))}${a.expires_at?' · expires '+esc(hrD(a.expires_at)):''}</div>${a.note?`<div class="pe">${esc(a.note)}</div>`:''}</div></div>`).join('')||'<p class="hint">No attendance records in the last year.</p>'}
+     <p class="hint" style="margin-bottom:0">From Attendance. Manage points there.</p>`);
+  const wu=hrSec('wu','Disciplinary actions',(f.writeups||[]).length?`${f.writeups.length} record${f.writeups.length>1?'s':''}`:'None',
+    `${(f.writeups||[]).map(w=>`<div class="hritem"><div><b>${esc(w.level||'Performance note')}</b> · ${esc(w.category)} <span class="ob ${['issued','acknowledged'].includes(w.status)?'mid':'na'}">${esc(w.status)}</span><div class="pe">${esc(w.description)}</div><div class="pe">${esc(w.store)} · ${esc(hrD(w.incident_date))} · by ${esc(w.by||'')}${w.acknowledged_at?' · acknowledged '+esc(hrD(w.acknowledged_at)):''}</div>${w.employee_comment?`<div class="pe">Employee: “${esc(w.employee_comment)}”</div>`:''}</div></div>`).join('')||'<p class="hint">No write-ups.</p>'}
+     <p class="hint" style="margin-bottom:0">From Write-ups. New write-ups are made there.</p>`);
+  const tr=f.training||[], stn=f.stations||[];
+  const trn=hrSec('trn','Training',`${tr.filter(t=>t.status==='signed_off').length} of ${tr.length} modules signed off · ${stn.filter(s=>s.status==='signed_off').length} station sign-offs`,
+    `${tr.map(t=>`<div class="hritem"><div><b>${esc(t.title)}</b> <span class="ob ${t.status==='signed_off'?'ok':'na'}">${esc(t.status.replace('_',' '))}</span><div class="pe">${t.signed_off_at?'Signed off '+esc(hrD(t.signed_off_at))+' by '+esc(t.signed_off_by||''):t.due_date?'Due '+esc(hrD(t.due_date)):''}</div></div></div>`).join('')}
+     ${stn.map(s=>`<div class="hritem"><div><b>${esc(s.station)}</b> · ${esc(s.part)} <span class="ob ${s.status==='signed_off'?'ok':'na'}">${esc(s.status.replace('_',' '))}</span><div class="pe">${esc(s.store)} · ${esc(s.by||'')} ${esc(hrD(s.at))}</div></div></div>`).join('')}
+     ${tr.length+stn.length?'':'<p class="hint">No training records yet.</p>'}`);
+  const stars=hrSec('stars','Gold Stars',`${f.stars_total||0} total`,
+    `${(f.stars||[]).map(g=>`<div class="hritem"><div><b>★ ${esc(g.reason)}</b><div class="pe">${esc(g.store)} · ${esc(hrD(g.at))} · ${esc(g.by)}</div></div></div>`).join('')||'<p class="hint">No stars yet.</p>'}`);
+  const sep=hrSec('sep','Separation record',d.separation_date?esc(d.separation_type||'')+' · '+esc(hrD(d.separation_date)):(sepd?'<span class="hrmiss">Not recorded</span>':'Still employed'),
+    `${sepd?'':'<p class="hint" style="margin-top:0">Fill this in when someone leaves. To turn off their access, deactivate them in People.</p>'}
+     <div class="row2"><div>${hrIn('separation_date','Last day','date')}</div><div>${hrSel('data-hrd','separation_type',HR_SEP_TYPES,hr.d.separation_type,'Type')}</div></div>
+     <label class="f">Reason and details</label><textarea data-hrd="separation_reason" rows="3" maxlength="2000">${esc(hr.d.separation_reason||'')}</textarea>
+     ${hrSel('data-hrd','rehire_eligible',['Yes','No','Needs review'],hr.d.rehire_eligible,'Eligible for rehire?')}
+     ${hrMsg('sep')}${hrBtn('savesep','Save separation record','Saving…')}`);
+  return back+header+check+info+contacts+pay+docs+uni+perf+att+wu+trn+stars+sep;
+}
+
+async function hrRpc(key,name,args,okMsg,after){
+  if(hr.busy[key])return false; hr.busy[key]=true; delete hr.msg[key.replace(/^(save|p|c|d|u)(save)?/,'')]; hrPaint();
+  try{const {data,error}=await withTimeout(sb.rpc(name,args),20000); if(error)throw error; hr.busy[key]=false; if(after)await after(data); return true}
+  catch(err){hr.busy[key]=false; return err}
+}
+function hrSaveDetails(key,sec){
+  const d=hr.d; const id=hr.emp;
+  return hrRpc(key,'pf_save_details',{p_emp:id,p:Object.fromEntries(HR_D_FIELDS.map(k=>[k,d[k]||'']))}).then(r=>{
+    if(r===true){hr.msg[sec]=['Saved.','good'];hr.d=null;hr.list=null;return hrOpen(id,true)}
+    hr.msg[sec]=[`Not saved (${friendly(r)}). Your changes are still here. Try again.`,'bad'];hrPaint()});
+}
+document.addEventListener('click',async e=>{
+  const root=e.target.closest('#hrBody'); if(!root){const fb=e.target.closest('[data-hrgo]');if(fb){hr.emp=fb.dataset.hrgo;hr.file=null;setTab('hr');window.scrollTo(0,0)}return}
+  const st=e.target.closest('[data-hrstore]'); if(st){hr.store=st.dataset.hrstore;hrPaint();return}
+  const op=e.target.closest('[data-hropen]'); if(op){hrOpen(op.dataset.hropen);window.scrollTo(0,0);return}
+  const sum=e.target.closest('.hrsec>summary'); if(sum){const k=sum.parentElement.dataset.hrsec;setTimeout(()=>{sum.parentElement.open?hr.open.add(k):hr.open.delete(k)},0);return}
+  const pt=e.target.closest('[data-hrpt]'); if(pt&&hr.pay){hr.pay.pay_type=pt.dataset.hrpt;hrPaint();return}
+  const ce=e.target.closest('[data-hrcedit]'); if(ce){const c=hr.file.contacts.find(x=>x.id===ce.dataset.hrcedit);hr.contact={id:c.id,name:c.name,relation:c.relation||'',phone:c.phone,alt_phone:c.alt_phone||'',is_primary:c.is_primary};delete hr.msg.contact;hrPaint();return}
+  const twice=(b,label)=>{if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Tap again to '+label;setTimeout(()=>{if(b.isConnected){b.dataset.confirm='';b.textContent=label[0].toUpperCase()+label.slice(1)}},4000);return false}b.disabled=true;return true};
+  const cd=e.target.closest('[data-hrcdel]'); if(cd){if(!twice(cd,'remove'))return;const r=await hrRpc('cdel','pf_remove_contact',{p_id:cd.dataset.hrcdel});hr.msg.contact=r===true?['Contact removed.','good']:['Not removed: '+friendly(r),'bad'];hr.list=null;return hrOpen(hr.emp,true)}
+  const dd=e.target.closest('[data-hrddel]'); if(dd){if(!twice(dd,'remove'))return;let path=null;const r=await hrRpc('ddel','pf_remove_doc',{p_id:dd.dataset.hrddel},null,x=>{path=x});if(r===true&&path)await sb.storage.from(HR_BUCKET).remove([path]).catch(()=>{});hr.msg.doc=r===true?['Document removed.','good']:['Not removed: '+friendly(r),'bad'];hr.list=null;return hrOpen(hr.emp,true)}
+  const ud=e.target.closest('[data-hrudel]'); if(ud){if(!twice(ud,'remove'))return;const r=await hrRpc('udel','pf_remove_uniform',{p_id:ud.dataset.hrudel});hr.msg.uni=r===true?['Removed.','good']:['Not removed: '+friendly(r),'bad'];hr.list=null;return hrOpen(hr.emp,true)}
+  const ur=e.target.closest('[data-hruret]'); if(ur){const u=hr.file.uniforms.find(x=>x.id===ur.dataset.hruret);ur.disabled=true;const r=await hrRpc('uret','pf_save_uniform',{p_id:u.id,p_emp:hr.emp,p_issued:u.issued_on,p_item:u.item,p_size:u.size,p_qty:u.qty,p_returned:hrToday(),p_note:u.note});hr.msg.uni=r===true?[`Marked ${u.item} returned.`,'good']:['Not saved: '+friendly(r),'bad'];return hrOpen(hr.emp,true)}
+  const b=e.target.closest('[data-hr]'); if(!b)return; const a=b.dataset.hr, id=hr.emp;
+  if(a==='reload'){hrLoad();return}
+  if(a==='back'){hr.emp=null;hr.file=null;hr.seq++;hrLoad();window.scrollTo(0,0);return}
+  if(a==='retry'){hrOpen(id,true);return}
+  if(a==='saveinfo')return hrSaveDetails('saveinfo','info');
+  if(a==='savesep'){if(hr.d.separation_type&&!hr.d.separation_date){hr.msg.sep=['Add the last day.','bad'];hrPaint();return}return hrSaveDetails('savesep','sep')}
+  if(a==='cadd'){hr.contact={id:uuid(),isNew:true,name:'',relation:'',phone:'',alt_phone:'',is_primary:!(hr.file.contacts||[]).length};delete hr.msg.contact;hrPaint();return}
+  if(a==='ccancel'){hr.contact=null;delete hr.msg.contact;hrPaint();return}
+  if(a==='csave'){const c=hr.contact;if(!c.name.trim()||!c.phone.trim()){hr.msg.contact=['Add a name and phone number.','bad'];hrPaint();return}
+    const r=await hrRpc('csave','pf_save_contact',{p_id:c.id,p_emp:id,p_name:c.name,p_relation:c.relation,p_phone:c.phone,p_alt:c.alt_phone,p_primary:!!c.is_primary});
+    if(r===true){hr.contact=null;hr.msg.contact=[`Saved ${c.name.trim()}.`,'good'];hr.list=null;return hrOpen(id,true)}
+    hr.msg.contact=[`Not saved (${friendly(r)}). Your entry is still here. Try again.`,'bad'];hrPaint();return}
+  if(a==='verify'){const r=await hrRpc('verify','pf_verify_pay',{p_emp:id});hr.msg.verify=r===true?['Marked verified today.','good']:['Not saved: '+friendly(r),'bad'];hr.list=null;return hrOpen(id,true)}
+  if(a==='padd'){const cur=(hr.file.pay||[])[0];hr.pay={id:uuid(),pay_type:cur?cur.pay_type:'Hourly',amount:'',effective_date:hrToday(),reason:(hr.file.pay||[]).length?'':'Starting rate',approved_by_name:profile.full_name||'',note:''};delete hr.msg.pay;hrPaint();return}
+  if(a==='pcancel'){hr.pay=null;delete hr.msg.pay;hrPaint();return}
+  if(a==='psave'){const p=hr.pay,amt=Number(p.amount);
+    if(!(amt>0)||!p.effective_date||!p.reason||!p.approved_by_name.trim()){hr.msg.pay=['Fill in the amount, effective date, reason and who approved it.','bad'];hrPaint();return}
+    if(p.pay_type==='Hourly'&&amt>200&&b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent=`$${amt.toFixed(2)}/hr? Tap again`;return}
+    const r=await hrRpc('psave','pf_add_pay',{p_id:p.id,p_emp:id,p_type:p.pay_type,p_amount:amt,p_effective:p.effective_date,p_reason:p.reason,p_approved:p.approved_by_name,p_note:p.note});
+    if(r===true){hr.pay=null;hr.msg.pay=[`Saved ${hrMoney(amt,p.pay_type)}.`,'good'];hr.list=null;return hrOpen(id,true)}
+    hr.msg.pay=[`Not saved (${friendly(r)}). Your entry is still here. Try again.`,'bad'];hrPaint();return}
+  if(a==='uadd'){hr.uni={id:uuid(),item:'',size:'',qty:1,issued_on:hrToday()};delete hr.msg.uni;hrPaint();return}
+  if(a==='ucancel'){hr.uni=null;delete hr.msg.uni;hrPaint();return}
+  if(a==='usave'){const u=hr.uni;if(!u.item.trim()||!u.issued_on){hr.msg.uni=['Add the item and date issued.','bad'];hrPaint();return}
+    const r=await hrRpc('usave','pf_save_uniform',{p_id:u.id,p_emp:id,p_issued:u.issued_on,p_item:u.item,p_size:u.size,p_qty:Math.max(1,Math.min(50,parseInt(u.qty,10)||1)),p_returned:null,p_note:null});
+    if(r===true){hr.uni=null;hr.msg.uni=[`Saved ${u.item.trim()}.`,'good'];hr.list=null;return hrOpen(id,true)}
+    hr.msg.uni=[`Not saved (${friendly(r)}). Your entry is still here. Try again.`,'bad'];hrPaint();return}
+  if(a==='dadd'){hr.doc={id:null,doc_type:'',title:'',expires_on:'',file:null};delete hr.msg.doc;hrPaint();return}
+  if(a==='dcancel'){hr.doc=null;delete hr.msg.doc;hrPaint();return}
+  if(a==='dsave'){if(hr.busy.dsave)return;const df=hr.doc;
+    if(!df.doc_type||!df.title.trim()||!df.file){hr.msg.doc=['Pick a type, give it a name and choose a file.','bad'];hrPaint();return}
+    let ext=(df.file.name||'').split('.').pop().toLowerCase(), type=df.file.type||HR_TYPES[ext]||'';
+    if(!Object.values(HR_TYPES).includes(type)){hr.msg.doc=['That kind of file isn’t supported. Use a photo, PDF or Word file.','bad'];hrPaint();return}
+    let body=df.file; if(type.startsWith('image/')&&df.file.size>3*1048576){const sm=await shrink(df.file);if(sm){body=sm.blob;type=sm.type;ext='jpg'}}
+    if(body.size>10*1048576){hr.msg.doc=['That file is over 10 MB. Try a smaller photo or a PDF.','bad'];hrPaint();return}
+    if(!HR_TYPES[ext])ext=Object.keys(HR_TYPES).find(k=>HR_TYPES[k]===type)||'bin';
+    df.id=df.id||uuid(); const path=`${id}/${df.id}.${ext}`;
+    hr.busy.dsave='Uploading…'; delete hr.msg.doc; hrPaint();
+    try{
+      const up=await withTimeout(sb.storage.from(HR_BUCKET).upload(path,body,{contentType:type,upsert:false}),90000);
+      if(up.error&&!/exists|duplicate/i.test(up.error.message||''))throw up.error;
+      hr.busy.dsave='Saving…'; hrPaint();
+      const {error}=await withTimeout(sb.rpc('pf_add_doc',{p_id:df.id,p_emp:id,p_type:df.doc_type,p_title:df.title.trim(),p_expires:df.expires_on||null,p_path:path,p_file_name:df.file.name||'',p_mime:type,p_size:body.size}),20000);
+      if(error)throw error;
+      hr.busy.dsave=false; hr.msg.doc=[`Added “${df.title.trim()}”.`,'good']; hr.doc=null; hr.list=null; return hrOpen(id,true);
+    }catch(err){hr.busy.dsave=false;hr.msg.doc=[`Not uploaded (${friendly(err)}). Your entry is still here. Try again.`,'bad'];hrPaint()}
+  }
+});
+const hrField=e=>{const t=e.target; if(!t.closest||!t.closest('#hrBody'))return;
+  if(t.id==='hrQ'){hr.q=t.value;const pos=t.selectionStart;hrPaint();const n=$('#hrQ');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}return}
+  if(t.dataset.hrtog&&e.type==='change'){hr[t.dataset.hrtog]=t.checked;hrPaint();return}
+  const v=t.type==='checkbox'?t.checked:t.value;
+  if(t.dataset.hrd&&hr.d)hr.d[t.dataset.hrd]=v;
+  if(t.dataset.hrc&&hr.contact)hr.contact[t.dataset.hrc]=v;
+  if(t.dataset.hrp&&hr.pay)hr.pay[t.dataset.hrp]=v;
+  if(t.dataset.hru&&hr.uni)hr.uni[t.dataset.hru]=v;
+  if(t.dataset.hrf&&hr.doc){if(t.dataset.hrf==='file'){if(e.type==='change'&&t.files&&t.files[0]){hr.doc.file=t.files[0];hr.doc.id=null;hrPaint()}}else{hr.doc[t.dataset.hrf]=v;if(t.dataset.hrf==='doc_type'&&e.type==='change')hrPaint()}}
+};
+document.addEventListener('input',hrField); document.addEventListener('change',hrField);
+
+// ---- Asking an employee for missing info ----
+const HR_REQ=[['birth_date','Date of birth'],['phone','Phone number'],['address','Home address'],['personal_email','Personal email'],['emergency_contact','Emergency contact'],
+  ['doc:Job application','Job application'],['doc:Handbook acknowledgment','Handbook acknowledgment'],['doc:Minor work certificate','Minor work certificate'],['doc:Food safety certification','Food safety certification']];
+const HR_REQ_FROM={'Date of birth':'birth_date','Phone number':'phone','Home address':'address','Emergency contact':'emergency_contact','Job application':'doc:Job application','Handbook acknowledgment':'doc:Handbook acknowledgment','Minor work certificate (under 18), not expired':'doc:Minor work certificate'};
+const hrReqLabel=k=>(HR_REQ.find(x=>x[0]===k)||[k,k])[1];
+function hrReqHTML(f,gaps){
+  const p=f.profile, first=esc((p.full_name||'them').split(' ')[0]), rq=f.request, rf=hr.req;
+  if(p.id===me.id)return '';
+  if(rf)return `<div class="hrform"><b>Ask ${first} for missing info</b><p class="hint" style="margin:4px 0 0">${first} gets a notification and a short form on Home with just these items. They can’t see the rest of their file.</p>
+    <div class="checks" style="margin-top:8px">${HR_REQ.map(([k,l])=>`<label class="check"><input type="checkbox" data-hrq="${esc(k)}"${rf.items.includes(k)?' checked':''}> ${esc(l)}</label>`).join('')}</div>
+    <label class="f">Note (optional)</label><input type="text" data-hrqnote maxlength="500" value="${esc(rf.note)}" placeholder="e.g. Need this by Friday" autocomplete="off">
+    ${hrMsg('req')}<div class="row2" style="margin-top:10px"><button type="button" class="ghost" data-hr="qcancel">Cancel</button>${hrBtn('qsend','Send request','Sending…')}</div></div>`;
+  const open=rq&&rq.status==='open';
+  const status=rq?`<div class="hrreq ${open?'open':'done'}"><b>${open?'Waiting on '+first:first+' sent their info'}</b><small>Asked ${esc(hrD(rq.created_at))} by ${esc(rq.requested_by_name||'')}: ${rq.items.map(k=>(rq.done_items||[]).includes(k)?'✓ '+esc(hrReqLabel(k)):esc(hrReqLabel(k))).join(', ')}</small>${rq.completed_at?`<small>Sent ${esc(when(rq.completed_at))}</small>`:''}
+    ${open?`<button type="button" class="link" data-hr="qdrop">Cancel request</button>`:''}</div>`:'';
+  const can=p.status==='active'&&gaps.some(i=>HR_REQ_FROM[i[1]]);
+  return status+hrMsg('req')+(p.status==='active'?`<button type="button" class="ghost hradd" data-hr="qnew">${open?'Send a new request':`Ask ${first} for missing info`}</button>`:'')+(can||open?'':'');
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('#hrBody [data-hr]'); if(!b)return; const a=b.dataset.hr, id=hr.emp; if(!hr.file)return;
+  if(a==='qnew'){const gaps=hrCheck(hrRowFromFile(hr.file)).filter(i=>!i[2]);hr.req={id:uuid(),items:gaps.map(i=>HR_REQ_FROM[i[1]]).filter(Boolean),note:''};delete hr.msg.req;hr.open.add('check');hrPaint();return}
+  if(a==='qcancel'){hr.req=null;delete hr.msg.req;hrPaint();return}
+  if(a==='qsend'){const rf=hr.req;if(!rf.items.length){hr.msg.req=['Pick at least one item.','bad'];hrPaint();return}
+    const r=await hrRpc('qsend','pf_request_info',{p_id:rf.id,p_emp:id,p_items:rf.items,p_note:rf.note});
+    if(r===true){hr.req=null;hr.msg.req=[`Request sent to ${(hr.file.profile.full_name||'them').split(' ')[0]}.`,'good'];hr.list=null;return hrOpen(id,true)}
+    hr.msg.req=[`Not sent (${friendly(r)}). Try again.`,'bad'];hrPaint();return}
+  if(a==='qdrop'){if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Tap again to cancel the request';return}
+    const r=await hrRpc('qdrop','pf_cancel_request',{p_id:hr.file.request.id});hr.msg.req=r===true?['Request cancelled.','good']:['Not cancelled: '+friendly(r),'bad'];hr.list=null;return hrOpen(id,true)}
+});
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#hrBody')||!hr.req)return;
+  if(t.dataset.hrq){const k=t.dataset.hrq;hr.req.items=t.checked?[...new Set([...hr.req.items,k])]:hr.req.items.filter(x=>x!==k)}});
+document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('#hrBody [data-hrqnote]')&&hr.req)hr.req.note=t.value});
+
+// ---- The employee's side: a card on Home with just the requested items ----
+const hrMy={req:null,f:{},files:{},busy:false,msg:null,done:false};
+async function hrMyLoad(){
+  if(!profile||profile.status!=='active')return;
+  const {data,error}=await sb.rpc('pf_my_request').then(x=>x,()=>({error:true}));
+  if(error)return;   // not set up yet, or offline: just don't show the card
+  const r=(data||[])[0]||null;
+  if(!r){if(!hrMy.done)hrMy.req=null;hrMyPaint();return}
+  if(!hrMy.req||hrMy.req.id!==r.id){hrMy.f={};hrMy.files={};hrMy.msg=null;hrMy.done=false}
+  hrMy.req=r; const typing=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#hrReqCard'); if(!typing)hrMyPaint();
+}
+function hrMyPaint(){
+  const el=$('#hrReqCard'); if(!el)return; const r=hrMy.req;
+  if(hrMy.done&&!r){el.hidden=false;el.innerHTML=`<div class="banner good" role="status">Thanks! Your info was sent.</div><button type="button" class="link" data-hrmy="close">Close</button>`;return}
+  if(!r){el.hidden=true;el.innerHTML='';return}
+  const need=r.items.filter(k=>!(r.done_items||[]).includes(k)), v=k=>esc(hrMy.f[k]||'');
+  const field=k=>k==='birth_date'?`<label class="f">Date of birth</label><input type="date" data-hrmyf="birth_date" value="${v('birth_date')}">`
+    :k==='phone'?`<label class="f">Your phone number</label><input type="tel" inputmode="tel" autocomplete="tel" maxlength="40" data-hrmyf="phone" value="${v('phone')}">`
+    :k==='address'?`<label class="f">Home address</label><textarea rows="2" maxlength="400" autocomplete="street-address" data-hrmyf="address">${v('address')}</textarea>`
+    :k==='personal_email'?`<label class="f">Personal email</label><input type="email" inputmode="email" autocomplete="email" maxlength="200" data-hrmyf="personal_email" value="${v('personal_email')}">`
+    :k==='emergency_contact'?`<label class="f">Emergency contact name</label><input type="text" maxlength="120" data-hrmyf="ec_name" value="${v('ec_name')}" autocomplete="off">
+       <div class="row2"><div><label class="f">Relationship</label><input type="text" maxlength="60" data-hrmyf="ec_relation" value="${v('ec_relation')}" placeholder="Mom, spouse…" autocomplete="off"></div><div><label class="f">Their phone</label><input type="tel" inputmode="tel" maxlength="40" data-hrmyf="ec_phone" value="${v('ec_phone')}" autocomplete="off"></div></div>`
+    :k.startsWith('doc:')?`<label class="f">${esc(k.slice(4))}</label><label class="ghost hrlink hrpick"><input type="file" data-hrmydoc="${esc(k.slice(4))}" accept="image/*,.pdf,.doc,.docx,application/pdf" hidden>${hrMy.files[k.slice(4)]?'Change file':'Take photo or choose file'}</label>${hrMy.files[k.slice(4)]?`<p class="hint" style="margin:6px 0 0">Chosen: ${esc(hrMy.files[k.slice(4)].file.name||'photo')}${hrMy.files[k.slice(4)].sent?' · uploaded':''}</p>`:''}`:'';
+  el.hidden=false;
+  el.innerHTML=`<h2 style="margin-bottom:4px">Info needed for your employee file</h2>
+    <p class="hint" style="margin-top:0">${esc(r.requested_by_name||'Your manager')} asked for ${need.length} item${need.length===1?'':'s'}. Only management sees what you send.${r.note?`<br>“${esc(r.note)}”`:''}</p>
+    ${need.map(field).join('')}
+    ${hrMy.msg?`<div class="banner ${hrMy.msg[1]}" role="alert" style="margin-top:10px">${esc(hrMy.msg[0])}</div>`:''}
+    <button type="button" class="primary" data-hrmy="send" style="margin-top:12px;min-height:48px;width:100%"${hrMy.busy?' disabled':''}>${hrMy.busy||'Send to management'}</button>`;
+}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.hrmyf&&t.closest('#hrReqCard'))hrMy.f[t.dataset.hrmyf]=t.value});
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.closest||!t.closest('#hrReqCard'))return;
+  if(t.dataset.hrmyf)hrMy.f[t.dataset.hrmyf]=t.value;
+  if(t.dataset.hrmydoc&&t.files&&t.files[0]){hrMy.files[t.dataset.hrmydoc]={file:t.files[0],id:null,sent:false};hrMyPaint()}});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('#hrReqCard [data-hrmy]'); if(!b)return;
+  if(b.dataset.hrmy==='close'){hrMy.done=false;hrMy.req=null;hrMyPaint();return}
+  if(hrMy.busy||!hrMy.req)return; const r=hrMy.req, f=hrMy.f, need=r.items.filter(k=>!(r.done_items||[]).includes(k));
+  const has=k=>k==='emergency_contact'?!!((f.ec_name||'').trim()&&(f.ec_phone||'').trim()):k.startsWith('doc:')?!!hrMy.files[k.slice(4)]:!!(f[k]||'').trim();
+  if(need.includes('emergency_contact')&&((f.ec_name||'').trim()?1:0)+((f.ec_phone||'').trim()?1:0)===1){hrMy.msg=['Add both the emergency contact’s name and phone.','bad'];hrMyPaint();return}
+  if(!need.some(has)){hrMy.msg=['Fill in at least one item.','bad'];hrMyPaint();return}
+  hrMy.msg=null; hrMy.busy='Sending…'; hrMyPaint();
+  try{
+    for(const [type,x] of Object.entries(hrMy.files)){
+      if(x.sent||!need.includes('doc:'+type))continue;
+      let ext=(x.file.name||'').split('.').pop().toLowerCase(), mt=x.file.type||HR_TYPES[ext]||'';
+      if(!Object.values(HR_TYPES).includes(mt))throw new Error(`${type}: use a photo, PDF or Word file`);
+      let body=x.file; if(mt.startsWith('image/')&&x.file.size>3*1048576){const sm=await shrink(x.file);if(sm){body=sm.blob;mt=sm.type;ext='jpg'}}
+      if(body.size>10*1048576)throw new Error(`${type} is over 10 MB`);
+      if(!HR_TYPES[ext])ext=Object.keys(HR_TYPES).find(k=>HR_TYPES[k]===mt)||'bin';
+      x.id=x.id||uuid(); const path=`${me.id}/${x.id}.${ext}`;
+      hrMy.busy=`Uploading ${type}…`; hrMyPaint();
+      const up=await withTimeout(sb.storage.from(HR_BUCKET).upload(path,body,{contentType:mt,upsert:false}),90000);
+      if(up.error&&!/exists|duplicate/i.test(up.error.message||''))throw up.error;
+      const {error}=await withTimeout(sb.rpc('pf_answer_doc',{p_req:r.id,p_id:x.id,p_type:type,p_expires:null,p_path:path,p_file_name:x.file.name||'',p_mime:mt,p_size:body.size}),20000);
+      if(error)throw error; x.sent=true;
+    }
+    hrMy.busy='Sending…'; hrMyPaint();
+    const {error}=await withTimeout(sb.rpc('pf_answer_request',{p_id:r.id,p:f}),20000); if(error)throw error;
+    if(f.phone&&need.includes('phone'))profile.phone=f.phone.trim();
+    hrMy.busy=false; hrMy.f={}; hrMy.files={}; hrMy.done=true; hrMy.req=null; hrMyPaint(); hrMyLoad();
+  }catch(err){hrMy.busy=false;hrMy.msg=[`Not sent (${friendly(err)}). What you entered is still here. Try again.`,'bad'];hrMyPaint()}
 });
 
 // ---------- audit log (owner) ----------
