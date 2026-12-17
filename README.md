@@ -127,6 +127,22 @@ and run it again.
 Run `avatars.sql` in the Supabase SQL Editor. Everyone sets their own photo from More (tap the circle by
 their name). Approved staff see coworkers' photos in People, Working today and chats.
 
+## Personal employee files
+Run `personalfiles.sql` once in the Supabase SQL editor (after `rbac.sql` and `writeups.sql`).
+
+In **People**, tap **📁 File** on anyone to open their private file: hire date, birthday, home address,
+emergency contact, pay rate and notes, plus uploaded documents (photos, PDFs or Word files up to 10 MB,
+tagged ID, Tax or payroll, Certification, Signed form, Write-up or note, or Other).
+
+| | Owner | General Manager | Everyone else |
+|---|---|---|---|
+| Open, edit and upload to files | Everyone's | Lead Managers, Shift Managers, Crew, Commissary | No |
+| See their own file | Yes | No | No |
+
+- The rule is tied to the role, not a custom permission, so it can't be granted to anyone below GM.
+- Documents live in a private storage bucket (`employee-files`) and open through links that expire after an hour.
+- Every save, upload and removal is recorded in the audit log. Files stay when someone is deactivated.
+
 ## Invite by email
 Run `invites.sql` once in the Supabase SQL editor. Owners and GMs then see **✉️ Invite by email** at the top of People:
 enter the email, role and store(s), tap **Create invite**, then **Open email to send** (opens your own mail app with the

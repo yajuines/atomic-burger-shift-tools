@@ -135,6 +135,11 @@ textarea{min-height:90px;resize:vertical}
 .permrow{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
 .permrow .pe{color:var(--mute);font-size:13px}
 .editor{width:100%;border-top:1px dashed var(--line);margin-top:8px;padding-top:4px}
+.efile{width:100%;border-top:1px dashed var(--line);margin-top:8px;padding-top:6px}.efile h4{margin:14px 0 4px;font-size:16px}
+.efdoc{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.efdoc>div:first-child{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.efbtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;text-decoration:none;color:inherit;cursor:pointer}.efpick{width:100%;box-sizing:border-box}
+.efile input[type=tel]{width:100%}
+.efadd{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:12px}
 .checks{display:flex;gap:16px;flex-wrap:wrap}
 details.perms{margin-top:12px}details.perms summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
 .sech{font-size:22px;margin:16px 0 8px}
@@ -1309,7 +1314,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-17.022749';
+const APP_VERSION='2026-12-17.030340';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1452,7 +1457,7 @@ $('#npGo').addEventListener('click',async()=>{
   try{const {error}=await sb.auth.updateUser({password:pw});if(error)throw error;recovering=false;banner($('#globalMsg'),'Password saved.','good');route()}
   catch(err){banner(B,friendly(err),'bad')} finally{$('#npGo').disabled=false}
 });
-$('#signOut').addEventListener('click',async()=>{stopComms();await dropPush();['#wofStore','#rpfStore','#sfStore','#sfEmp'].forEach(x=>$(x).innerHTML='');$$('.tabs .badge').forEach(b=>{b.hidden=true;b.textContent=''});stars=[];starTargets=[];star=null;shiftsMine=[];shiftsStore=[];shStatus=null;tkMine=[];tkAll=[];tkPeople=[];tkState={};spData=null;$('#spWrap').hidden=true;$('#spHome').hidden=true;fmMine=[];fmSent=[];fmOpen=null;['#fmSent','#fmTodo','#fmDone','#fmResBody','#fmQs','#tkAll','#tkMine','#shDays','#shMine','#mcLog','#mcList'].forEach(x=>{const e=$(x);if(e)e.innerHTML=''});$('#fmBuild').hidden=true;$('#fmNew').hidden=false;$('#fmOk').hidden=true;$('#tkfStore').innerHTML='';$('#tkStore').innerHTML='';$('#tkfDate').value='';$('#tkForm').hidden=true;$('#tkNew').hidden=false;$('#tkOk').hidden=true;$('#shStore').innerHTML='';$('#homeShift').hidden=true;$('#homeCrew').hidden=true;if('clearAppBadge' in navigator)navigator.clearAppBadge().catch(()=>{});badgeLast=-1;if('caches' in window)caches.delete('ab-badge').catch(()=>{});avMap={};avAt=0;avOpen=false;$('#homeCrewBody').innerHTML='';$('#welcome').hidden=true;$('#phoneEdit').hidden=true;$('#phoneCard').hidden=true;$('#sfMonth').value='';$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='home';route()});
+$('#signOut').addEventListener('click',async()=>{stopComms();efOpen=null;for(const k in ef)delete ef[k];await dropPush();['#wofStore','#rpfStore','#sfStore','#sfEmp'].forEach(x=>$(x).innerHTML='');$$('.tabs .badge').forEach(b=>{b.hidden=true;b.textContent=''});stars=[];starTargets=[];star=null;shiftsMine=[];shiftsStore=[];shStatus=null;tkMine=[];tkAll=[];tkPeople=[];tkState={};spData=null;$('#spWrap').hidden=true;$('#spHome').hidden=true;fmMine=[];fmSent=[];fmOpen=null;['#fmSent','#fmTodo','#fmDone','#fmResBody','#fmQs','#tkAll','#tkMine','#shDays','#shMine','#mcLog','#mcList'].forEach(x=>{const e=$(x);if(e)e.innerHTML=''});$('#fmBuild').hidden=true;$('#fmNew').hidden=false;$('#fmOk').hidden=true;$('#tkfStore').innerHTML='';$('#tkStore').innerHTML='';$('#tkfDate').value='';$('#tkForm').hidden=true;$('#tkNew').hidden=false;$('#tkOk').hidden=true;$('#shStore').innerHTML='';$('#homeShift').hidden=true;$('#homeCrew').hidden=true;if('clearAppBadge' in navigator)navigator.clearAppBadge().catch(()=>{});badgeLast=-1;if('caches' in window)caches.delete('ab-badge').catch(()=>{});avMap={};avAt=0;avOpen=false;$('#homeCrewBody').innerHTML='';$('#welcome').hidden=true;$('#phoneEdit').hidden=true;$('#phoneCard').hidden=true;$('#sfMonth').value='';$('#rpfDate').value='';$('#rpfShift').value='';woRows=[];rpRows=[];rpOpen=[];wo=null;rp=null;rpStore=null;$('#woForm').hidden=true;$('#woDone').hidden=true;$('#rpDone').hidden=true;$('#pushCard').hidden=true;perms=new Set();await sb.auth.signOut().catch(()=>{});me=null;profile=null;form=null;rows=null;tab='home';route()});
 $('#checkAgain').addEventListener('click',()=>route(true));
 
 sb.auth.onAuthStateChange((ev,session)=>{
@@ -3892,6 +3897,7 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+  ['2026-12-17','Every employee now has a private personal file in People (tap 📁 File): hire date, birthday, address, emergency contact, pay rate, notes, and uploaded documents like IDs, tax forms and certifications. Only the Owner and General Managers can see them.','admin'],
   ['2026-12-16','New CPK walkthrough: the GM rates Clean, Pretty, Kind items on a shift visit, results go privately to the shift lead, and Needs Attention items become follow-ups. AM shift reports now have a CPK checked box.'],
   ['2026-12-16','Staff now get a random motivational message once during their scheduled shift. Owner and GMs can edit the messages in Settings.'],
   ['2026-12-16','Managers now have a Request from commissary button right on Home.'],
@@ -5054,8 +5060,8 @@ function renderPeople(){
       ${(p.positions||[]).length?`<div>${p.positions.map(x=>`<span class="pos ${esc(x)}">${esc(x)}</span>`).join('')}</div>`:''}
       ${p.phone?`<div class="pe"><a href="tel:${esc(p.phone.replace(/\D/g,''))}">${esc(p.phone)}</a></div>`:''}
       <div class="pe">${esc(p.email||'')}${(p.perm_grants||[]).length||(p.perm_denies||[]).length?' · custom permissions':''}</div></div></div>
-      ${canEdit(p)||(can('stars.award')&&p.status==='active'&&p.id!==me.id)?`<div class="acts">${can('stars.award')&&p.status==='active'&&p.id!==me.id?`<button type="button" class="ghost givestar" data-star="${esc(p.id)}">★ Give star</button>`:''}${canEdit(p)?`<button type="button" class="ghost" data-edit="${esc(p.id)}">${p.status==='pending'?'Review':'Edit'}</button>`:''}</div>`:''}
-      ${editing===p.id?editorHTML(p):''}
+      ${canEdit(p)||canFile(p)||(can('stars.award')&&p.status==='active'&&p.id!==me.id)?`<div class="acts">${can('stars.award')&&p.status==='active'&&p.id!==me.id?`<button type="button" class="ghost givestar" data-star="${esc(p.id)}">★ Give star</button>`:''}${canFile(p)&&p.status!=='pending'?`<button type="button" class="ghost" data-efopen="${esc(p.id)}" aria-expanded="${efOpen===p.id}">${efOpen===p.id?'Close file':'📁 File'}</button>`:''}${canEdit(p)?`<button type="button" class="ghost" data-edit="${esc(p.id)}">${p.status==='pending'?'Review':'Edit'}</button>`:''}</div>`:''}
+      ${editing===p.id?editorHTML(p):''}${efOpen===p.id&&canFile(p)?efHTML(p):''}
     </div>`;
   const groups=[['Waiting for approval',pend],['Active',here.filter(p=>p.status==='active')],['Suspended or deactivated',here.filter(p=>['suspended','deactivated'].includes(p.status))]];
   $('#peopleList').innerHTML=headCount()+(groups.filter(([,l])=>l.length).map(([h,l])=>`<section class="card"><h2>${esc(h)}</h2>${l.map(card).join('')}</section>`).join('')||'<p class="empty">No one yet.</p>');
@@ -5085,7 +5091,7 @@ function editorHTML(p){
 }
 $('#peopleList').addEventListener('click',async e=>{
   const hc=e.target.closest('[data-hcstore]'); if(hc){if(hc.dataset.hcstore!==store)setStore(hc.dataset.hcstore);return}
-  const ed=e.target.closest('[data-edit]'); if(ed){editing=editing===ed.dataset.edit?null:ed.dataset.edit;renderPeople();$('#p-'+editing)?.scrollIntoView({block:'start'});return}
+  const ed=e.target.closest('[data-edit]'); if(ed){editing=editing===ed.dataset.edit?null:ed.dataset.edit;if(editing)efOpen=null;renderPeople();$('#p-'+editing)?.scrollIntoView({block:'start'});return}
   if(e.target.closest('[data-cancel]')){editing=null;renderPeople();return}
   const sv=e.target.closest('[data-save]'); if(!sv||sv.disabled)return;
   const box=sv.closest('.editor'), id=box.dataset.for, p=staff.find(x=>x.id===id), B=box.querySelector('.banner');
@@ -5107,6 +5113,126 @@ $('#peopleList').addEventListener('click',async e=>{
     if(r.error){sv.disabled=false;sv.textContent='Save';banner(B,'Access saved, but positions weren’t: '+friendly(r.error),'bad');loadPeople();return}
   }
   editing=null; banner($('#globalMsg'),`Saved ${p.full_name||'changes'}.`,'good'); loadPeople();
+});
+
+// ---------- personal employee files (Owner: everyone; GM: Lead Managers, Shift Managers, Crew, Commissary) ----------
+// The database enforces the same rule (personalfiles.sql); this only decides whether to show the button.
+let efOpen=null; const ef={};
+const EF_CATS=['ID','Tax or payroll','Certification','Signed form','Write-up or note','Other'];
+const EF_TYPES={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',heic:'image/heic',heif:'image/heif',pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};
+const EF_FIELDS=['hire_date','birth_date','address','emergency_name','emergency_relation','emergency_phone','pay_rate','notes'];
+function canFile(p){return !!profile&&profile.status==='active'&&(profile.role==='owner'||(profile.role==='gm'&&p.id!==me.id&&!['owner','gm'].includes(p.role)))}
+const efSize=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const efDate=d=>{if(!d)return '';const [y,m,dd]=String(d).slice(0,10).split('-');return new Date(+y,+m-1,+dd).toLocaleDateString([], {month:'short',day:'numeric',year:'numeric'})};
+async function efLoad(id,fresh){
+  const st=ef[id]=ef[id]||{draft:null,up:{title:'',category:'',file:null,id:null}};
+  st.loading=true; st.err=null; if(efOpen===id)renderPeople();
+  try{
+    const [f,d]=await Promise.all([
+      withTimeout(sb.from('employee_files').select('*').eq('employee_id',id).maybeSingle(),20000),
+      withTimeout(sb.from('employee_docs').select('*').eq('employee_id',id).order('created_at',{ascending:false}),20000)]);
+    if(f.error)throw f.error; if(d.error)throw d.error;
+    st.file=f.data||null; st.docs=d.data||[]; st.urls={};
+    if(!st.draft||fresh){st.draft={};EF_FIELDS.forEach(k=>st.draft[k]=(st.file&&st.file[k])||'')}
+    if(st.docs.length){const {data:u}=await sb.storage.from('employee-files').createSignedUrls(st.docs.map(x=>x.path),3600).then(x=>x,()=>({}));(u||[]).forEach((x,i)=>{if(x&&x.signedUrl)st.urls[st.docs[i].path]=x.signedUrl})}
+  }catch(err){st.err=friendly(err)}
+  st.loading=false; if(efOpen===id)renderPeople();
+}
+function efHTML(p){
+  const st=ef[p.id]; const first=esc((p.full_name||'This person').split(' ')[0]);
+  const head=`<h3 style="margin:4px 0 2px">Personal file · ${esc(p.full_name||'')}</h3><p class="hint" style="margin-top:0">Private: only ${['owner','gm'].includes(p.role)?'the Owner':'the Owner and General Managers'} can see this${p.id===me.id?'':`. ${first} can’t`}.</p>`;
+  if(!st||(st.loading&&!st.docs)||(!st.docs&&!st.err)||(st.docs&&!st.draft))return `<div class="efile" data-ef="${esc(p.id)}">${head}<p class="hint">Loading…</p></div>`;
+  if(st.err&&!st.docs)return `<div class="efile" data-ef="${esc(p.id)}">${head}<p class="empty">Couldn’t load the file (${esc(st.err)}).</p><button type="button" class="ghost" data-efretry>Try again</button></div>`;
+  const d=st.draft, v=k=>esc(d[k]||''), u=st.up;
+  const docs=st.docs.length?st.docs.map(x=>`<div class="efdoc"><div><b>${esc(x.title)}</b><div class="pe">${esc(x.category)} · ${esc(efSize(x.size_bytes))} · added ${esc(efDate(x.created_at))} by ${esc(x.uploaded_by_name||'someone')}</div></div>
+      <div class="acts">${st.urls[x.path]?`<a class="ghost efbtn" href="${esc(st.urls[x.path])}" target="_blank" rel="noopener">Open</a>`:'<span class="pe">Can’t open right now</span>'}<button type="button" class="ghost" data-efdel="${esc(x.id)}">Remove</button></div></div>`).join('')
+    :'<p class="hint">No documents yet.</p>';
+  return `<div class="efile" data-ef="${esc(p.id)}">${head}
+    <h4>Details</h4>
+    <div class="row2"><div><label class="f" for="ef-hire-${esc(p.id)}">Hire date</label><input type="date" id="ef-hire-${esc(p.id)}" data-eff="hire_date" value="${v('hire_date')}"></div>
+    <div><label class="f" for="ef-bd-${esc(p.id)}">Birthday</label><input type="date" id="ef-bd-${esc(p.id)}" data-eff="birth_date" value="${v('birth_date')}"></div></div>
+    <label class="f">Home address</label><textarea data-eff="address" rows="2" maxlength="400" autocomplete="off">${v('address')}</textarea>
+    <label class="f">Emergency contact name</label><input type="text" data-eff="emergency_name" maxlength="120" autocomplete="off" value="${v('emergency_name')}">
+    <div class="row2"><div><label class="f">Relationship</label><input type="text" data-eff="emergency_relation" maxlength="60" autocomplete="off" placeholder="Mom, spouse…" value="${v('emergency_relation')}"></div>
+    <div><label class="f">Their phone</label><input type="tel" inputmode="tel" data-eff="emergency_phone" maxlength="40" autocomplete="off" value="${v('emergency_phone')}"></div></div>
+    <label class="f">Pay rate</label><input type="text" data-eff="pay_rate" maxlength="60" autocomplete="off" placeholder="e.g. $12.50/hr" value="${v('pay_rate')}">
+    <label class="f">Notes</label><textarea data-eff="notes" rows="4" maxlength="8000" placeholder="Anything you want to keep on file">${v('notes')}</textarea>
+    ${st.file?`<p class="hint">Last saved ${esc(when(st.file.updated_at))} by ${esc(st.file.updated_by_name||'someone')}.</p>`:''}
+    <div class="banner${st.msg?' '+st.msg[1]:''}" data-efmsg role="alert"${st.msg?'':' hidden'}>${st.msg?esc(st.msg[0]):''}</div>
+    <button type="button" class="primary" data-efsave style="margin-top:10px;min-height:48px"${st.saving?' disabled':''}>${st.saving?'Saving…':'Save details'}</button>
+    <h4 style="margin-top:18px">Documents</h4>${docs}
+    <div class="efadd"><b>Add a document</b>
+      <label class="f">What is it?</label><input type="text" data-efu="title" maxlength="120" autocomplete="off" placeholder="e.g. Driver’s license, W-4, ServSafe" value="${esc(u.title)}">
+      <p class="err" data-eferr="title" hidden>Give it a name.</p>
+      <label class="f">Type</label><select data-efu="category">${opts([['','Pick one'],...EF_CATS.map(c=>[c,c])],u.category)}</select>
+      <p class="err" data-eferr="category" hidden>Pick a type.</p>
+      <label class="f">File</label><label class="ghost efbtn efpick"><input type="file" data-efu="file" accept="image/*,.pdf,.doc,.docx,application/pdf" hidden>${u.file?'Change file':'Take photo or choose file'}</label>
+      ${u.file?`<p class="hint" style="margin:6px 0 0">Chosen: ${esc(u.file.name||'photo')} (${esc(efSize(u.file.size))})</p>`:''}
+      <p class="err" data-eferr="file" hidden>Choose a file.</p>
+      <div class="banner${st.upmsg?' '+st.upmsg[1]:''}" data-efupmsg role="alert"${st.upmsg?'':' hidden'}>${st.upmsg?esc(st.upmsg[0]):''}</div>
+      <button type="button" class="primary" data-efupload style="margin-top:10px;min-height:48px"${st.uploading?' disabled':''}>${st.uploading||'Upload'}</button>
+      <p class="hint" style="margin-bottom:0">Photos, PDFs or Word files, up to 10 MB.</p>
+    </div>
+  </div>`;
+}
+$('#peopleList').addEventListener('click',async e=>{
+  const ob=e.target.closest('[data-efopen]');
+  if(ob){const id=ob.dataset.efopen; efOpen=efOpen===id?null:id; if(efOpen){editing=null;if(ef[id]){ef[id].msg=null;ef[id].upmsg=null}efLoad(id)}else renderPeople(); if(efOpen)$('#p-'+id)?.scrollIntoView({block:'start'}); return}
+  const box=e.target.closest('.efile'); if(!box)return;
+  const id=box.dataset.ef, st=ef[id], p=staff.find(x=>x.id===id); if(!st||!p)return;
+  if(e.target.closest('[data-efretry]')){efLoad(id);return}
+  if(e.target.closest('[data-efsave]')){
+    if(st.saving)return; st.saving=true; st.msg=null; renderPeople();
+    const d=st.draft;
+    try{
+      const {error}=await withTimeout(sb.rpc('save_employee_file',{p_emp:id,p_hire:d.hire_date||null,p_birth:d.birth_date||null,p_address:d.address,p_em_name:d.emergency_name,p_em_rel:d.emergency_relation,p_em_phone:d.emergency_phone,p_pay:d.pay_rate,p_notes:d.notes}),20000);
+      if(error)throw error;
+      st.saving=false; st.msg=[`Saved ${p.full_name||''}’s details.`,'good']; await efLoad(id,true);
+    }catch(err){st.saving=false;st.msg=[`Not saved (${friendly(err)}). Your changes are still here. Try again.`,'bad'];renderPeople()}
+    return;
+  }
+  const del=e.target.closest('[data-efdel]');
+  if(del){
+    if(del.dataset.confirm!=='1'){del.dataset.confirm='1';del.textContent='Tap again to remove';setTimeout(()=>{if(del.isConnected){del.dataset.confirm='';del.textContent='Remove'}},4000);return}
+    del.disabled=true; del.textContent='Removing…';
+    const {data:path,error}=await sb.rpc('remove_employee_doc',{p_id:del.dataset.efdel}).then(x=>x,er=>({error:er}));
+    if(error){st.upmsg=['Not removed: '+friendly(error),'bad'];renderPeople();return}
+    if(path)await sb.storage.from('employee-files').remove([path]).catch(()=>{});
+    st.upmsg=['Document removed.','good']; await efLoad(id); return;
+  }
+  if(e.target.closest('[data-efupload]')){
+    if(st.uploading)return; const u=st.up; st.upmsg=null; box.querySelector('[data-efupmsg]').hidden=true;
+    box.querySelectorAll('[data-eferr]').forEach(x=>x.hidden=true);
+    let bad=false; const miss=k=>{box.querySelector(`[data-eferr="${k}"]`).hidden=false;bad=true};
+    if(!u.title.trim())miss('title'); if(!u.category)miss('category'); if(!u.file)miss('file'); if(bad)return;
+    let ext=(u.file.name||'').split('.').pop().toLowerCase(); let type=u.file.type||EF_TYPES[ext]||'';
+    if(!Object.values(EF_TYPES).includes(type)){st.upmsg=['That kind of file isn’t supported. Use a photo, PDF or Word file.','bad'];renderPeople();return}
+    let body=u.file;
+    if(type.startsWith('image/')&&u.file.size>3*1048576){const sm=await shrink(u.file);if(sm){body=sm.blob;type=sm.type;ext='jpg'}}
+    if(body.size>10*1048576){st.upmsg=['That file is over 10 MB. Try a smaller photo or a PDF.','bad'];renderPeople();return}
+    if(!ext||!EF_TYPES[ext])ext=Object.keys(EF_TYPES).find(k=>EF_TYPES[k]===type)||'bin';
+    u.id=u.id||uuid(); const path=`${id}/${u.id}.${ext}`;
+    st.uploading='Uploading…'; renderPeople();
+    try{
+      const up=await withTimeout(sb.storage.from('employee-files').upload(path,body,{contentType:type,upsert:false}),90000);
+      if(up.error&&!/exists|duplicate/i.test(up.error.message||''))throw up.error;
+      st.uploading='Saving…'; renderPeople();
+      const {error}=await withTimeout(sb.rpc('add_employee_doc',{p_id:u.id,p_emp:id,p_title:u.title.trim(),p_category:u.category,p_path:path,p_file_name:u.file.name||'',p_mime:type,p_size:body.size}),20000);
+      if(error)throw error;
+      st.upmsg=[`Added “${u.title.trim()}”.`,'good']; st.up={title:'',category:'',file:null,id:null}; st.uploading=null; await efLoad(id);
+    }catch(err){st.uploading=null;st.upmsg=[`Not uploaded (${friendly(err)}). Your entry is still here. Try again.`,'bad'];renderPeople()}
+  }
+});
+$('#peopleList').addEventListener('input',e=>{
+  const box=e.target.closest('.efile'); if(!box)return; const st=ef[box.dataset.ef]; if(!st)return;
+  if(e.target.dataset.eff&&st.draft)st.draft[e.target.dataset.eff]=e.target.value;
+  if(e.target.dataset.efu==='title')st.up.title=e.target.value;
+});
+$('#peopleList').addEventListener('change',e=>{
+  const box=e.target.closest('.efile'); if(!box)return; const st=ef[box.dataset.ef]; if(!st)return;
+  if(e.target.dataset.eff&&st.draft)st.draft[e.target.dataset.eff]=e.target.value;
+  if(e.target.dataset.efu==='category')st.up.category=e.target.value;
+  if(e.target.dataset.efu==='file'&&e.target.files&&e.target.files[0]){st.up.file=e.target.files[0];st.up.id=null;renderPeople()}
 });
 
 // ---------- audit log (owner) ----------
