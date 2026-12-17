@@ -105,7 +105,7 @@ create table if not exists public.attendance_alerts (
   employee_id uuid not null references public.profiles(id),
   employee_name text not null default '',
   store text not null,
-  kind text not null check (kind in ('threshold','tardy_review')),
+  kind text not null,
   label text not null,
   points_at int not null default 0,
   status text not null default 'open' check (status in ('open','reviewed')),
@@ -113,6 +113,10 @@ create table if not exists public.attendance_alerts (
   reviewed_by uuid, reviewed_by_name text, reviewed_at timestamptz,
   decision text, note text
 );
+alter table public.attendance_alerts add column if not exists incident_id uuid;
+alter table public.attendance_alerts drop constraint if exists attendance_alerts_kind_check;
+alter table public.attendance_alerts add constraint attendance_alerts_kind_check check (kind in ('threshold','tardy_review','ncns'));
+create unique index if not exists att_alert_one_per_incident on public.attendance_alerts (incident_id) where incident_id is not null;
 alter table public.attendance_alerts enable row level security;
 drop policy if exists att_alert_read on public.attendance_alerts;
 create policy att_alert_read on public.attendance_alerts for select to authenticated using (
@@ -149,6 +153,16 @@ begin
    where employee_id = p_emp and status = 'confirmed' and expires_at > now();
   who := array(select id from public.profiles where status = 'active' and role in ('owner','gm'))
          || coalesce(public.att_managers(p_store, p_emp), '{}');
+  -- A no-call, no-show means termination: raise an urgent alert for the GM to confirm.
+  insert into public.attendance_alerts (employee_id, employee_name, store, kind, label, points_at, incident_id)
+  select p_emp, coalesce(nm,''), i.store, 'ncns', 'Termination: no-call, no-show on ' || to_char(i.business_date, 'Mon FMDD'), pts, i.id
+  from public.attendance_incidents i
+  where i.employee_id = p_emp and i.kind = 'ncns' and i.status = 'confirmed'
+    and not exists (select 1 from public.attendance_alerts a where a.incident_id = i.id);
+  if found then
+    perform public.push_send(who, 'URGENT: ' || coalesce(nm,'') || ' no-call, no-show',
+      'Policy is termination. Open the alert to confirm and deactivate their account.', '/#attendance', 'att-ncns');
+  end if;
   for t in select * from jsonb_array_elements(s.thresholds) order by (value->>'points')::int loop
     if pts >= (t->>'points')::int and not exists (
          select 1 from public.attendance_alerts a where a.employee_id = p_emp and a.kind = 'threshold'
@@ -426,6 +440,13 @@ begin
     raise exception 'Only a GM or Owner can review attendance alerts.'; end if;
   if a.status <> 'open' then raise exception 'This alert was already reviewed.'; end if;
   if coalesce(trim(p_decision), '') = '' then raise exception 'Pick a decision.'; end if;
+  if trim(p_decision) = 'Termination' then
+    if not exists (select 1 from public.profiles t where t.id = a.employee_id
+                   and (public.my_role() = 'owner' or public.rank_of(t.role) < public.rank_of(public.my_role()))) then
+      raise exception 'You can''t deactivate this person. Ask the Owner.'; end if;
+    update public.profiles set status = 'deactivated' where id = a.employee_id;
+    perform public.audit('terminated (attendance)', a.employee_id, a.employee_name, jsonb_build_object('store', a.store, 'alert', a.label, 'note', p_note));
+  end if;
   update public.attendance_alerts set status = 'reviewed', decision = left(trim(p_decision), 60), note = nullif(trim(coalesce(p_note,'')), ''),
     reviewed_by = auth.uid(), reviewed_by_name = public.my_name(), reviewed_at = now() where id = p_id;
   perform public.audit('attendance alert reviewed', a.employee_id, a.employee_name, jsonb_build_object('store', a.store, 'alert', a.label, 'decision', p_decision));

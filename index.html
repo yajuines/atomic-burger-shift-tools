@@ -555,6 +555,7 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
 .audcustom .check{min-height:36px}
 
 /* Attendance */
+.attterm{background:#fff5f3}
 .attcard{border-left:3px solid var(--acc)}
 .atthead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .atthead .kl{display:block;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
@@ -1238,7 +1239,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-16.171652';
+const APP_VERSION='2026-12-17.001009';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1391,7 +1392,9 @@ sb.auth.onAuthStateChange((ev,session)=>{
   me=session?.user||null; setTimeout(()=>route(),0);
 });
 
-async function route(force){
+let routeSig='';
+// soft = the background refresh (every minute and when the app comes back to the front): it never redraws the screen you're on unless your access changed.
+async function route(force,soft){
   if(recovering){show('newpw');return}
   if(!me){show('auth');setMode(mode==='forgot'?'forgot':mode);return}
   if(!profile||force){
@@ -1408,6 +1411,9 @@ async function route(force){
   const {data:pl,error:pe}=await sb.rpc('my_permissions');
   if(pe){banner($('#globalMsg'),`Can't load your permissions (${friendly(pe)}). Reload to try again.`,'bad');show('pending');return}
   perms=new Set(pl||[]);
+  const sig=JSON.stringify([profile.role,profile.stores,profile.full_name,profile.avatar_path||'',[...perms].sort()]);
+  if(soft&&sig===routeSig&&!$('#v-app').hidden){softRefresh();return}
+  routeSig=sig;
   $('#globalMsg').hidden=$('#globalMsg').classList.contains('bad')?true:$('#globalMsg').hidden;
   show('app');
   $('#subName').textContent=profile.full_name||me.email;
@@ -2846,10 +2852,18 @@ function startComms(){
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'manager_notes'},()=>loadMc())
       .subscribe();
   }
-  if(!pollTimer)pollTimer=setInterval(()=>{if(document.visibilityState==='visible')route(true)},60000);
+  if(!pollTimer)pollTimer=setInterval(()=>{if(document.visibilityState==='visible')route(true,true)},60000);
 }
 function stopComms(){if(live&&sb.removeChannel)sb.removeChannel(live);live=null;clearInterval(pollTimer);pollTimer=null;news=[];msgs=[];openPerson=null;mcNotes=[];mcStore=null}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&profile?.status==='active'){route(true)}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&profile?.status==='active'){route(true,true)}});
+// Background refresh: update counts and lists without touching a form someone is filling in.
+function softRefresh(){
+  const typing=document.activeElement&&document.activeElement.matches('input,textarea,select,[contenteditable]');
+  if(tab!=='reports'&&(can('reports.submit')||can('reports.review')))loadReports();
+  if(tab!=='workorders'&&(can('workorders.submit')||can('workorders.manage')))loadWorkOrders();
+  loadStars(); loadShifts(true);
+  if(tab==='home'&&!typing){renderKpis&&renderKpis();typeof attHome==='function'&&attHome()}
+}
 
 // News
 async function loadNews(){
@@ -3786,6 +3800,7 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+  ['2026-12-16','A no-call, no-show now raises an urgent termination alert for the GM to confirm. The app no longer jumps back or clears what you’re typing when it refreshes in the background.'],
   ['2026-12-16','Attendance: an I’m Running Late button on Home, attendance points that drop off on their own, manager arrival checks and GM review alerts. GMs can now delete write-ups, and the laptop Home no longer leaves gaps.'],
  ['2026-12-16','Announcements can now go to specific roles and locations, like Baton Rouge managers only or Prairieville crew only.','mgr'],
  ['2026-12-16','New loading screen: burgers flipping on the grill and fries in the fryer.','all'],
@@ -4103,17 +4118,18 @@ function attTodayHTML(){
 }
 function attAlertsHTML(){
   if(!att.alerts.length)return '<p class="empty">No attendance alerts.</p>';
-  const opn=att.alerts.filter(a=>a.status==='open'), done=att.alerts.filter(a=>a.status!=='open');
-  const card=a=>`<article class="entry" style="border-left-color:${a.status==='open'?'var(--out)':'var(--line)'}">
-    <div class="meta"><span>${esc(when(a.created_at))}</span><strong>${a.status==='open'?'Needs GM review':'Reviewed'}</strong></div>
+  const opn=att.alerts.filter(a=>a.status==='open').sort((x,y)=>(y.kind==='ncns')-(x.kind==='ncns')), done=att.alerts.filter(a=>a.status!=='open');
+  const card=a=>`<article class="entry${a.kind==='ncns'&&a.status==='open'?' attterm':''}" style="border-left-color:${a.status==='open'?'var(--out)':'var(--line)'}">
+    <div class="meta"><span>${esc(when(a.created_at))}</span><strong>${a.status==='open'?(a.kind==='ncns'?'Urgent · GM confirms':'Needs GM review'):'Reviewed'}</strong></div>
     <h3 style="font-size:18px;margin:4px 0">${esc(a.employee_name)} · ${esc(a.label)}</h3>
     <p class="hint" style="margin:0">${a.points_at} active point${a.points_at===1?'':'s'} when this was raised. <button type="button" class="link" data-person="${esc(a.employee_id)}">See history</button></p>
-    ${a.status==='open'?(attAdmin()?`<label class="f" for="dec-${a.id}">Decision</label><select id="dec-${a.id}">${opts([['','Pick one'],...ATT_DECISIONS.map(x=>[x,x])],'')}</select>
+    ${a.status==='open'?(attAdmin()?`<label class="f" for="dec-${a.id}">Decision</label><select id="dec-${a.id}" data-decsel="${a.id}">${opts([['','Pick one'],...ATT_DECISIONS.map(x=>[x,x])],a.kind==='ncns'?'Termination':'')}</select>
+      ${a.kind==='ncns'?'<p class="hint" style="margin:4px 0 0">Policy: a no-call, no-show is termination. Confirming deactivates their account and signs them out. If it was entered by mistake, pick another decision and fix the record.</p>':''}
       <label class="f" for="dn-${a.id}">Note</label><textarea id="dn-${a.id}" maxlength="1000" style="min-height:60px"></textarea>
-      <div style="margin-top:8px"><button type="button" class="primary" data-review-alert="${a.id}">Mark reviewed</button></div>`:'<p class="hint">A GM or Owner reviews this before any final decision.</p>')
+      <div style="margin-top:8px"><button type="button" class="primary" data-review-alert="${a.id}">${a.kind==='ncns'?'Confirm termination':'Mark reviewed'}</button></div>`:'<p class="hint">A GM or Owner reviews this before any final decision.</p>')
       :`<p class="note" style="margin:6px 0 0">${esc(a.decision)}${a.note?' · '+esc(a.note):''} — ${esc(a.reviewed_by_name||'')}, ${esc(when(a.reviewed_at))}</p>`}
   </article>`;
-  return `<p class="hint">Alerts flag a discipline level or ${att.settings?att.settings.tardy_review_count:3} tardies in 30 days. Termination or other final decisions always need a GM or Owner to review first.</p>${opn.map(card).join('')}${done.length?`<h3 class="sech">Reviewed</h3>${done.map(card).join('')}`:''}`;
+  return `<p class="hint">A no-call, no-show raises an urgent termination alert. Other alerts flag a discipline level or ${att.settings?att.settings.tardy_review_count:3} tardies in 30 days. Termination or other final decisions always need a GM or Owner to review first.</p>${opn.map(card).join('')}${done.length?`<h3 class="sech">Reviewed</h3>${done.map(card).join('')}`:''}`;
 }
 function attRecordForm(pre={}){
   const b=$('#attBody'), kinds=Object.keys(ATT_KIND).filter(k=>k!=='excused'||attAdmin());
@@ -4181,10 +4197,11 @@ $('#attBody').addEventListener('click',async e=>{
   const ra=e.target.closest('[data-review-alert]');
   if(ra){
     if(ra.disabled)return; const id=ra.dataset.reviewAlert, dec=$('#dec-'+id).value; if(!dec)return banner($('#attMsg'),'Pick a decision.','bad');
+    if(dec==='Termination'&&ra.dataset.confirm!=='1'){ra.dataset.confirm='1';ra.textContent='Tap again to deactivate their account';return}
     ra.disabled=true;
     const {error}=await sb.rpc('review_alert',{p_id:Number(id),p_decision:dec,p_note:$('#dn-'+id).value});
     if(error){ra.disabled=false;banner($('#attMsg'),`Not saved (${friendly(error)}).`,'bad');return}
-    banner($('#attMsg'),'Alert reviewed.','good'); attLoad(); return;
+    banner($('#attMsg'),dec==='Termination'?'Termination confirmed. Their account is deactivated.':'Alert reviewed.','good'); attLoad(); return;
   }
   const adj=e.target.closest('[data-adj]');
   if(adj){
