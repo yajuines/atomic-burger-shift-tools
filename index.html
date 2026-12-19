@@ -629,6 +629,33 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
 .cpkseg button{font-size:13px;line-height:1.15;padding:4px}.cpkseg button.cpkok[aria-pressed=true]{background:#15803d;border-color:#15803d;color:#fff}.cpkseg button.cpkbad[aria-pressed=true]{background:var(--out);border-color:var(--out);color:#fff}.cpkseg button.cpkna[aria-pressed=true]{background:#6b7280;border-color:#6b7280;color:#fff}
 .cpkitem .cpknote{margin-top:8px}.cpkres{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}.cpkres:first-of-type{border-top:0}
 .cpkfu{padding:10px 0;border-top:1px solid var(--line)}.cpkfu:first-of-type{border-top:0}.cpkgood{margin:0;padding-left:20px}.cpkgood li{margin:3px 0}.cpkcard{display:block;cursor:pointer}
+/* Review Previous Shift (handoff) */
+.ho{position:fixed;inset:0;z-index:160;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}
+.hocard{max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+.hohead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.hocard h2{margin:10px 0 4px;font-size:24px}
+.hosec{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--card)}
+.hosec h3{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:8px}
+.hosec.act{border-color:var(--out);border-left:6px solid var(--out)}
+.hosec p{margin:0;font-size:16px;white-space:pre-wrap;line-height:1.4}
+.hosec ul{margin:0;padding:0;list-style:none}.hosec li{padding:8px 0;border-top:1px solid var(--line);font-size:16px}.hosec li:first-child{border-top:0;padding-top:0}
+.hosec li small{display:block;color:var(--mute);font-size:13px}
+.hosec .chips{display:flex;flex-wrap:wrap;gap:6px}
+.hocount{font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px;background:var(--out);color:#fff}
+.homiss{text-align:center;padding:24px 12px}.homiss .wico{font-size:40px}
+.hofull dl{margin:0;font-size:16px}.hofull dt{font-weight:700;font-size:13px;color:var(--mute);margin-top:10px}.hofull dt:first-child{margin-top:0}.hofull dd{margin:2px 0 0;white-space:pre-wrap;line-height:1.4}
+.hofull .photos{margin-top:8px}
+.hobtns{position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(4px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);margin-top:12px}
+.hobtns .primary{width:100%;max-width:none;min-height:56px;font-size:18px}.hobtns .link{align-self:center}
+.hoview{width:100%;margin-top:4px}
+#hoT:focus{outline:none}#hoFail{margin:0 0 6px}
+/* Shift History */
+.shrow{display:flex;width:100%;text-align:left;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--store);border-radius:12px;padding:12px 14px;margin:0 0 8px;min-height:60px;color:var(--ink);font:inherit}
+.shrow b{display:block;font-size:16px}.shrow small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.shrow .shchips{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.shrow .chip{white-space:nowrap}.chip.rv{color:var(--ok)}
+.shmore{width:100%;margin:4px 0 16px}
+.rpf.sh{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 </style>
 </head>
 <body>
@@ -1070,14 +1097,17 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
       <div id="rpLists">
         <h2 class="sech" id="rpOpenH" hidden>Open handoffs</h2>
         <div id="rpOpen"></div>
-        <h2 class="sech">Reports</h2>
-        <div class="filters rpf">
+        <h2 class="sech" id="shH">Shift History</h2>
+        <div class="seg" id="shStores" role="group" aria-label="Store for Shift History" hidden style="margin-bottom:10px"></div>
+        <div class="filters rpf sh">
           <div><label class="f" for="rpfStore">Store</label><select id="rpfStore"></select></div>
-          <div><label class="f" for="rpfShift">Shift</label><select id="rpfShift"><option value="">AM and PM</option><option value="AM">AM</option><option value="PM">PM</option></select></div>
-          <div><label class="f" for="rpfDate">Date</label><input type="date" id="rpfDate"></div>
-          <div style="align-self:end"><button type="button" class="ghost" id="rpfClear" style="width:100%">Clear filters</button></div>
+          <div style="grid-column:1/-1"><label class="f" for="rpfShift">Shift</label><select id="rpfShift"><option value="">AM and PM</option><option value="AM">AM</option><option value="PM">PM</option></select></div>
+          <div><label class="f" for="rpfFrom">From</label><input type="date" id="rpfFrom"></div>
+          <div><label class="f" for="rpfDate">To</label><input type="date" id="rpfDate"></div>
+          <div style="grid-column:1/-1"><button type="button" class="ghost" id="rpfClear" style="width:100%">Clear filters</button></div>
         </div>
         <div id="rpList"></div>
+        <button type="button" class="ghost shmore" id="rpMore" hidden>Show older reports</button>
       </div>
     </div>
 
@@ -1323,6 +1353,17 @@ body:has(#v-auth:not([hidden])) main.wrap{position:relative;z-index:1;padding-bo
     <div class="welbtns"><button type="button" class="link" id="welSkip">Skip</button><button type="button" class="primary" id="welNext">Next</button></div></div>
 </div>
 
+<div class="ho" id="handoff" hidden role="dialog" aria-modal="true" aria-labelledby="hoT">
+  <div class="hocard">
+    <div class="hohead"><span class="storetag" id="hoStore"></span><span id="hoYour"></span></div>
+    <h2 id="hoT">Review Previous Shift</h2>
+    <p class="hint" id="hoFrom"></p>
+    <div id="hoBody"></div>
+    <div class="hobtns"><div id="hoFail" class="banner" hidden role="alert"></div><button type="button" class="primary" id="hoOk">Mark as Reviewed</button>
+      <button type="button" class="link" id="hoLater">Review later</button></div>
+  </div>
+</div>
+
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
@@ -1335,7 +1376,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-17.034136';
+const APP_VERSION='2026-12-19.000657';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1379,6 +1420,7 @@ if(ls.get('ab.sideCompact'))document.body.classList.add('scompact');
 function show(v){
   VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);
   const inApp=v==='app';
+  if(!inApp){const hd=document.getElementById('handoff');if(hd)hd.hidden=true}
   $('#storeBtns').hidden=!inApp; $('#hdrPad').hidden=inApp; $('#foot').hidden=!inApp; document.body.classList.toggle('inapp',inApp); $('#whoAv').hidden=!inApp;
   $('#whoBox').hidden=!(v==='app'||v==='pending'); $('#signOut').hidden=v!=='pending'; $('#bnav').hidden=!inApp; hideSplash();
   if(!inApp){document.documentElement.style.removeProperty('--store');$('#storeTitle').textContent=v==='pending'?'Almost in':'Sign in'}
@@ -1538,6 +1580,7 @@ async function route(force,soft){
   startComms();
   welMaybe();
   refreshPush();
+  hoMaybe();
 }
 
 let perms=new Set();
@@ -1641,7 +1684,8 @@ const RP_SECTIONS=[
   ['equipment','Equipment and inventory','Equipment problems, 86’d items, or products running low'],
   ['handoff','Handoff for the next manager','Unfinished work, restocking, or follow-up needed']];
 const RP_BUCKET='report-photos';
-let rpLast=null, rp=null, rpStore=null, rpPhotos=[], rpSaving=false, rpRows=[], rpOpen=[], rpResolving=null, rpSeq=0;
+let rpLast=null, rp=null, rpStore=null, rpPhotos=[], rpSaving=false, rpRows=[], rpOpen=[], rpResolving=null, rpSeq=0, rpReviews={}, rpExpanded=new Set(), rpHasMore=false;
+const RP_PAGE=30;
 const rpKey=()=>`ab.rpdraft.${me.id}.${store}`;
 const rpFresh=()=>{const b=bizNow();return {id:uuid(),date:b.date,shift:b.shift,summary:'',has:{},text:{}}};
 const rpSaveDraft=()=>{if(me&&store&&rp)ls.set(rpKey(),rp)};
@@ -1765,21 +1809,29 @@ function rpFilterInit(){
   sel.innerHTML=(mine.length>1?'<option value="">All stores</option>':'')+mine.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
   if([...sel.options].some(o=>o.value===cur))sel.value=cur;
   lockStore(sel);
-  $('#rpfDate').max=local().date;
+  $('#rpfDate').max=local().date; $('#rpfFrom').max=$('#rpfDate').value||local().date; $('#rpfDate').min=$('#rpfFrom').value||'';
 }
-async function loadReports(){
+async function loadReports(more){
   if(!(can('reports.submit')||can('reports.review')))return;
   rpFilterInit();
-  const seq=++rpSeq, fs=$('#rpfStore').value, fd=$('#rpfDate').value, fsh=$('#rpfShift').value;
+  const seq=++rpSeq, fs=$('#rpfStore').value, fd=$('#rpfDate').value, ff=$('#rpfFrom').value, fsh=$('#rpfShift').value;
+  const from=more===true?rpRows.length:0;
   let q=sb.from('shift_reports').select('*');
-  if(fs)q=q.eq('store',fs); if(fd)q=q.eq('business_date',fd); if(fsh)q=q.eq('shift',fsh);
+  if(fs)q=q.eq('store',fs); if(ff)q=q.gte('business_date',ff); if(fd)q=q.lte('business_date',fd); if(fsh)q=q.eq('shift',fsh);
   let o=sb.from('shift_reports').select('*').eq('needs_action',true).is('resolved_at',null);
   if(fs)o=o.eq('store',fs);
   const [a,b]=await Promise.all([o.order('created_at',{ascending:false}).limit(50),
-    q.order('business_date',{ascending:false}).order('created_at',{ascending:false}).limit(fd?100:40)]);
+    q.order('business_date',{ascending:false}).order('created_at',{ascending:false}).range(from,from+RP_PAGE)]);
   if(seq!==rpSeq)return;
-  if(a.error||b.error){$('#rpList').innerHTML=`<p class="empty">Couldn't load reports (${esc(friendly(a.error||b.error))}).</p>`;return}
-  rpOpen=a.data||[]; rpRows=b.data||[]; renderReports(); if(tab==='home')renderKpis();
+  if(a.error||b.error){$('#rpList').innerHTML=`<p class="empty">Couldn't load reports (${esc(friendly(a.error||b.error))}).</p>`;$('#rpMore').hidden=true;return}
+  const page=b.data||[]; rpHasMore=page.length>RP_PAGE;
+  rpOpen=a.data||[]; rpRows=from?[...rpRows,...page.slice(0,RP_PAGE)]:page.slice(0,RP_PAGE);
+  if(!from)rpExpanded=new Set([...rpExpanded].filter(id=>rpRows.some(r=>r.id===id)));
+  // Who reviewed each report at the start of the next shift (skipped quietly if handoff.sql isn't set up yet)
+  const ids=[...new Set([...rpOpen,...rpRows].map(r=>r.id))];
+  if(ids.length){const {data:rv}=await sb.from('shift_handoff_reviews').select('report_id,reviewer_name,reviewed_at').in('report_id',ids).order('reviewed_at');
+    if(seq!==rpSeq)return; rpReviews={}; (rv||[]).forEach(x=>(rpReviews[x.report_id]=rpReviews[x.report_id]||[]).push(x))}
+  renderReports(); if(tab==='home')renderKpis();
 }
 function rpCard(r,open){
   const secs=RP_SECTIONS.map(([k,n])=>`<dt>${esc(n.split(' ')[0])}</dt><dd>${r[k]?esc(r[k]):'<span class="hint">None</span>'}</dd>`).join('');
@@ -1792,23 +1844,39 @@ function rpCard(r,open){
     ${(r.photo_paths||[]).length?`<button type="button" class="link" data-photos="${r.id}">Show ${r.photo_paths.length} photo${r.photo_paths.length>1?'s':''}</button><div class="photos" id="rpp-${r.id}"></div>`:''}
     ${can('workorders.submit')&&myStores().includes(r.store)?`<div style="margin-top:6px"><button type="button" class="link" data-wofrom="${r.id}" data-wolabel="${esc(prettyDate(r.business_date)+' '+r.shift)}" data-wostore="${esc(r.store)}">Create Work Order from this report</button></div>`:''}
     ${can('stars.award')&&r.submitted_by&&r.submitted_by!==me.id?`<div><button type="button" class="link" data-star="${esc(r.submitted_by)}" data-sstore="${esc(r.store)}" data-sreport="${r.id}" data-slabel="${esc(r.submitted_name+'’s '+r.shift+' shift report, '+prettyDate(r.business_date))}">★ Give ${esc(r.submitted_name.split(' ')[0])} a star</button></div>`:''}
+    ${(rpReviews[r.id]||[]).map(x=>`<p class="hint" style="margin-top:8px">Reviewed by ${esc(x.reviewer_name||'a manager')} ${when(x.reviewed_at)}</p>`).join('')}
     ${r.resolved_at?`<p class="hint" style="margin-top:8px">Handoff handled by ${esc(r.resolved_name)} ${when(r.resolved_at)}${r.resolve_note?`: ${esc(r.resolve_note)}`:''}</p>`:''}
     ${open?(rpResolving===r.id?`<label class="f" for="rpRes">What was done? (optional)</label><textarea id="rpRes" maxlength="1000"></textarea>
       <div class="row2" style="margin-top:8px"><button type="button" class="ghost" data-cancel="1">Cancel</button><button type="button" class="primary" style="min-height:48px;font-size:16px" data-resolve="${r.id}">Confirm handled</button></div>`
       :`<div style="margin-top:8px"><button type="button" class="ghost" data-start="${r.id}">Mark handoff handled</button></div>`):''}
   </article>`;
 }
+function shRow(r){
+  const rv=(rpReviews[r.id]||[]).length, cpkNo=r.shift==='AM'&&r.checklist&&'cpk' in r.checklist&&!r.checklist.cpk;
+  return `<button type="button" class="shrow" data-shopen="${r.id}" aria-expanded="false" style="--store:${COLORS[r.store]}">
+    <span><span class="storetag ${stCls(r.store)}">${esc(r.store)}</span> <b style="display:inline">${prettyDate(r.business_date)} · ${r.shift} shift</b>
+      <small>${esc(r.submitted_name||'A manager')} · submitted ${when(r.created_at)}</small></span>
+    <span class="shchips">${r.needs_action&&!r.resolved_at?'<span class="chip act">Handoff open</span>':''}${cpkNo?'<span class="chip cpkna">CPK not checked</span>':''}${rv?'<span class="chip rv">Reviewed</span>':''}</span>
+  </button>`;
+}
 function renderReports(){
   const n=rpOpen.length, badge=$('#rpCount'); badge.hidden=!n; badge.textContent=n;
   $('#rpOpenH').hidden=!n;
   $('#rpOpen').innerHTML=rpOpen.map(r=>rpCard(r,true)).join('');
-  const filtered=$('#rpfDate').value||$('#rpfShift').value;
-  $('#rpList').innerHTML=rpRows.length?rpRows.map(r=>rpCard(r,false)).join(''):`<p class="empty">No reports${filtered?' match these filters':' yet'}.</p>`;
+  const filtered=$('#rpfDate').value||$('#rpfFrom').value||$('#rpfShift').value;
+  $('#rpList').innerHTML=rpRows.length?rpRows.map(r=>rpExpanded.has(r.id)?`<div class="shopen">${rpCard(r,false)}<button type="button" class="link" data-shclose="${r.id}">Close report</button></div>`:shRow(r)).join(''):`<p class="empty">No reports${filtered?' match these filters':' yet'}.</p>`;
+  $('#rpMore').hidden=!rpHasMore;
+  const mine=myStores(); $('#shStores').hidden=mine.length<2;
+  if(mine.length>1)$('#shStores').innerHTML=mine.map(x=>`<button type="button" data-shstore="${esc(x)}" aria-pressed="${x===store}">${esc(x)}</button>`).join('');
 }
-['#rpfStore','#rpfDate','#rpfShift'].forEach(s=>$(s).addEventListener('change',loadReports));
-$('#rpfClear').addEventListener('click',()=>{$('#rpfDate').value='';$('#rpfShift').value='';loadReports()});
+$('#shStores').addEventListener('click',e=>{const b=e.target.closest('[data-shstore]');if(b&&b.dataset.shstore!==store){rpExpanded.clear();setStore(b.dataset.shstore)}});
+['#rpfStore','#rpfDate','#rpfFrom','#rpfShift'].forEach(s=>$(s).addEventListener('change',()=>loadReports()));
+$('#rpfClear').addEventListener('click',()=>{$('#rpfDate').value='';$('#rpfFrom').value='';$('#rpfShift').value='';loadReports()});
+$('#rpMore').addEventListener('click',e=>{e.currentTarget.textContent='Loading…';loadReports(true).finally(()=>{$('#rpMore').textContent='Show older reports'})});
 $('#rpLists').addEventListener('click',async e=>{
   const b=e.target.closest('button'); if(!b)return;
+  if(b.dataset.shopen){rpExpanded.add(b.dataset.shopen);renderReports();return}
+  if(b.dataset.shclose){rpExpanded.delete(b.dataset.shclose);renderReports();$(`[data-shopen="${b.dataset.shclose}"]`)?.scrollIntoView({block:'nearest'});return}
   if(b.dataset.wofrom){if(store!==b.dataset.wostore)setStore(b.dataset.wostore);woOpen(b.dataset.wofrom,b.dataset.wolabel);return}
   if(b.dataset.start){rpResolving=b.dataset.start;renderReports();$('#rpRes')?.focus();return}
   if(b.dataset.cancel){rpResolving=null;renderReports();return}
@@ -1826,6 +1894,85 @@ $('#rpLists').addEventListener('click',async e=>{
     b.remove(); $('#rpp-'+r.id).innerHTML=(data||[]).filter(x=>x.signedUrl).map((x,i)=>`<a href="${esc(x.signedUrl)}" target="_blank" rel="noopener"><img src="${esc(x.signedUrl)}" alt="Report photo ${i+1}"></a>`).join('');
   }
 });
+// ---------- Review Previous Shift (handoff) ----------
+// On a manager's first open during their scheduled Homebase shift, show the report from the shift right before theirs.
+let ho=null, hoBusy=false, hoSaving=false, hoSnooze=null, hoReqId=null, hoFull=false;
+const hoKeyOf=h=>`${h.store}|${h.business_date}|${h.shift}|${h.report?h.report.id:'none'}`;
+async function hoMaybe(){
+  if(hoBusy||hoSaving||!me||profile?.status!=='active'||!(can('reports.submit')||can('reports.review')))return;
+  if(!$('#handoff').hidden||!$('#welcome').hidden)return;
+  hoBusy=true;
+  try{
+    const {data,error}=await withTimeout(sb.rpc('my_handoff'),15000);
+    if(error||!data||data.reviewed||hoSnooze===hoKeyOf(data)||!$('#handoff').hidden)return;
+    ho=data; hoReqId=uuid(); hoFull=false; hoRender();
+    $('#hoFail').hidden=true; $('#handoff').hidden=false; $('#handoff').scrollTop=0;
+    $('#hoT').setAttribute('tabindex','-1'); $('#hoT').focus({preventScroll:true});
+  }catch{}finally{hoBusy=false}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hoSnooze=null});
+function hoSec(title,body,cls='',count=0){return `<section class="hosec ${cls}"><h3>${esc(title)}${count?` <span class="hocount">${count}</span>`:''}</h3>${body}</section>`}
+function hoPara(t){return `<p>${esc(t)}</p>`}
+function hoRender(){
+  const h=ho, r=h.report, tasks=h.tasks||[], flags=h.prep_flags||[];
+  const tag=$('#hoStore'); tag.textContent=h.store; tag.className='storetag '+stCls(h.store); tag.style.setProperty('--store',COLORS[h.store]); tag.style.setProperty('--store-ink',INKS[h.store]);
+  $('#hoYour').textContent=`Your ${h.shift} shift · ${prettyDate(h.business_date)} · ${prettyTime(h.start_at)}–${prettyTime(h.end_at)}`;
+  const prev=h.prev_shift==='PM'?`PM (closing) shift report, ${prettyDate(h.prev_date)}`:`AM shift report, ${prettyDate(h.prev_date)}`;
+  $('#hoFrom').textContent=r?`${prev} · from ${r.submitted_name||'a manager'}, submitted ${when(r.created_at)}`:prev;
+  const out=[];
+  const taskList=tasks.length?`<ul>${tasks.map(t=>`<li>${t.overdue?'<span class="tkflag">Overdue</span>':''}${esc(t.title)}<small>${esc(t.who)}${t.due_time?` · due ${esc(prettyClock(t.due_time))}`:''}</small></li>`).join('')}</ul>`:'';
+  const taskTitle=h.prev_shift==='AM'?'Still open on today’s task list':'Tasks not finished';
+  const flagChips=flags.length?`<div class="chips">${flags.map(f=>`<span class="chip ${esc((String(f).split(': ')[1]||'').split(' ')[0])}">${esc(f)}</span>`).join('')}</div>`:'';
+  if(!r){
+    out.push(`<div class="homiss"><div class="wico" aria-hidden="true">📝</div><h3>No report yet</h3><p>The ${esc(h.prev_shift)} shift report for ${esc(h.store)} on ${esc(prettyDate(h.prev_date))} hasn’t been submitted. You can continue to your tasks. If it comes in later, it will show here.</p></div>`);
+    if(tasks.length)out.push(hoSec(taskTitle,taskList,'',tasks.length));
+    if(flags.length)out.push(hoSec('Prep shortages',flagChips,'act'));
+  }else{
+    let follow=0;
+    if(r.handoff){follow++;out.push(hoSec('Handoff for you',hoPara(r.handoff)+(r.resolved_at?`<p class="hint" style="margin-top:6px">Handled by ${esc(r.resolved_name)} ${when(r.resolved_at)}</p>`:''),r.resolved_at?'':'act'))}
+    if(tasks.length){follow++;out.push(hoSec(taskTitle,taskList,'act',tasks.length))}
+    if(flags.length||r.equipment){follow++;out.push(hoSec('Equipment, stock and prep shortages',(r.equipment?hoPara(r.equipment):'')+(flags.length?`${r.equipment?'<div style="height:8px"></div>':''}${flagChips}`:''),'act'))}
+    if(r.shift==='AM'&&r.checklist&&'cpk' in r.checklist&&!r.checklist.cpk){follow++;out.push(hoSec('CPK',hoPara('CPK was not checked on this shift.'),'act'))}
+    if(!follow)out.push(hoSec('Follow-up',hoPara('Nothing was left for you to follow up on.')));
+    out.push(hoSec(`Notes from ${(r.submitted_name||'the previous manager').split(' ')[0]}`,hoPara(r.summary)));
+    out.push(`<button type="button" class="ghost hoview" id="hoView" aria-expanded="${hoFull}">${hoFull?'Hide full report':'View Full Report'}</button>`);
+    if(hoFull){
+      const secs=RP_SECTIONS.map(([k,n])=>`<dt>${esc(n)}</dt><dd>${r[k]?esc(r[k]):'<span class="hint">None</span>'}</dd>`).join('');
+      out.push(`<section class="hosec hofull"><dl><dt>Store</dt><dd>${esc(r.store)}</dd><dt>Date</dt><dd>${esc(prettyDate(r.business_date))} · ${esc(r.shift)} shift</dd><dt>Manager</dt><dd>${esc(r.submitted_name)}</dd><dt>Summary</dt><dd>${esc(r.summary)}</dd>${secs}</dl>
+        ${(r.photo_paths||[]).length?`<button type="button" class="link" id="hoPhotos">Show ${r.photo_paths.length} photo${r.photo_paths.length>1?'s':''}</button><div class="photos" id="hoPh"></div>`:''}</section>`);
+    }
+  }
+  if(h.open_handoffs)out.push(`<p class="hint" style="margin:8px 0">${h.open_handoffs} older handoff${h.open_handoffs>1?'s are':' is'} still open at ${esc(h.store)}. You’ll find ${h.open_handoffs>1?'them':'it'} under Shift reports.</p>`);
+  $('#hoBody').innerHTML=out.join('');
+  $('#hoOk').textContent=r?'Mark as Reviewed':'Continue to my tasks';
+}
+function prettyClock(t){const [H,M]=String(t).split(':').map(Number);const d=new Date(Date.UTC(2000,0,1,H,M));return d.toLocaleTimeString('en-US',{timeZone:'UTC',hour:'numeric',minute:'2-digit'})}
+$('#hoBody').addEventListener('click',async e=>{
+  const b=e.target.closest('button'); if(!b||!ho)return;
+  if(b.id==='hoView'){hoFull=!hoFull;hoRender();if(hoFull)$('.hofull')?.scrollIntoView({block:'start',behavior:'smooth'});return}
+  if(b.id==='hoPhotos'){
+    b.textContent='Loading photos…';
+    const {data,error}=await sb.storage.from(RP_BUCKET).createSignedUrls(ho.report.photo_paths,3600);
+    if(error){b.textContent=`Couldn't load photos (${friendly(error)})`;return}
+    b.remove(); $('#hoPh').innerHTML=(data||[]).filter(x=>x.signedUrl).map((x,i)=>`<a href="${esc(x.signedUrl)}" target="_blank" rel="noopener"><img src="${esc(x.signedUrl)}" alt="Report photo ${i+1}"></a>`).join('');
+  }
+});
+$('#hoOk').addEventListener('click',async()=>{
+  if(hoSaving||!ho)return;
+  hoSaving=true; const btn=$('#hoOk'), label=btn.textContent; btn.disabled=true; btn.textContent='Saving…'; $('#hoFail').hidden=true;
+  try{
+    const {data,error}=await withTimeout(sb.rpc('review_handoff',{p_id:hoReqId,p_report:ho.report?ho.report.id:null}),20000);
+    if(error)throw error;
+    const h=ho; $('#handoff').hidden=true; ho=null;
+    if(h.store!==store&&myStores().includes(h.store))setStore(h.store);
+    setTab('tasks'); window.scrollTo(0,0);
+    banner($('#globalMsg'),h.report?`Marked as reviewed at ${prettyTime(data||new Date())}. Here are your tasks for this shift.`:'Here are your tasks for this shift.','good');
+    if(typeof loadReports==='function')loadReports();
+  }catch(err){
+    banner($('#hoFail'),`Not saved (${friendly(err)}). Check your connection and tap ${label} again.`,'bad');
+  }finally{hoSaving=false;btn.disabled=false;if(!$('#handoff').hidden)btn.textContent=label}
+});
+$('#hoLater').addEventListener('click',()=>{if(ho)hoSnooze=hoKeyOf(ho);$('#handoff').hidden=true;banner($('#globalMsg'),'The previous shift’s report will show again the next time you open the app.','info')});
 // ---------- work orders ----------
 const WO_CATS=['Maintenance & Equipment','Supplies','Technology','Other'];
 const WO_PRI=[['Routine','Can wait for normal scheduling'],['Time-Sensitive','Needs attention in the next day or two'],['Urgent','Service is already affected, or about to run out of an essential item']];
@@ -2685,7 +2832,7 @@ function welPaint(){
   $('#welNext').textContent=last?'Let’s go':'Next'; $('#welSkip').hidden=last;
 }
 function welOpen(){welBuild();welI=0;welPaint();$('#welcome').hidden=false;$('#welNext').focus()}
-function welClose(){$('#welcome').hidden=true;if(me)ls.set(welKey(),new Date().toISOString())}
+function welClose(){$('#welcome').hidden=true;if(me)ls.set(welKey(),new Date().toISOString());hoMaybe()}
 function welMaybe(){if(me&&profile&&profile.status==='active'&&!ls.get(welKey()))welOpen()}
 $('#welNext').addEventListener('click',()=>{if(welI<welPages.length-1){welI++;welPaint();$('#welcome .welcard').scrollTop=0}else welClose()});
 $('#welSkip').addEventListener('click',welClose);
@@ -2977,7 +3124,7 @@ function stopComms(){if(live&&sb.removeChannel)sb.removeChannel(live);live=null;
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&profile?.status==='active'){route(true,true)}});
 // Background refresh: update counts and lists without touching a form someone is filling in.
 function softRefresh(){
-  hrMyLoad(); celebLoad();
+  hrMyLoad(); celebLoad(); hoMaybe();
   const typing=document.activeElement&&document.activeElement.matches('input,textarea,select,[contenteditable]');
   if(tab!=='reports'&&(can('reports.submit')||can('reports.review')))loadReports();
   if(tab!=='workorders'&&(can('workorders.submit')||can('workorders.manage')))loadWorkOrders();
@@ -3920,6 +4067,7 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+  ['2026-12-19','New Review Previous Shift: when you open the app during your scheduled shift, you first see the report from the shift right before yours at your store, with follow-ups at the top. Tap Mark as Reviewed to go to your tasks. Shift reports now has Shift History, with date, shift and store filters.','mgr'],
   ['2026-12-17','Birthdays and work anniversaries now show on Home for the Owner and GMs, with a phone notification the morning of. They come from the date of birth and hire date in each personnel file.','admin'],
   ['2026-12-17','New Personnel files under People & HR: one digital file per employee with personal info, age and tenure, emergency contacts, a confidential pay history, documents, uniforms, separation records, and their write-ups, attendance, training, performance and Gold Stars pulled in automatically. A checklist shows what’s missing, and you can ask the employee to fill it in. Owner and GMs only.','admin'],
   ['2026-12-16','New CPK walkthrough: the GM rates Clean, Pretty, Kind items on a shift visit, results go privately to the shift lead, and Needs Attention items become follow-ups. AM shift reports now have a CPK checked box.'],
