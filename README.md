@@ -254,3 +254,25 @@ Run `taskphoto.sql` once if completing a task with a photo shows "permission den
 
 ## Announcement audiences (annaudience.sql)
 Run `annaudience.sql` once. Announcements can then go to a location, a role, or both (for example "Baton Rouge crew only" or "All managers"), plus a custom mix. The server enforces it: only the chosen people can read it or get the notification. Owners, GMs and the author always see every announcement.
+
+## Weekly store competition (comp.sql)
+Run `comp.sql` once in the Supabase SQL editor. It only needs the basic setup (`schema.sql`, `roles.sql`, `rbac.sql`) and is safe
+to run again. It reads tasks, shift reports and CPK walkthroughs if those are set up.
+
+**More → Performance → Store competition.** Baton Rouge vs Prairieville, one week at a time (Monday to Sunday, Central time,
+before 4 AM counts as the day before).
+
+| Category | Points | How it's scored |
+|---|---|---|
+| Ticket times | 30 | 30 × (goal ÷ average ticket time), capped at 30. Goal 6:00 for regular periods, 10:00 for busy; one period for both stores. |
+| Sales | 25 | 25 × (sales ÷ sales goal), capped at 25. Each store has its own goal (pre-filled from the last week). |
+| Shift execution | 25 | Share of required tasks and AM/PM shift reports done on time. Tasks are on time by their due time (or 4 AM if none); excused and handed-off tasks don't count. AM reports by 5 PM and PM reports by 4 AM by default (change under "How scoring works"). |
+| CPK | 20 | Share of observed items marked Meets Standard on the GM's walkthroughs that week (Not Observed left out). If either store has no walkthrough, CPK is left out for both and they're scored out of 80. |
+
+- **Owner and GMs** enter ticket times, optional orders on time, sales and goals, see both stores side by side (missing numbers show as
+  Pending), set an optional focus area per store, and publish. Publishing freezes the results, notifies staff at both stores, and is
+  recorded in the audit log. "Unpublish" takes a week down to fix it.
+- **Shift and Lead Managers** see their own store's score breakdown, live during the week.
+- **Crew** see published weeks only: rankings, the winner and their store's focus area. Home shows the latest result.
+- Only totals of CPK items are used. Individual walkthroughs, notes and who ran the shift stay private.
+- Every published week is kept under Past weeks.
