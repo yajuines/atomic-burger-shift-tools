@@ -225,6 +225,24 @@ placeholders. More → Training:
   off until you turn them on there.
 Sign-off of a module linked to a station also clears that station in My Performance.
 
+## Training Academy (academy.sql)
+Run `academy.sql` once, after `training_modules.sql` (run it again if you ever re-run `training_modules.sql`). It is safe to
+run again and keeps every module, assignment and sign-off. It adds:
+- **87 Academy modules as drafts** in 12 FOH phases (Orientation through Final certification) for Baton Rouge and
+  Prairieville, with `[Add …]` placeholders. Certification and evaluation modules have a hands-on checklist, so a manager
+  approves them. Fill them in and publish from Training → Modules.
+- **Training → Academy / Module library / Certifications** for everyone: progress ring, learning path, search and filters,
+  and station certifications. Anyone can start a published Academy module for their own store from the library.
+- **Team** (Shift Manager and up): a review queue of checkoffs waiting and each person's Academy progress at that store.
+  Who sees what is unchanged: crew see only their own records, managers see people below them at their stores, and the
+  Owner and GMs see every store.
+- **90% to pass** every knowledge check (existing modules below 90% are raised to 90%).
+- **Lesson videos**: Owners and GMs upload MP4/MOV/WebM up to 50 MB to the private `training-media` bucket from the module
+  editor. Only signed-in, approved staff can play them.
+- **Phase and Station certification** fields in the module editor.
+- **Reminders on**: the daily 9 AM job reminds crew about training due within 2 days or overdue, and tells managers how
+  many checkoffs are waiting. Turn it off in Training → Modules.
+
 ## Tasks for the people on the schedule
 Run `taskshift.sql` once (after `tasks.sql` and `homebase.sql`). Store-wide and role tasks show, notify and can be marked done
 only by people on that day's Homebase schedule at that store. Tasks for a named person stay theirs, and managers who assign
