@@ -67,6 +67,22 @@ Run `reports.sql` in the Supabase SQL Editor (after the files above).
 
 Shift Managers and up submit an end-of-shift report for their stores: summary (required), staffing, guest issues, equipment and inventory, and a handoff (each can be "None"), plus optional photos. Lead Managers, General Managers and the Owner review them, filtered by store, date and shift. Crew never see reports. Reports can't be edited or deleted; the next manager marks a handoff handled, and that goes in the audit log.
 
+## Review Previous Shift (handoff)
+
+Run `handoff.sql` in the Supabase SQL Editor (after `reports.sql`, `homebase.sql`, `rpduty.sql` and `tasks.sql`).
+
+When a Shift Manager or higher opens the app during their scheduled Homebase shift (from 30 minutes before it starts until it ends),
+the first screen is the report from the shift right before theirs at the same store: an AM shift sees the previous night's PM (closing) report,
+and a PM shift sees that day's AM report. A shift counts as AM if it starts before 2 PM.
+The app doesn't get clock-in events from Homebase (only the schedule), so the schedule is what triggers it.
+
+- Follow-ups come first: the handoff, tasks nobody marked done, equipment and stock problems, prep shortages flagged on that shift's prep entry, and a missing CPK check. Then the previous manager's notes, and **View Full Report**.
+- **Mark as Reviewed** saves who reviewed which report and when, then opens Tasks. It shows once per manager per shift. **Review later** hides it until the app is opened again.
+- If the previous report wasn't submitted, the screen says so and **Continue to my tasks** lets the manager move on. If that report comes in later during their shift, it shows the next time they open the app.
+- Tasks assigned to one named person only appear for people who assign tasks.
+
+**Shift History** (Shift reports tab): every report for the selected store, filtered by shift and a From/To date range, 30 at a time with **Show older reports**. Tap a report to open it. Each report shows who reviewed it at the start of the next shift. People who work at more than one store (the Owner and GMs) switch stores with the buttons above the filters. Everyone else sees only their own stores.
+
 ## Work orders
 
 Run `workorders.sql` in the Supabase SQL Editor (after `reports.sql`).
