@@ -277,7 +277,7 @@ Run `annaudience.sql` once. Announcements can then go to a location, a role, or 
 Run `comp.sql` once in the Supabase SQL editor. It only needs the basic setup (`schema.sql`, `roles.sql`, `rbac.sql`) and is safe
 to run again. It reads tasks, shift reports and CPK walkthroughs if those are set up.
 
-**More → Performance → Store competition.** Baton Rouge vs Prairieville, one week at a time (Monday to Sunday, Central time,
+**More → Performance → Store competition.** Baton Rouge vs Prairieville, one week at a time (Wednesday to Tuesday, Central time,
 before 4 AM counts as the day before).
 
 | Category | Points | How it's scored |
