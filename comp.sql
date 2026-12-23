@@ -3,7 +3,7 @@
 -- Needs only the basic setup (schema.sql, roles.sql, rbac.sql). It uses tasks, shift reports and CPK
 -- walkthroughs if those are set up, and simply counts nothing for the ones that aren't.
 --
--- Weeks run Monday to Sunday by business date (America/Chicago; before 4 AM counts as the day before).
+-- Weeks run Wednesday to Tuesday by business date (America/Chicago; before 4 AM counts as the day before).
 -- Scoring (out of 100):
 --   Ticket times    30 × (goal ÷ actual average), capped at 30. Entered by the GM as MM:SS.
 --   Sales           25 × (actual ÷ goal), capped at 25. Entered by the GM, with a goal per store.
@@ -44,7 +44,7 @@ create table if not exists public.comp_settings (
 insert into public.comp_settings (id) values (1) on conflict (id) do nothing;
 
 create table if not exists public.comp_weeks (
-  week_start date primary key check (extract(isodow from week_start) = 1),   -- always a Monday
+  week_start date primary key,                    -- always a Wednesday (checked below)
   period text not null default 'regular' check (period in ('regular','busy')),
   target_secs int not null default 360 check (target_secs between 60 and 3600),
   status text not null default 'draft' check (status in ('draft','published')),
@@ -71,6 +71,10 @@ create table if not exists public.comp_entries (
   check (orders_on_time is null or orders_total is null or orders_on_time <= orders_total)
 );
 
+-- Weeks start on Wednesday. An older version of this file used Mondays; anything saved then is kept as it was.
+alter table public.comp_weeks drop constraint if exists comp_weeks_week_start_check;
+alter table public.comp_weeks add constraint comp_weeks_week_start_check check (extract(isodow from week_start) = 3) not valid;
+
 -- Nobody reads these directly; everything goes through the functions below.
 alter table public.comp_settings enable row level security;
 alter table public.comp_weeks enable row level security;
@@ -83,10 +87,11 @@ returns date language sql stable as $$
   select ((now() at time zone 'America/Chicago') - interval '4 hours')::date;
 $$;
 
-create or replace function public.comp_monday(d date)
+create or replace function public.comp_week_start(d date)
 returns date language sql immutable as $$
-  select d - (extract(isodow from d)::int - 1);
+  select d - ((extract(isodow from d)::int + 4) % 7);   -- the Wednesday on or before d
 $$;
+drop function if exists public.comp_monday(date);   -- older version of this file (weeks started on Monday)
 
 -- Who is asking: 'manage' (Owner/GM), 'store' (Shift/Lead Manager), 'crew', or null.
 create or replace function public.comp_access()
@@ -321,10 +326,10 @@ $$;
 create or replace function public.comp_get(p_week date default null)
 returns jsonb language plpgsql stable security definer set search_path = public as $$
 declare acc text := public.comp_access(); mine text[] := public.comp_my_stores();
-  wk date; w public.comp_weeks; res jsonb; hist jsonb; extra jsonb := '{}'::jsonb; cur date := public.comp_monday(public.comp_today());
+  wk date; w public.comp_weeks; res jsonb; hist jsonb; extra jsonb := '{}'::jsonb; cur date := public.comp_week_start(public.comp_today());
 begin
   if acc is null then raise exception 'The store competition is for Baton Rouge and Prairieville staff.'; end if;
-  if p_week is not null then wk := public.comp_monday(p_week);
+  if p_week is not null then wk := public.comp_week_start(p_week);
   elsif acc = 'manage' then wk := cur - 7;
   elsif acc = 'store' then wk := cur;
   else select max(week_start) into wk from public.comp_weeks where status = 'published';
@@ -375,11 +380,11 @@ grant execute on function public.comp_get(date) to authenticated;
 -- Saving the same thing twice is harmless.
 create or replace function public.comp_save(p_week date, p_period text, p_target_secs int, p_entries jsonb, p_focus jsonb default null)
 returns jsonb language plpgsql security definer set search_path = public as $$
-declare wk date := public.comp_monday(p_week); st text; x jsonb; nm text; cur public.comp_weeks;
+declare wk date := public.comp_week_start(p_week); st text; x jsonb; nm text; cur public.comp_weeks;
   v_avg int; v_on int; v_tot int; v_sales numeric; v_goal numeric;
 begin
   if public.comp_access() is distinct from 'manage' then raise exception 'Only the Owner or a General Manager can enter competition numbers.'; end if;
-  if wk > public.comp_monday(public.comp_today()) then raise exception 'That week hasn''t started yet.'; end if;
+  if wk > public.comp_week_start(public.comp_today()) then raise exception 'That week hasn''t started yet.'; end if;
   if p_period not in ('regular','busy') then raise exception 'Pick Regular or Busy period.'; end if;
   if p_target_secs is null or p_target_secs not between 60 and 3600 then raise exception 'Enter a target time between 1:00 and 60:00.'; end if;
   select * into cur from public.comp_weeks where week_start = wk;
@@ -432,7 +437,7 @@ grant execute on function public.comp_settings_save(time, time) to authenticated
 -- Publish: freeze the results so crew see them. A second tap does nothing.
 create or replace function public.comp_publish(p_week date)
 returns jsonb language plpgsql security definer set search_path = public as $$
-declare wk date := public.comp_monday(p_week); w public.comp_weeks; r jsonb; nm text; who uuid[];
+declare wk date := public.comp_week_start(p_week); w public.comp_weeks; r jsonb; nm text; who uuid[];
 begin
   if public.comp_access() is distinct from 'manage' then raise exception 'Only the Owner or a General Manager can publish results.'; end if;
   select * into w from public.comp_weeks where week_start = wk;
@@ -470,7 +475,7 @@ grant execute on function public.comp_publish(date) to authenticated;
 -- Take a week back down to fix something. Recorded in the audit log.
 create or replace function public.comp_unpublish(p_week date)
 returns jsonb language plpgsql security definer set search_path = public as $$
-declare wk date := public.comp_monday(p_week);
+declare wk date := public.comp_week_start(p_week);
 begin
   if public.comp_access() is distinct from 'manage' then raise exception 'Only the Owner or a General Manager can do this.'; end if;
   update public.comp_weeks set status = 'draft', snapshot = null, published_at = null, published_by = null, published_name = null,

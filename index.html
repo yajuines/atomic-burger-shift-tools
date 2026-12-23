@@ -1421,7 +1421,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-21.161031';
+const APP_VERSION='2026-12-23.180319';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -4214,6 +4214,7 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+  ['2026-12-23','Store competition weeks now run Wednesday to Tuesday.'],
   ['2026-12-21','New Training Academy under Training: a 12-phase front-of-house learning path with your progress, a searchable Module library, and Certifications. Open any published module to start it yourself. Practical certifications are approved by a manager, and knowledge checks now need 90% to pass.'],
   ['2026-12-21','Training managers: Team now shows a review queue of checkoffs waiting for you and each person’s Academy progress at your store. Owners and GMs can upload lesson videos, put modules in an Academy phase and mark station certifications. Managers get a 9 AM reminder when checkoffs are waiting.','mgr'],
   ['2026-12-19','New Review Previous Shift: when you open the app during your scheduled shift, you first see the report from the shift right before yours at your store, with follow-ups at the top. Tap Mark as Reviewed to go to your tasks. Shift reports now has Shift History, with date, shift and store filters.','mgr'],
@@ -4683,7 +4684,7 @@ function compNav(d){
   const chip=!d.result?'':pub?'<span class="chip cpkok">Published</span>':'<span class="chip pend">Not published yet</span>';
   const prog=d.result?.in_progress?`<span class="chip cpkna">Week in progress · ends ${esc(prettyDate(addDays(d.week,6)))}</span>`:'';
   return `<section class="card"><div class="compnav">${canNav?`<button type="button" class="ghost" data-compnav="-7" aria-label="Previous week">‹</button>`:'<span></span>'}
-    <div><b>Week of ${esc(compWeekLabel(d.week))}</b><small>Monday to Sunday · Central time</small></div>
+    <div><b>Week of ${esc(compWeekLabel(d.week))}</b><small>Wednesday to Tuesday · Central time</small></div>
     ${canNav?`<button type="button" class="ghost" data-compnav="7" aria-label="Next week"${d.week>=d.current_week?' disabled':''}>›</button>`:'<span></span>'}</div>
     <div class="chips" style="justify-content:center">${chip}${prog}</div></section>`;
 }
