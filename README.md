@@ -294,3 +294,15 @@ before 4 AM counts as the day before).
 - **Crew** see published weeks only: rankings, the winner and their store's focus area. Home shows the latest result.
 - Only totals of CPK items are used. Individual walkthroughs, notes and who ran the shift stay private.
 - Every published week is kept under Past weeks.
+
+## Closed days (holidays.sql)
+Run `holidays.sql` once, after the other files, and again if you ever re-run one of the task, report, competition, commissary,
+handoff, motivation or training files. A store is closed on a business day (4 AM to 4 AM) when:
+- it's **Thanksgiving Day, Christmas Day or New Year's Day** (every store, every year), or
+- **nobody is on that store's Homebase schedule** that day, not even an open shift. This only counts when Homebase synced in the
+  last 3 hours and the store has shifts in the week before and the week after, so an unposted schedule never hides tasks.
+
+On a closed day no tasks or shift reports are due, reminders about them stay off, and the day is left out of My Performance and the
+store competition. Nothing is deleted: repeating tasks return the next open day, unfinished one-time tasks move to it, and Review
+Previous Shift looks back to the last open day. Commissary tasks follow the three holidays only. Notifications a person sends
+(news, messages, work orders) still go out, and shifts still come from Homebase as they are there.

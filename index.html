@@ -881,7 +881,7 @@ section.card.comphero{display:flex;align-items:center;gap:14px;background:linear
           <label class="f">How often</label>
           <div class="seg" id="tkRepeat"><button type="button" data-v="once" aria-pressed="true">Once</button><button type="button" data-v="daily" aria-pressed="false">Daily</button><button type="button" data-v="weekdays" aria-pressed="false">Some days</button><button type="button" data-v="weekly" aria-pressed="false">Weekly</button></div>
           <div id="tkDaysWrap" hidden><label class="f">Which days</label><div class="days" id="tkDays"></div><div class="err" id="tkDaysErr" hidden>Pick at least one day.</div></div>
-          <label class="f" for="tkDate" id="tkDateLbl">Due date</label><input type="date" id="tkDate">
+          <label class="f" for="tkDate" id="tkDateLbl">Due date</label><input type="date" id="tkDate"><p class="hint" id="tkDateHol" hidden></p>
           <label class="f" for="tkTime">Due by (optional)</label><input type="time" id="tkTime">
           <label class="check"><input type="checkbox" id="tkPhoto"> Require a photo when it’s done</label>
           <div class="banner bad" id="tkFail" hidden></div>
@@ -1421,7 +1421,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-21.161031';
+const APP_VERSION='2026-12-24.150251';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1448,6 +1448,11 @@ function local(d=new Date()){
 }
 function addDays(iso,n){const [y,m,d]=iso.split('-').map(Number);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10)}
 function bizNow(){const l=local();return {date:l.hour<CUTOFF?addDays(l.date,-1):l.date,shift:(l.hour>=CUTOFF&&l.hour<15)?'AM':'PM',afterMidnight:l.hour<CUTOFF}}
+// Closed days: the three holidays are known here; closed_stores (holidays.sql) adds days when nobody is on a store's schedule.
+function holidayName(iso){const [,m,d]=iso.split('-').map(Number);return m===12&&d===25?'Christmas Day':m===1&&d===1?'New Year’s Day':m===11&&d>=22&&d<=28&&new Date(iso+'T12:00:00Z').getUTCDay()===4?'Thanksgiving Day':''}
+let closedOn={date:'',stores:{}};
+function closedWhy(st){const d=bizNow().date;return holidayName(d)||(closedOn.date===d&&st&&closedOn.stores[st]?'no one is scheduled':'')}
+function closedMsg(st,why=closedWhy(st)){return `${st||'The store'} is closed today (${why}). Nothing is due.`}
 function prettyDate(iso){if(!iso)return '';const [y,m,d]=iso.split('-').map(Number);return new Date(Date.UTC(y,m-1,d)).toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'})}
 function prettyTime(ts){return ts?new Date(ts).toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'}):''}
 function withTimeout(p,ms){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timed out, check your connection')),ms))])}
@@ -2336,9 +2341,11 @@ async function loadTasks(){
   const seq=++tSeq, d=bizNow().date, jobs=[];
   jobs.push(can('prep.record')&&PREP_STORES.includes(store)?sb.from('prep_entries').select('id,shift').eq('store',store).eq('business_date',d):null);
   jobs.push(can('reports.submit')?sb.rpc('report_duty'):null);   // only the scheduled AM/PM manager has the report on their list
-  const [a,b]=await Promise.all(jobs.map(j=>j?j.then(r=>r,()=>({error:true})):Promise.resolve(null)));
+  jobs.push(sb.rpc('closed_stores',{p_date:d}));
+  const [a,b,c]=await Promise.all(jobs.map(j=>j?j.then(r=>r,()=>({error:true})):Promise.resolve(null)));
   if(seq!==tSeq)return;
   tdata={prep:a&&!a.error?a.data||[]:null,report:null};
+  if(c&&!c.error)closedOn={date:d,stores:Object.fromEntries((c.data||[]).map(x=>[x.store,x.why]))};
   if(b&&!b.error){const seen={};tdata.report=[];(b.data||[]).forEach(x=>{const k=x.store+'|'+x.shift;if(seen[k]){seen[k].submitted=seen[k].submitted||x.submitted;if(x.end_at>seen[k].end_at)seen[k].end_at=x.end_at;return}seen[k]={...x};tdata.report.push(seen[k])})}
   await Promise.all([loadMyTasks(seq),loadStoreProgress()]);
   if(seq!==tSeq)return;
@@ -2346,13 +2353,14 @@ async function loadTasks(){
 }
 function taskList(){
   if(!profile||!me)return [];
-  const out=[], b=bizNow(), sh=b.shift;
+  const out=[], b=bizNow(), sh=b.shift, shut=!!closedWhy(store);
+  if(holidayName(b.date))return [];   // every store is closed: nothing to do today
   (typeof fmMine!=='undefined'?fmMine:[]).filter(fmPending).forEach(f=>out.push({label:`Answer: ${f.title}`,sub:fmDue(f)||'From '+(f.created_name||'management'),tab:'forms'}));
   (typeof tkMine!=='undefined'?tkMine:[]).forEach(t=>out.push({label:t.title,sub:tkSub(t),done:!!t.done_id,tab:'tasks',assigned:true,overdue:t.overdue}));
-  if(tdata.prep&&store){const done=tdata.prep.some(x=>x.shift===sh);out.push({label:`Record ${sh} prep`,sub:store,done,tab:'prep'})}
+  if(tdata.prep&&store&&!shut){const done=tdata.prep.some(x=>x.shift===sh);out.push({label:`Record ${sh} prep`,sub:store,done,tab:'prep'})}
   (tdata.report||[]).forEach(x=>out.push({label:`Submit the ${x.shift} shift report`,sub:`You’re the ${x.shift} manager at ${x.store} · before ${prettyTime(x.end_at)}`,done:!!x.submitted,tab:'reports',rpStore:x.store,rpShift:x.shift}));
   const ho=(typeof rpOpen!=='undefined'?rpOpen:[]).filter(r=>!store||r.store===store).length;
-  if(ho)out.push({label:`Follow up on ${ho} handoff${ho>1?'s':''}`,sub:'From earlier shift reports',tab:'reports'});
+  if(ho&&!shut)out.push({label:`Follow up on ${ho} handoff${ho>1?'s':''}`,sub:'From earlier shift reports',tab:'reports'});
   if(can('workorders.manage')){const n=(typeof woRows!=='undefined'?woRows:[]).filter(w=>w.status==='Submitted').length;if(n)out.push({label:`Review ${n} new work order${n>1?'s':''}`,sub:(woRows.some(w=>w.status==='Submitted'&&w.priority==='Urgent')?'Includes urgent':'All your stores'),tab:'workorders'})}
   const myWu=(typeof wuRows!=='undefined'?wuRows:[]);
   const ack=myWu.filter(w=>w.employee_id===me.id&&w.status==='issued').length;
@@ -2369,10 +2377,10 @@ function taskList(){
 }
 const taskRow=x=>`<button type="button" class="task ${x.done?'done':''}" data-go="${x.tab}"${x.rpStore?` data-rpstore="${esc(x.rpStore)}" data-rpshift="${esc(x.rpShift)}"`:''}><span class="tbox" aria-hidden="true">${x.done?'✓':''}</span><span class="tl"><b>${esc(x.label)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}</span><span class="chev" aria-hidden="true">›</span></button>`;
 function renderTasks(){
-  const list=taskList(), open=list.filter(x=>!x.done).length;
-  $('#taskHead').textContent=open?`${open} thing${open>1?'s':''} to do today`:'You’re all set for today';
+  const list=taskList(), open=list.filter(x=>!x.done).length, shut=closedWhy(store);
+  $('#taskHead').textContent=shut&&!open?`Closed today · ${shut}`:open?`${open} thing${open>1?'s':''} to do today`:'You’re all set for today';
   const auto=list.filter(x=>!x.assigned);
-  $('#taskList').innerHTML=auto.length?auto.map(taskRow).join(''):(tkMine.length?'':'<p class="empty">Nothing on your list right now. Nice work!</p>');
+  $('#taskList').innerHTML=auto.length?auto.map(taskRow).join(''):(tkMine.length?'':`<p class="empty">${shut?esc(closedMsg(store,shut)):'Nothing on your list right now. Nice work!'}</p>`);
   $('#tkAutoHead').hidden=!(tkMine.length&&auto.length); $('#tkAutoHint').hidden=!auto.length;
   renderMyTasks();
   if(tab==='home')renderHome();
@@ -2387,20 +2395,20 @@ function renderKpis(){
   const dm=+($('#msgCount').hidden?0:$('#msgCount').textContent)||0;
   const cards=[];
   if(isLeadUp()){
-    const sp=spData&&spData.store===st?spData:null, left=sp?sp.today_total-sp.today_done:null;
-    cards.push(k('Tasks today',sp?`${left}<small> left</small>`:'–',sp?(sp.today_total?`${sp.today_done} of ${sp.today_total} done`:'Nothing due'):'No task data yet','tasks',left?'warn':''));
+    const sp=spData&&spData.store===st?spData:null, shut=closedWhy(st), left=shut?0:sp?sp.today_total-sp.today_done:null;
+    cards.push(k('Tasks today',sp||shut?`${left}<small> left</small>`:'–',shut?'Closed today':sp?(sp.today_total?`${sp.today_done} of ${sp.today_total} done`:'Nothing due'):'No task data yet','tasks',left?'warn':''));
     cards.push(k('On shift now',String(onNow.length),onNow.length?esc(onNow.slice(0,2).map(x=>(x.employee_name||'').split(' ')[0]).join(', '))+(onNow.length>2?` +${onNow.length-2}`:''):'From Homebase','schedule'));
     if(can('workorders.submit')||can('workorders.manage')){const open=(woRows||[]).filter(w=>w.store===st&&w.status!=='Resolved'), urg=open.filter(w=>w.priority==='Urgent').length;
       cards.push(k('Open work orders',String(open.length),urg?`${urg} urgent`:open.length?'None urgent':'All clear','workorders',urg?'bad':''))}
     if(can('reports.submit')||can('reports.review')){const td=(rpRows||[]).filter(r=>r.store===st&&r.business_date===today), has=sh=>td.some(r=>r.shift===sh);
       const ho=(rpOpen||[]).filter(r=>r.store===st).length;
-      cards.push(k('Shift reports',`${td.length}<small> / 2</small>`,`AM ${has('AM')?'in':'due'} · PM ${has('PM')?'in':'due'}${ho?` · ${ho} handoff${ho>1?'s':''}`:''}`,'reports',ho?'warn':''))}
+      cards.push(k('Shift reports',shut?String(td.length):`${td.length}<small> / 2</small>`,`${shut?'Closed today':`AM ${has('AM')?'in':'due'} · PM ${has('PM')?'in':'due'}`}${ho?` · ${ho} handoff${ho>1?'s':''}`:''}`,'reports',ho?'warn':''))}
     cards.push(k('Unread messages',String(dm),dm?'Waiting on you':'All caught up','msgs',dm?'warn':''));
   }else{
     const open=taskList().filter(x=>!x.done);
     const nx=(shiftsMine||[]).filter(x=>new Date(x.end_at)>now).sort((a,b)=>a.start_at<b.start_at?-1:1)[0];
     const myS=(typeof stars!=='undefined'?stars:[]).filter(x=>x.employee_id===me.id&&monthOf(x.created_at)===today.slice(0,7)).length;
-    cards.push(k('My tasks',String(open.length),open.length?'Still to do today':'All done','tasks',open.length?'warn':''));
+    cards.push(k('My tasks',String(open.length),open.length?'Still to do today':closedWhy(st)?'Closed today':'All done','tasks',open.length?'warn':''));
     cards.push(k('Next shift',nx?esc(new Date(nx.start_at).toLocaleDateString('en-US',{timeZone:TZ,weekday:'short'})):'–',nx?esc(prettyTime(nx.start_at)+' – '+prettyTime(nx.end_at)):'None scheduled','schedule'));
     cards.push(k('Gold Stars',String(myS),'This month','stars'));
     cards.push(k('Messages',String(dm),dm?'Unread':'All caught up','msgs',dm?'warn':''));
@@ -2421,8 +2429,8 @@ function renderHome(){
   const doy=Math.floor((Date.UTC(...l.date.split('-').map((v,i)=>i===1?v-1:+v))-Date.UTC(+l.date.slice(0,4),0,0))/864e5);
   $('#hiLine').textContent=LINES[doy%LINES.length];
   const list=taskList(), open=list.filter(x=>!x.done);
-  $('#homeTasks').innerHTML=list.length?list.slice(0,4).map(taskRow).join('')+(list.length>4?`<button type="button" class="link" data-go="tasks">See all ${list.length}</button>`:''):'<p class="hint">Nothing on your list right now.</p>';
-  $('#homeTaskHead').textContent=(isLeadUp()?'Priorities':'Today')+(open.length?` · ${open.length} open`:' · all clear');
+  $('#homeTasks').innerHTML=list.length?list.slice(0,4).map(taskRow).join('')+(list.length>4?`<button type="button" class="link" data-go="tasks">See all ${list.length}</button>`:''):`<p class="hint">${closedWhy(store)?esc(closedMsg(store)):'Nothing on your list right now.'}</p>`;
+  $('#homeTaskHead').textContent=(isLeadUp()?'Priorities':'Today')+(open.length?` · ${open.length} open`:closedWhy(store)?' · closed':' · all clear');
   const myS=(typeof stars!=='undefined'?stars:[]).filter(x=>x.employee_id===me.id), seenS=ls.get(starSeenKey())||'';
   const freshS=myS.filter(x=>x.created_at>seenS), monthS=myS.filter(x=>monthOf(x.created_at)===l.date.slice(0,7)).length;
   const hs=$('#homeStar'); hs.hidden=!freshS.length&&!monthS;
@@ -2579,7 +2587,7 @@ $('#shRefresh').addEventListener('click',async()=>{
 // ---------- Assigned tasks ----------
 const TK_BUCKET='task-photos', DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], DAYL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const ROLE_PL={crew:'Crew',shift_manager:'Shift Managers',lead_manager:'Lead Managers',gm:'General Managers'};
-let tkMine=[], tkAll=[], tkPeople=[], tkState={}, tkForm=null, tkSaving=false, tkAllSeq=0;
+let tkMine=[], tkAll=[], tkPeople=[], tkState={}, tkForm=null, tkSaving=false, tkAllSeq=0, tkAllShut={};
 const tkWho=t=>t.assign_type==='person'?(t.assignee_name||'Someone'):t.assign_type==='role'?`${ROLE_PL[t.assignee_role]||t.assignee_role} · ${t.store}`:`Everyone · ${t.store}`;
 const tkWhen=t=>t.repeat==='once'?`Due ${prettyDate(t.start_date)}`:t.repeat==='daily'?'Every day':t.repeat==='weekly'?`Every ${DAYL[new Date(t.start_date+'T12:00').getDay()]}`:(t.weekdays||[]).map(d=>DAYN[d]).join(', ');
 const tkTime=t=>t.due_time?'by '+new Date('2000-01-01T'+t.due_time).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';
@@ -2603,7 +2611,7 @@ async function loadMyTasks(seq){
   if(!profile||profile.status!=='active')return;
   const r=await sb.rpc('tasks_for',{p_date:bizNow().date,p_all:false}).then(x=>x,()=>({error:true}));
   if(seq!==undefined&&seq!==tSeq)return;
-  if(!r.error)tkMine=r.data||[];
+  if(!r.error)tkMine=holidayName(bizNow().date)?[]:r.data||[];
 }
 function renderMyTasks(){
   $('#tkMineWrap').hidden=!tkMine.length;
@@ -2646,12 +2654,14 @@ function tkPaint(){
   const ty=segVal('tkType'), rp=segVal('tkRepeat');
   $('#tkPersonWrap').hidden=ty!=='person'; $('#tkRoleWrap').hidden=ty!=='role'; $('#tkDaysWrap').hidden=rp!=='weekdays';
   $('#tkDateLbl').textContent=rp==='once'?'Due date':'Starting';
+  const hol=$('#tkDate').value?holidayName($('#tkDate').value):''; $('#tkDateHol').hidden=!hol;
+  $('#tkDateHol').textContent=hol?`Stores are closed on ${hol}. ${rp==='once'?'This will move to the next open day.':'This will start the next time it falls on an open day.'}`:'';
   const st=$('#tkStore').value, cur=$('#tkPerson').value;
   $('#tkPerson').innerHTML=opts([['','Pick someone'],...tkPeople.filter(p=>p.id!==me.id&&(p.stores||[]).includes(st)).map(p=>[p.id,`${p.full_name} · ${ROLE_NAMES[p.role]||p.role}`])],cur);
 }
 ['tkType','tkRepeat'].forEach(id=>$('#'+id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;segSet(id,b.dataset.v);tkPaint()}));
 $('#tkDays').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');$('#tkDaysErr').hidden=true});
-$('#tkStore').addEventListener('change',tkPaint);
+$('#tkStore').addEventListener('change',tkPaint); $('#tkDate').addEventListener('change',tkPaint);
 $('#tkNew').addEventListener('click',async()=>{
   $('#tkOk').hidden=true; $('#tkNew').hidden=true; $('#tkForm').hidden=false; tkForm={id:uuid()};
   const st=myStores(); $('#tkStore').innerHTML=opts(st.map(x=>[x,x]),st.includes(store)?store:st[0]); lockStore($('#tkStore'));
@@ -2684,8 +2694,8 @@ async function loadAllTasks(){
   if(!can('tasks.assign'))return;
   const st=myStores(); if($('#tkfStore').options.length!==st.length)$('#tkfStore').innerHTML=opts(st.map(x=>[x,x]),st.includes(store)?store:st[0]); lockStore($('#tkfStore'));
   if(!$('#tkfDate').value)$('#tkfDate').value=bizNow().date;
-  const seq=++tkAllSeq, r=await sb.rpc('tasks_for',{p_date:$('#tkfDate').value,p_all:true}).then(x=>x,()=>({error:true}));
-  if(seq!==tkAllSeq)return; if(!r.error)tkAll=r.data||[]; renderAllTasks();
+  const day=$('#tkfDate').value, seq=++tkAllSeq, [r,c]=await Promise.all([sb.rpc('tasks_for',{p_date:day,p_all:true}),sb.rpc('closed_stores',{p_date:day})].map(j=>j.then(x=>x,()=>({error:true}))));
+  if(seq!==tkAllSeq)return; const hol=holidayName(day); tkAllShut=hol?Object.fromEntries(STORES.map(x=>[x,hol])):Object.fromEntries((c.error?[]:c.data||[]).map(x=>[x.store,'no one is scheduled'])); if(!r.error)tkAll=r.data||[]; renderAllTasks();
 }
 function renderAllTasks(){
   const rows=tkAll.filter(t=>t.store===$('#tkfStore').value), done=rows.filter(t=>t.done_id).length, od=rows.filter(t=>t.overdue&&!t.done_id).length;
@@ -2694,7 +2704,7 @@ function renderAllTasks(){
     <b>${t.overdue&&!t.done_id?'<span class="tkflag">OVERDUE</span>':''}${esc(t.title)}</b><small>${esc(tkWho(t))} · ${esc(tkWhen(t))}${tkTime(t)?' · '+esc(tkTime(t)):''}${t.needs_photo?' · photo required':''}</small>
     ${t.done_id?`<div class="tkok">✓ Done by ${esc(t.done_name)} at ${esc(prettyTime(t.done_at))}</div>${t.photo_path?`<button type="button" class="link" data-tkpic="${esc(t.photo_path)}">See photo</button>`:''}`:`<small style="margin-top:8px">${t.overdue?'Not done yet':'Not done yet'}</small>`}
     <div class="tkact">${t.done_id?`<button type="button" class="ghost" data-tkundo2="${t.done_id}">Mark not done</button>`:''}<button type="button" class="ghost" data-tkstop="${t.id}">${t.repeat==='once'?'Remove':'Stop repeating'}</button></div></div>`).join('')
-    :'<p class="empty">No tasks for this store that day.</p>';
+    :`<p class="empty">${tkAllShut[$('#tkfStore').value]?`Closed that day (${esc(tkAllShut[$('#tkfStore').value])}). No tasks are due.`:'No tasks for this store that day.'}</p>`;
 }
 $('#tkfStore').addEventListener('change',renderAllTasks); $('#tkfDate').addEventListener('change',loadAllTasks);
 $('#tkAll').addEventListener('click',async e=>{
@@ -4214,6 +4224,7 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+  ['2026-12-24','Closed days: on Thanksgiving, Christmas Day and New Year’s Day, and on any day nobody is on your store’s schedule, nothing is due and nothing counts as missed. Repeating tasks come back the next open day.','all'],
   ['2026-12-21','New Training Academy under Training: a 12-phase front-of-house learning path with your progress, a searchable Module library, and Certifications. Open any published module to start it yourself. Practical certifications are approved by a manager, and knowledge checks now need 90% to pass.'],
   ['2026-12-21','Training managers: Team now shows a review queue of checkoffs waiting for you and each person’s Academy progress at your store. Owners and GMs can upload lesson videos, put modules in an Academy phase and mark station certifications. Managers get a 9 AM reminder when checkoffs are waiting.','mgr'],
   ['2026-12-19','New Review Previous Shift: when you open the app during your scheduled shift, you first see the report from the shift right before yours at your store, with follow-ups at the top. Tap Mark as Reviewed to go to your tasks. Shift reports now has Shift History, with date, shift and store filters.','mgr'],
@@ -4978,7 +4989,7 @@ function chomeRender(){
   const attention=[...urg,...pend.filter(r=>r.priority!=='Urgent')].slice(0,5);
   $('#chBody').innerHTML=`<section class="card"><div class="hrow"><h3 class="sech" style="margin:0">Needs attention</h3><button type="button" class="link" data-go="comm">All requests</button></div>${attention.length?attention.map(reqRow).join(''):'<p class="hint">No pending or urgent requests.</p>'}</section>
     <section class="card"><div class="hrow"><h3 class="sech" style="margin:0">Upcoming deliveries</h3></div>${up.length?up.slice(0,6).map(reqRow).join(''):'<p class="hint">Nothing due in the next 3 days.</p>'}</section>
-    <section class="card"><div class="hrow"><h3 class="sech" style="margin:0">Today's tasks</h3><button type="button" class="link" data-go="ctasks">Open tasks</button></div>${cm.tasks.length?cm.tasks.slice(0,6).map(t=>`<button type="button" class="task ${t.done_id?'done':''}" data-go="ctasks"><span class="tbox" aria-hidden="true">${t.done_id?'✓':''}</span><span class="tl"><b>${esc(t.title)}</b><small>${esc(CM_WHEN[t.repeat])}${t.due_time?' · by '+esc(cmTime(t.due_time)):''}${t.done_id?' · done by '+esc(t.done_name):''}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join(''):'<p class="hint">No tasks assigned yet.</p>'}</section>
+    <section class="card"><div class="hrow"><h3 class="sech" style="margin:0">Today's tasks</h3><button type="button" class="link" data-go="ctasks">Open tasks</button></div>${cm.tasks.length?cm.tasks.slice(0,6).map(t=>`<button type="button" class="task ${t.done_id?'done':''}" data-go="ctasks"><span class="tbox" aria-hidden="true">${t.done_id?'✓':''}</span><span class="tl"><b>${esc(t.title)}</b><small>${esc(CM_WHEN[t.repeat])}${t.due_time?' · by '+esc(cmTime(t.due_time)):''}${t.done_id?' · done by '+esc(t.done_name):''}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join(''):`<p class="hint">${holidayName(today)?`Closed today (${holidayName(today)}). Nothing is due.`:'No tasks assigned yet.'}</p>`}</section>
     <section class="card"><h3 class="sech" style="margin-top:0">Production and inventory today</h3>${prod.length||inv.length?prod.map(t=>`<div class="arow"><div><div class="an">${esc(t.log.item||t.title)}</div><div class="as">${esc(t.log.qty||'')}${t.log.batch?' · batch '+esc(t.log.batch):''} · ${esc(t.done_name)}</div></div></div>`).join('')+inv.map(t=>`<div class="arow"><div><div class="an">${esc(t.title)}</div><div class="as">${esc(t.log.counts||'')}${t.log.low?' · Low: '+esc(t.log.low):''}</div></div></div>`).join(''):'<p class="hint">No production or inventory logged yet today.</p>'}</section>
     ${con.length?`<section class="card"><div class="hrow"><h3 class="sech" style="margin:0">Quality concerns</h3><button type="button" class="link" data-go="comm" data-cmsub="concerns">Respond</button></div>${con.slice(0,4).map(c=>`<div class="arow"><div><div class="an">${esc(c.product)}</div><div class="as"><span class="storetag ${stCls(c.store)}">${esc(c.store)}</span> ${esc(c.description)}</div></div></div>`).join('')}</section>`:''}`;
 }
@@ -5234,7 +5245,7 @@ function ctasksRender(){
     <h3 style="font-size:18px;margin:4px 0">${esc(t.title)}${t.needs_photo?' <span class="chip">Photo</span>':''}</h3>
     ${t.done_id?`<p class="hint" style="margin:0">Done by ${esc(t.done_name)} · ${esc(when(t.done_at))}${t.flagged?' · <b style="color:var(--out)">flagged to GM</b>':''}</p>${cmLogText(t.kind,t.log)?`<p class="note" style="margin:4px 0 0">${esc(cmLogText(t.kind,t.log))}</p>`:''}`
       :(cmWork()?(cm.openTask===t.id?ctForm(t):`<button type="button" class="primary" data-ctopen="${esc(t.id)}" style="margin-top:6px">${t.kind==='cooling'||t.kind==='production'||t.kind==='inventory'||t.kind==='labeling'?'Fill in log':'Mark done'}</button>`):'<p class="hint" style="margin:0">Not done yet</p>')}</article>`;
-  L.innerHTML=`<h3 class="sech" style="margin-top:4px">To do (${todo.length})</h3>${todo.length?todo.map(card).join(''):'<p class="empty">All done. Nice work.</p>'}${done.length?`<h3 class="sech">Done</h3>${done.map(card).join('')}`:''}`;
+  L.innerHTML=`<h3 class="sech" style="margin-top:4px">To do (${todo.length})</h3>${todo.length?todo.map(card).join(''):`<p class="empty">${holidayName(bizNow().date)?`Closed today (${holidayName(bizNow().date)}). Nothing is due.`:'All done. Nice work.'}</p>`}${done.length?`<h3 class="sech">Done</h3>${done.map(card).join('')}`:''}`;
   const hist=cm.hist.slice(0,25);
   $('#ctHist').innerHTML=hist.length?hist.map(h=>`<div class="arow"><div><div class="an">${esc(h.done_name)}${h.flagged?' <span class="chip Out">Flagged</span>':''}</div><div class="as">${esc(when(h.done_at))}${cmLogText((cm.tasks.find(t=>t.id===h.task_id)||{}).kind,h.log)?' · '+esc(cmLogText((cm.tasks.find(t=>t.id===h.task_id)||{}).kind,h.log)):''}${h.note?' · '+esc(h.note):''}</div></div></div>`).join(''):'<p class="hint">No completed tasks yet.</p>';
 }
@@ -5599,7 +5610,7 @@ async function renderSnap(){
     const left=r.data.filter(x=>!x.done_id&&!x.exc_kind);
     const who=x=>x.assign_type==='person'?x.assignee_name:x.assign_type==='role'?(ROLE_PL[x.assignee_role]||'Role'):'Whole store';
     todo={left:left.length,html:left.length?left.slice(0,8).map(x=>`<div class="snapli${x.overdue?' od':''}"><i class="sdotx"></i><b>${esc(x.title)}</b> <small>${esc(who(x))}${x.due_time?' · due '+esc(pfTime(x.due_time)):''}${x.overdue?' · overdue':''}</small></div>`).join('')+(left.length>8?`<div class="snapli"><small>+${left.length-8} more</small></div>`:'')+`<div class="snapli"><button type="button" class="link" data-snapgo="team">Open close-out review</button></div>`
-      :`<div class="snapli"><small>${r.data.length?`All ${r.data.length} of today’s tasks are done or handled.`:'No tasks due today.'}</small></div>`};
+      :`<div class="snapli"><small>${r.data.length?`All ${r.data.length} of today’s tasks are done or handled.`:closedWhy(st)?esc(closedMsg(st)):'No tasks due today.'}</small></div>`};
   }else if(spData&&spData.store===st){const l=spData.today_total-spData.today_done;todo={left:l,html:`<div class="snapli"><small>${spData.today_total?`${spData.today_done} of ${spData.today_total} tasks done today.`:'No tasks due today.'}</small></div>`}}
   else todo={left:null,html:'<div class="snapli"><small>Couldn’t load today’s tasks.</small></div>'};
   paint(todo);
