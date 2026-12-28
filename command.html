@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Command Center · Atomic Burger</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--page:#f5f6f8;--ink:#1f2328;--mute:#5f6670;--line:#e2e5e9;--line2:#eef0f3;--acc:#c8402a;--ok:#15803d;--low:#b45309;--out:#b91c1c;--sh:0 1px 2px rgba(16,24,40,.05)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) 0 0}
+.top{max-width:1360px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap}
+.top img{width:36px;height:36px}
+h1{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.top small{display:block;color:var(--mute);font-size:12.5px}
+.pills{display:flex;gap:4px;margin-left:auto;background:var(--page);border-radius:8px;padding:3px}
+.pills button{border:0;background:transparent;border-radius:6px;min-height:36px;padding:0 12px;font-weight:600;font-size:13px;color:var(--mute)}
+.pills button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(16,24,40,.16)}
+.btn{min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-weight:600;font-size:13.5px;padding:0 14px;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
+.btn.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:disabled{opacity:.55;cursor:default}
+main{max-width:1360px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.col{display:grid;gap:16px}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh);overflow:hidden}
+.ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 16px 10px}
+h2{font-size:15.5px;font-weight:700;letter-spacing:-.01em}
+.ph .n{color:var(--mute);font-weight:500;font-size:13px}
+.ph .r{margin-left:auto;display:flex;align-items:center;gap:6px}
+.row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line2);background:transparent;padding:10px 16px;min-height:48px}
+button.row:hover{background:#fafbfc}
+.row .t{flex:1}.row b{font-weight:600}.row small{display:block;color:var(--mute);font-size:12.5px}
+.row .chev{color:#a5abb3;font-size:18px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:#c9ced5}
+.dot.bad{background:var(--out)}.dot.warn{background:#e08a00}
+.tag{font-size:11.5px;font-weight:700;border-radius:5px;padding:2px 7px;white-space:nowrap}
+.tag.br{background:#cc4428;color:#fff}.tag.pv{background:#f2ce14;color:#1a1817}.tag.vt{background:#1d3f8f;color:#fff}.tag.co{background:#e9ebee;color:#3b4149}
+.empty{color:var(--mute);padding:4px 16px 16px}
+.stores{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.store .ph{border-top:4px solid var(--c)}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;border:0;border-top:1px solid var(--line2);background:transparent;padding:9px 16px;min-height:42px;text-align:left}
+button.line:hover{background:#fafbfc}
+.line span{color:var(--mute);flex:none}.line b{font-weight:600;text-align:right}
+.bad{color:var(--out)}.warn{color:var(--low)}.ok{color:var(--ok)}
+.bar{height:6px;background:var(--line2);border-radius:3px;margin:0 16px 12px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);border-radius:3px}
+.pf{display:grid;grid-template-columns:minmax(0,1fr);border-top:1px solid var(--line2)}
+.pfs{padding:14px 16px;border-top:1px solid var(--line2);display:grid;gap:8px}.pfs:first-child{border-top:0}
+.pfs label{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;color:var(--mute)}
+input[type=text],input[type=email],input[type=password],input[type=date]{width:100%;min-height:42px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 10px;font-size:16px;color:var(--ink)}
+.pfs input{text-align:right;font-variant-numeric:tabular-nums}
+.res{display:flex;justify-content:space-between;align-items:baseline;padding-top:4px}
+.res strong{font-size:19px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line2);padding:12px 16px}
+.foot .msg{flex:1;min-width:180px;color:var(--mute);font-size:13px}
+.tw{overflow-x:auto;border-top:1px solid var(--line2)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13.5px}
+th,td{padding:9px 16px;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:500;font-size:12.5px}td{border-top:1px solid var(--line2)}
+.todo{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line2);padding:4px 16px;min-height:46px;cursor:pointer}
+.todo input{width:20px;height:20px;accent-color:var(--acc);flex:none;margin:0}
+.add{display:flex;gap:8px;padding:4px 16px 14px}
+.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:4px 16px 16px}
+.links .btn{justify-content:flex-start}
+.note{background:#fff7e6;border:1px solid #f3dca6;border-radius:8px;padding:10px 14px;color:#6b4700}
+#gate{max-width:380px;margin:9vh auto;padding:28px 24px;background:var(--bg);border:1px solid var(--line);border-radius:12px;display:grid;gap:12px}
+#gate img{width:56px}#gate h2{font-size:21px}#gate label{display:grid;gap:5px;font-weight:600}
+form{display:grid;gap:12px}
+select{min-height:42px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 8px;font-size:16px;color:var(--ink)}
+.skv{display:flex;gap:4px;background:var(--page);border-radius:8px;padding:3px}.skv button{border:0;background:transparent;border-radius:6px;min-height:36px;padding:0 12px;font-weight:600;font-size:13px;color:var(--mute)}
+.skv button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(16,24,40,.16)}
+.skp{background:#fafbfc;border-top:1px solid var(--line2);padding:12px 16px;display:grid;gap:14px}.skp h3{font-size:13px;font-weight:700;margin-bottom:4px}
+.skg{display:grid;grid-template-columns:minmax(0,1fr);gap:0 28px}.skl{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;border-bottom:1px solid var(--line2)}
+.skl select{width:134px;flex:none}.skl select[data-l="Not yet"]{background:#fdeaea}.skl select[data-l="Learning"]{background:#fff3cd}.skl select[data-l="Can do"]{background:#dff3e4}.skl select[data-l="Can teach"]{background:#dfe9fb}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--acc);flex:none;margin:0}
+.hire{background:#ece4fa;color:#4c2a8c}.ed{display:flex;gap:6px;align-items:center;padding:4px 0}.ed input{flex:1}.ed .btn{padding:0 11px}
+@media(min-width:760px){.skg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:759px){.pills{order:9;width:100%;margin:0}.pills button{flex:1;padding:0 4px}.top .btn{margin-left:auto}.top .btn+.btn{margin-left:0}}
+@media(min-width:760px){.stores.s3{grid-template-columns:repeat(3,minmax(0,1fr))}.pf.s3{grid-template-columns:repeat(3,minmax(0,1fr))}.pf.s3 .pfs{border-top:0;border-left:1px solid var(--line2)}.pf.s3 .pfs:first-child{border-left:0}}
+@media(min-width:1120px){main{grid-template-columns:minmax(0,1fr) 330px}}
+</style>
+</head>
+<body>
+<header id="hdr" hidden><div class="top">
+  <img src="logo.png" alt=""><div><h1>Command Center</h1><small id="sub"></small></div>
+  <div class="pills" id="pills" role="group" aria-label="Store"></div>
+  <button type="button" class="btn" id="refresh">Refresh</button><a class="btn" href="./#home">Team site</a>
+</div></header>
+
+<div id="gate"><img src="logo.png" alt="Atomic Burger"><h2 id="gT">Loading…</h2><p id="gP"></p>
+  <form id="gF" hidden><label>Email<input type="email" id="gE" autocomplete="username" required></label><label>Password<input type="password" id="gW" autocomplete="current-password" required></label>
+  <p class="bad" id="gErr" role="alert"></p><button class="btn go">Sign in</button></form>
+  <a class="btn" id="gA" href="./#home" hidden>Open the team site</a></div>
+
+<main id="app" hidden>
+  <div class="col">
+    <div class="note" id="partial" hidden role="status"></div>
+    <section class="panel"><div class="ph"><h2>Needs you</h2><span class="n" id="needN"></span></div><div id="need"></div></section>
+    <div class="stores" id="stores"></div>
+    <section class="panel"><div class="ph"><h2>Weekly profit</h2><span class="n">after labor and ordering</span>
+      <span class="r"><button type="button" class="btn" id="wkP" aria-label="Previous week">‹</button><b id="wkL"></b><button type="button" class="btn" id="wkN" aria-label="Next week">›</button></span></div>
+      <div id="pf"></div></section>
+    <section class="panel" id="skills"><div class="ph"><h2>Team skills</h2><span class="n">who needs to learn what next</span>
+      <span class="r skv" role="group" aria-label="Team skills view"><button type="button" data-skv="people">People</button><button type="button" data-skv="cover">Coverage</button><button type="button" data-skv="edit">Edit list</button></span></div>
+      <p class="empty bad" id="skMsg" role="alert" hidden></p><div id="sk"></div></section>
+  </div>
+  <div class="col">
+    <section class="panel"><div class="ph"><h2>My to-do list</h2></div><div id="todos"></div>
+      <form class="add" id="todoF"><input type="text" id="todoI" maxlength="200" placeholder="Add something to do" aria-label="New to-do"><button class="btn">Add</button></form></section>
+    <section class="panel"><div class="ph"><h2>Coming up</h2><span class="n">next 14 days</span></div><div id="up"></div></section>
+    <section class="panel"><div class="ph"><h2>Recent activity</h2></div><div id="act"></div></section>
+    <section class="panel"><div class="ph"><h2>Go to</h2></div><div class="links" id="links"></div></section>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+{
+// Owner's view of everything in the team site. It reads the same tables, and the database decides what the signed-in person may see.
+const TZ='America/Chicago', CUTOFF=4;
+const STORES=['Baton Rouge','Prairieville','Veterans'], CLS={'Baton Rouge':'br',Prairieville:'pv',Veterans:'vt'}, COL={'Baton Rouge':'#cc4428',Prairieville:'#f2ce14',Veterans:'#1d3f8f'};
+const TWO=['Baton Rouge','Prairieville'];   // stores that use attendance, CPK and the commissary
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+const addDays=(iso,n)=>{const [y,m,d]=iso.split('-').map(Number);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10)};
+function bizDay(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));const d=`${p.year}-${p.month}-${p.day}`;return +p.hour<CUTOFF?addDays(d,-1):d}
+const weekOf=iso=>addDays(iso,-((new Date(iso+'T00:00:00Z').getUTCDay()+4)%7));   // weeks run Wednesday to Tuesday, like inventory
+const day=(iso,o={weekday:'short',month:'short',day:'numeric'})=>new Date(iso+'T00:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',...o});
+const time=ts=>new Date(ts).toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'});
+function ago(ts){const m=Math.max(0,Math.round((Date.now()-new Date(ts))/6e4));return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' hr ago':m<2880?'yesterday':Math.round(m/1440)+' days ago'}
+const money=n=>(n<0?'-$':'$')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=n=>(n*100).toFixed(1)+'%';
+const pl=(n,w,ws)=>n+' '+(n===1?w:ws||w+'s');
+const tag=s=>s?`<span class="tag ${CLS[s]||'co'}">${esc(s)}</span>`:'';
+const cfg=window.AB_CONFIG||{};
+
+function gate(t,p='',o={}){$('#gate').hidden=false;$('#app').hidden=$('#hdr').hidden=true;$('#gT').textContent=t;$('#gP').textContent=p;$('#gF').hidden=!o.form;$('#gA').hidden=!o.link}
+if(!cfg.supabaseUrl||!window.supabase)gate('Can’t connect','Check your connection and reload.');
+else run(window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}));
+
+function run(sb){
+let me=null, prof=null, D={}, pick='All', week=null, edits={}, saving=false, pfMsg='', skView='people', skOpen=null, skDraft={skill:'',step:''}, seq=0, loadedAt=null;
+const inPick=s=>pick==='All'||!s||s===pick, shown=()=>pick==='All'?STORES:[pick];
+
+sb.auth.onAuthStateChange((ev,s)=>{const id=s?.user?.id||null;if(ev==='TOKEN_REFRESHED'||(id&&me&&id===me.id))return;me=s?.user||null;prof=null;D={};edits={};skOpen=null;setTimeout(enter,0)});
+async function enter(){
+  if(!me){gate('Command Center','Sign in with your team site login.',{form:true});return}
+  const who=me.id; const {data,error}=await sb.from('profiles').select('*').eq('id',who).maybeSingle();
+  if(!me||me.id!==who)return;
+  if(error)return gate('Can’t load your account','Check your connection and reload.');
+  if(!data||data.status!=='active'||data.role!=='owner')return gate('Owners only','This page is for the Owner account. Everything you need is on the team site.',{link:true});
+  prof=data; $('#gate').hidden=true; $('#app').hidden=$('#hdr').hidden=false;
+  week=week||weekOf(addDays(bizDay(),-6));   // the week that ended most recently (Tuesday counts as finished)
+  draw(); load();
+}
+$('#gF').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;$('#gErr').textContent='';
+  const {error}=await sb.auth.signInWithPassword({email:$('#gE').value.trim(),password:$('#gW').value}).catch(x=>({error:x}));
+  b.disabled=false;if(error)$('#gErr').textContent=/invalid/i.test(error.message)?'Wrong email or password.':'Couldn’t sign in. Check your connection and try again.'});
+
+// ---------- load ----------
+// Each source loads on its own. One that fails is named on screen, so "all clear" never means "couldn't check".
+function sources(){
+  const t=bizDay(), now=Date.now(), iso=n=>new Date(now+n).toISOString();
+  const per=(l,fn)=>Promise.all(l.map(async s=>{const r=await fn(s);if(r.error)throw r.error;return [s,r.data]})).then(x=>({data:Object.fromEntries(x)}));
+  return {
+    people:['People',()=>sb.from('profiles').select('id,full_name,email,role,status,stores,home_store')],
+    wo:['Work orders',()=>sb.from('work_orders').select('id,number,store,priority,title,status,created_at,created_name').neq('status','Resolved').order('created_at')],
+    reports:['Shift reports',()=>sb.from('shift_reports').select('id,store,business_date,shift,submitted_name,created_at').gte('business_date',addDays(t,-1)).order('created_at',{ascending:false})],
+    handoffs:['Handoffs',()=>sb.from('shift_reports').select('id,store,business_date,shift,handoff,created_at').eq('needs_action',true).is('resolved_at',null).order('created_at')],
+    shifts:['Schedule',()=>sb.from('shifts').select('store,employee_name,start_at,end_at,is_open').gte('end_at',iso(0)).lte('start_at',iso(864e5)).order('start_at')],
+    tasks:['Tasks',()=>sb.rpc('tasks_for',{p_date:t,p_all:true})],
+    att:['Attendance',()=>per(TWO,s=>sb.rpc('attendance_today',{p_store:s}))],
+    alerts:['Attendance alerts',()=>sb.from('attendance_alerts').select('id,store,employee_name,label,created_at').eq('status','open').order('created_at')],
+    wu:['Write-ups',()=>sb.from('writeups').select('id,store,employee_name,status,created_by_name,created_at').eq('status','recommended').order('created_at')],
+    msgs:['Messages',()=>sb.from('messages').select('person_id,from_manager,sender_name,created_at').order('created_at',{ascending:false}).limit(500)],
+    cpk:['CPK follow-ups',()=>sb.from('cpk_followups').select('id,store,item_label,created_at').eq('status','open')],
+    walks:['CPK walkthroughs',()=>per(TWO,s=>sb.from('cpk_walkthroughs').select('business_date,meets_n,attn_n').eq('store',s).order('business_date',{ascending:false}).order('created_at',{ascending:false}).limit(1))],
+    comm:['Commissary',()=>sb.rpc('comm_overview')],
+    flags:['Record flags',()=>sb.rpc('perf_flags')],
+    train:['Training',()=>per(STORES,s=>sb.rpc('training_list',{p_store:s}))],
+    events:['Calendar',()=>sb.from('store_events').select('*').lte('event_date',addDays(t,14)).or(`event_date.gte.${t},end_date.gte.${t}`).order('event_date')],
+    cele:['Birthdays and anniversaries',()=>sb.rpc('pf_celebrations',{p_days:14})],
+    audit:['Activity',()=>sb.from('audit_log').select('id,at,actor_name,action,target_name').order('at',{ascending:false}).limit(12)],
+    todos:['To-dos',()=>sb.from('my_todos').select('*').eq('user_id',me.id).is('done_at',null).order('created_at')],
+    weeks:['Weekly profit',()=>sb.from('store_weeks').select('*').gte('week_start',addDays(t,-400)).order('week_start',{ascending:false})],
+    skItems:['Skills list',()=>sb.from('skill_items').select('*').eq('active',true).order('sort')],
+    skPeople:['New hires',()=>sb.from('skill_people').select('*')],
+    skLevels:['Skill levels',()=>pages(()=>sb.from('skill_levels').select('employee_id,item_id,level').order('employee_id').order('item_id'))]
+  };
+}
+// The database sends at most 1,000 rows at a time.
+async function pages(q){const all=[];for(let i=0;;i+=1000){const r=await q().range(i,i+999);if(r.error)return r;all.push(...r.data);if(r.data.length<1000)return {data:all}}}
+async function load(){
+  const n=++seq, S=sources(), next={}; $('#refresh').disabled=true;
+  await Promise.all(Object.entries(S).map(async([k,[label,fn]])=>{
+    let to; const r=await Promise.race([Promise.resolve().then(fn),new Promise(x=>to=setTimeout(()=>x({error:{message:'timeout'}}),20000))]).catch(e=>({error:e||{}})); clearTimeout(to);
+    next[k]={label,data:r.error?null:r.data,error:r.error||null};
+  }));
+  if(n!==seq||!prof)return;
+  D=next; loadedAt=new Date(); $('#refresh').disabled=false; draw();
+}
+const get=k=>D[k]?.data??null;
+const noTable=(k='weeks')=>/42P01|PGRST205/.test(D[k]?.error?.code||'');
+
+// ---------- what needs the owner ----------
+function needs(){
+  const out=[], add=(rank,store,title,sub,go)=>inPick(store)&&out.push({rank,store,title,sub,go}), t=bizDay();
+  const people=get('people')||[], byId=Object.fromEntries(people.map(p=>[p.id,p]));
+  (get('wo')||[]).filter(w=>w.priority==='Urgent').forEach(w=>add(0,w.store,`Urgent work order: ${w.title}`,`#${w.number} · ${w.status} · sent ${ago(w.created_at)} by ${w.created_name}`,'workorders'));
+  people.filter(p=>p.status==='pending').forEach(p=>add(1,p.home_store,`${p.full_name||p.email} is waiting for approval`,'New sign-up','people'));
+  (get('wu')||[]).forEach(w=>add(1,w.store,`Write-up to review: ${w.employee_name}`,`Recommended by ${w.created_by_name} ${ago(w.created_at)}`,'writeups'));
+  (get('alerts')||[]).forEach(a=>add(1,a.store,`Attendance alert: ${a.employee_name}`,`${a.label} · ${ago(a.created_at)}`,'attendance'));
+  const seen=new Set();
+  (get('msgs')||[]).forEach(m=>{if(seen.has(m.person_id))return;seen.add(m.person_id);if(m.from_manager||m.person_id===me.id)return;const p=byId[m.person_id];add(1,p?.home_store||p?.stores?.[0],`${p?.full_name||m.sender_name} is waiting for a reply`,`Sent ${ago(m.created_at)}`,'msgs')});
+  const group=(rows,rank,title,sub,go)=>{for(const s of STORES){const r=rows.filter(x=>x.store===s);if(r.length)add(rank,s,title(r.length),sub(r),go)}};
+  group(get('handoffs')||[],2,n=>pl(n,'shift handoff')+' not handled',r=>`Oldest: ${day(r[0].business_date)} ${r[0].shift}`,'reports');
+  group((get('tasks')||[]).filter(x=>x.overdue&&!x.done_id),2,n=>pl(n,'overdue task'),r=>r.slice(0,2).map(x=>x.title).join(', ')+(r.length>2?` and ${r.length-2} more`:''),'tasks');
+  group(get('cpk')||[],2,n=>pl(n,'CPK follow-up')+' still open',r=>r.slice(0,2).map(x=>x.item_label).join(', ')+(r.length>2?` and ${r.length-2} more`:''),'cpk');
+  (get('comm')?.stores||[]).forEach(c=>{const b=[c.urgent&&`${c.urgent} urgent`,c.overdue&&`${c.overdue} past the needed date`,c.concerns&&pl(c.concerns,'open concern')].filter(Boolean);if(b.length)add(2,c.store,'Commissary needs a look',b.join(' · '),'comm')});
+  group(get('flags')||[],2,n=>pl(n,'performance record')+' questioned by staff',r=>r.slice(0,2).map(x=>x.employee_name).join(', '),'team');
+  for(const [s,l] of Object.entries(get('train')||{})){const r=l.filter(x=>x.status==='ready'), late=l.filter(x=>x.status!=='signed_off'&&x.status!=='ready'&&x.due_date&&x.due_date<t);
+    if(r.length)add(2,s,pl(r.length,'training sign-off')+' waiting',r.slice(0,2).map(x=>`${x.employee_name}: ${x.title}`).join(', '),'training');
+    if(late.length)add(3,s,pl(late.length,'training module')+' past due',[...new Set(late.map(x=>x.employee_name))].slice(0,3).join(', '),'training')}
+  return out.sort((a,b)=>a.rank-b.rank);
+}
+
+// ---------- draw ----------
+function draw(){
+  const busy=!loadedAt||!Object.keys(D).length, f=document.activeElement;
+  $('#sub').textContent=day(bizDay(),{weekday:'long',month:'long',day:'numeric'})+(loadedAt?` · updated ${time(loadedAt)}`:'');
+  $('#pills').innerHTML=['All',...STORES].map(s=>`<button type="button" data-pick="${s}" aria-pressed="${s===pick}">${s}</button>`).join('');
+  const bad=Object.entries(D).filter(([k,v])=>v.error&&!noTable(k)).map(([,v])=>v.label);
+  $('#partial').hidden=!bad.length; $('#partial').textContent=`Couldn’t check: ${bad.join(', ')}. Tap Refresh to try again.`;
+  const list=busy?[]:needs();
+  $('#needN').textContent=busy?'':list.length||'';
+  $('#need').innerHTML=busy?'<p class="empty">Checking your stores…</p>':list.length?list.slice(0,12).map(needRow).join('')+(list.length>12?`<details><summary class="row">${list.length-12} more</summary>${list.slice(12).map(needRow).join('')}</details>`:''):`<p class="empty">${bad.length?'Nothing found in the areas that loaded.':'Nothing is waiting on you.'}</p>`;
+  $('#stores').className='stores'+(pick==='All'?' s3':''); $('#stores').innerHTML=shown().map(s=>storeCard(s,busy)).join('');
+  if(!f||!f.closest('#pf'))drawProfit();
+  if(!f||!f.closest('#sk')||!/INPUT|SELECT/.test(f.tagName))drawSkills();
+  drawSide(busy);
+}
+const needRow=x=>`<button type="button" class="row" data-go="${x.go}" data-store="${esc(x.store||'')}"><span class="dot ${x.rank===0?'bad':x.rank<3?'warn':''}"></span><span class="t"><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></span>${tag(x.store)}<span class="chev" aria-hidden="true">›</span></button>`;
+function storeCard(s,busy){
+  const now=new Date(), t=bizDay(), L=[], ln=(l,v,go,c='')=>L.push(`<button type="button" class="line" data-go="${go}" data-store="${s}"><span>${l}</span><b class="${c}">${v}</b></button>`), no=k=>get(k)===null, dash='Couldn’t load';
+  if(busy)return `<section class="panel store" style="--c:${COL[s]}"><div class="ph"><h2>${s}</h2></div><p class="empty">Loading…</p></section>`;
+  const due=(get('tasks')||[]).filter(x=>x.store===s&&!x.overdue), done=due.filter(x=>x.done_id).length;
+  ln('Tasks today',no('tasks')?dash:due.length?`${done} of ${due.length} done`:'None due','tasks',due.length&&done===due.length?'ok':'');
+  const bar=due.length?`<div class="bar" aria-hidden="true"><i style="width:${Math.round(done/due.length*100)}%"></i></div>`:'';
+  const sh=(get('shifts')||[]).filter(x=>x.store===s), on=sh.filter(x=>!x.is_open&&new Date(x.start_at)<=now&&new Date(x.end_at)>now), open=sh.filter(x=>x.is_open).length;
+  ln('Scheduled now',no('shifts')?dash:on.length?`${on.length} · ${esc(on.slice(0,2).map(x=>x.employee_name.split(' ')[0]).join(', '))}${on.length>2?` +${on.length-2}`:''}`:'Nobody','schedule');
+  if(open)ln('Unfilled shifts, next 24 hr',open,'schedule','warn');
+  if(TWO.includes(s)){const a=(get('att')?.[s]||[]).filter(x=>x.kind&&['pending','confirmed'].includes(x.status)), out=a.filter(x=>['absence_notified','ncns'].includes(x.kind)).length, late=a.filter(x=>['tardy','tardy_notified'].includes(x.kind)).length;
+    ln('Late or out today',no('att')?dash:out||late?[late&&`${late} late`,out&&`${out} out`].filter(Boolean).join(' · '):'None','attendance',out?'bad':late?'warn':'')}
+  const rp=(get('reports')||[]).filter(r=>r.store===s), has=(d,x)=>rp.some(r=>r.business_date===d&&r.shift===x);
+  ln('Last night’s report',no('reports')?dash:has(addDays(t,-1),'PM')?'In':'Missing','reports',no('reports')||has(addDays(t,-1),'PM')?'':'warn');
+  ln('Today’s reports',no('reports')?dash:`AM ${has(t,'AM')?'in':'not in'} · PM ${has(t,'PM')?'in':'not in'}`,'reports');
+  const wo=(get('wo')||[]).filter(w=>w.store===s), ur=wo.filter(w=>w.priority==='Urgent').length;
+  ln('Open work orders',no('wo')?dash:wo.length+(ur?` · ${ur} urgent`:''),'workorders',ur?'bad':'');
+  if(TWO.includes(s)){const w=get('walks')?.[s]?.[0]; ln('Last CPK walk',no('walks')?dash:w?`${day(w.business_date,{month:'short',day:'numeric'})} · ${w.meets_n} of ${w.meets_n+w.attn_n} met`:'None yet','cpk');
+    const c=(get('comm')?.stores||[]).find(x=>x.store===s); ln('Commissary orders open',no('comm')?dash:c?.open||0,'comm')}
+  const staff=(get('people')||[]).filter(p=>p.status==='active'&&(p.stores||[]).includes(s)).length; ln('Active staff',no('people')?dash:staff,'people');
+  return `<section class="panel store" style="--c:${COL[s]}"><div class="ph"><h2>${s}</h2></div>${L[0]}${bar}${L.slice(1).join('')}</section>`;
+}
+function drawSide(busy){
+  const wait='<p class="empty">Loading…</p>', bad='<p class="empty">Couldn’t load this.</p>', td=get('todos'), t=bizDay();
+  $('#todos').innerHTML=busy?wait:!td?bad:td.length?td.map(x=>`<label class="todo"><input type="checkbox" data-todo="${esc(x.id)}"><span>${esc(x.title)}${x.due_date?` <small class="${x.due_date<t?'bad':'n'}">due ${day(x.due_date)}</small>`:''}</span></label>`).join('')+'<div style="height:8px"></div>':'<p class="empty">Nothing on your list.</p>';
+  const up=[...(get('events')||[]).filter(e=>inPick(e.store)).map(e=>({d:e.event_date<t?t:e.event_date,t:e.title,s:e.store,go:'calendar'})),
+    ...(get('cele')||[]).filter(c=>pick==='All'||(c.stores||[]).includes(pick)).map(c=>({d:c.on_date,t:c.kind==='birthday'?`${c.full_name}’s birthday`:`${c.full_name}: ${pl(c.years,'year')} with you`,s:c.stores?.length===1?c.stores[0]:null,go:'hr'}))].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+  $('#up').innerHTML=busy?wait:up.length?up.slice(0,8).map(x=>`<button type="button" class="row" data-go="${x.go}" data-store="${esc(x.s||'')}"><span class="t"><b>${esc(x.t)}</b><small>${x.d===t?'Today':day(x.d)}</small></span>${tag(x.s)}</button>`).join(''):!get('events')&&!get('cele')?bad:'<p class="empty">Nothing on the calendar.</p>';
+  const au=get('audit'); $('#act').innerHTML=busy?wait:!au?bad:au.length?au.slice(0,8).map(a=>`<button type="button" class="row" data-go="audit"><span class="t"><b>${esc(a.action.charAt(0).toUpperCase()+a.action.slice(1))}${a.target_name?': '+esc(a.target_name):''}</b><small>${esc(a.actor_name||'System')} · ${ago(a.at)}</small></span></button>`).join(''):'<p class="empty">No activity yet.</p>';
+}
+$('#links').innerHTML=[['tasks','Assign a task'],['news','Post news'],['people','People'],['hr','Personnel files'],['calendar','Store calendar'],['forms','Forms & polls'],['team','Performance'],['comp','Competition'],['schedule','Schedule'],['audit','Audit log']].map(([g,l])=>`<button type="button" class="btn" data-go="${g}">${l}</button>`).join('');
+
+// ---------- weekly profit ----------
+const F=[['sales','Sales'],['labor','Labor'],['ordering','Ordering']];
+const wkRow=(s,w)=>(get('weeks')||[]).find(r=>r.store===s&&r.week_start===w);
+const num=v=>{const x=String(v??'').replace(/[$,\s]/g,'');return x===''?null:/^\d{1,10}(\.\d{1,2})?$/.test(x)?+x:NaN};
+const val=(s,k)=>edits[s]&&k in edits[s]?edits[s][k]:wkRow(s,week)?.[k]??'';
+const calc=v=>v.every(x=>x!==null&&!Number.isNaN(x))?{p:v[0]-v[1]-v[2],m:v[0]?(v[0]-v[1]-v[2])/v[0]:null}:null;
+const dirty=()=>Object.keys(edits).length>0;
+const resHTML=s=>{const r=calc(F.map(([k])=>num(val(s,k))));return r?`<span>Profit</span><span><strong class="${r.p<0?'bad':'ok'}">${money(Math.round(r.p*100)/100)}</strong> ${r.m===null?'':pct(r.m)}</span>`:'<span>Profit</span><span>Fill in all three</span>'};
+function drawProfit(){
+  const thisWk=weekOf(bizDay()); $('#wkL').textContent=`${day(week,{month:'short',day:'numeric'})} – ${day(addDays(week,6),{month:'short',day:'numeric'})}`; $('#wkN').disabled=week>=thisWk;
+  if(noTable()){$('#pf').innerHTML='<p class="empty">One setup step left: run command.sql in the Supabase SQL Editor, then refresh. Your numbers will be visible to the Owner only.</p>';return}
+  if(!get('weeks')){$('#pf').innerHTML=`<p class="empty">${D.weeks?'Couldn’t load your profit numbers.':'Loading…'}</p>`;return}
+  const st=shown();
+  $('#pf').innerHTML=`<div class="pf${pick==='All'?' s3':''}">${st.map(s=>`<div class="pfs"><div>${tag(s)}</div>${F.map(([k,l])=>`<label>${l}<input type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" data-pf="${s}|${k}" aria-label="${s} ${l}" value="${esc(val(s,k))}"></label>`).join('')}<div class="res" data-res="${s}">${resHTML(s)}</div></div>`).join('')}</div>
+    <div class="foot"><span class="msg" id="pfMsg" role="status">${esc(pfMsg)}</span><button type="button" class="btn go" id="pfSave" ${dirty()&&!saving?'':'disabled'}>${saving?'Saving…':'Save week'}</button></div>${history(st)}`;
+}
+function history(st){
+  const rows=(get('weeks')||[]).filter(r=>st.includes(r.store)), by={};
+  rows.forEach(r=>{const v=F.map(([k])=>r[k]===null?null:+r[k]);if(calc(v))(by[r.week_start]??=[]).push(v)});
+  const w=Object.keys(by).sort().reverse().slice(0,8); if(!w.length)return '';
+  const part=st.length>1&&w.some(k=>by[k].length<st.length);
+  return `<div class="tw"><table><thead><tr><th>Week of</th><th>Profit</th><th>Margin</th><th>Sales</th><th>Labor</th><th>Ordering</th></tr></thead><tbody>${w.map(k=>{const v=[0,1,2].map(i=>by[k].reduce((a,r)=>a+r[i],0)), r=calc(v), share=x=>v[0]?pct(x/v[0]):'–';
+    return `<tr><td>${day(k,{month:'short',day:'numeric',year:'numeric'})}${st.length>1&&by[k].length<st.length?` <small class="warn">${by[k].length} of ${st.length} stores</small>`:''}</td><td class="${r.p<0?'bad':''}">${money(r.p)}</td><td>${r.m===null?'–':pct(r.m)}</td><td>${money(v[0])}</td><td>${share(v[1])}</td><td>${share(v[2])}</td></tr>`}).join('')}</tbody></table></div><p class="empty" style="padding-top:10px">Labor and ordering are shown as a share of sales. ${part?'A week counts only the stores with all three numbers in. ':''}Rent, utilities and card fees aren’t included.</p>`;
+}
+$('#pf').addEventListener('input',e=>{const a=e.target.dataset.pf;if(!a)return;const [s,k]=a.split('|');(edits[s]??={})[k]=e.target.value;pfMsg='';$('#pfMsg').textContent='Not saved yet';$('#pfSave').disabled=saving;$(`[data-res="${s}"]`).innerHTML=resHTML(s)});
+async function saveWeek(){
+  if(saving||!dirty())return;
+  const rows=[], w=week, sent=JSON.stringify(edits);
+  for(const s of Object.keys(edits)){const r={store:s,week_start:w};for(const [k,l] of F){r[k]=num(val(s,k));if(Number.isNaN(r[k])){$('#pfMsg').textContent=`Check ${s} ${l.toLowerCase()}: use a plain number like 12500.50.`;return}}rows.push(r)}
+  saving=true; drawProfit(); document.querySelectorAll('[data-pf]').forEach(i=>i.disabled=true);
+  const {data,error}=await Promise.race([sb.from('store_weeks').upsert(rows,{onConflict:'store,week_start'}).select(),new Promise(x=>setTimeout(()=>x({error:{}}),20000))]).catch(x=>({error:x||{}}));
+  saving=false;
+  if(error)pfMsg='Didn’t save. Your numbers are still here; try again.';
+  else{if(JSON.stringify(edits)===sent)edits={};const keep=(get('weeks')||[]).filter(r=>!data.some(x=>x.store===r.store&&x.week_start===r.week_start));D.weeks={label:'Weekly profit',data:[...data,...keep],error:null};seq++;$('#refresh').disabled=false;pfMsg='Saved'}
+  drawProfit();
+}
+const move=n=>{if(saving)return;if(dirty()){pfMsg='Save this week’s numbers before you switch weeks.';drawProfit();return}week=addDays(week,n);pfMsg='';drawProfit()};
+$('#wkP').addEventListener('click',()=>move(-7)); $('#wkN').addEventListener('click',()=>move(7));
+window.addEventListener('beforeunload',e=>{if(dirty())e.preventDefault()});
+
+// ---------- team skills ----------
+const LV=['Not yet','Learning','Can do','Can teach','Not needed'];
+const items=k=>(get('skItems')||[]).filter(i=>i.kind===k).sort((a,b)=>a.sort-b.sort);
+const lvl=(p,i)=>(get('skLevels')||[]).find(x=>x.employee_id===p&&x.item_id===i)?.level||'Not yet';
+const isNew=p=>!!(get('skPeople')||[]).find(x=>x.employee_id===p)?.new_hire;
+const has=l=>l==='Can do'||l==='Can teach';
+const staff=()=>(get('people')||[]).filter(p=>p.status==='active'&&p.role!=='owner'&&(pick==='All'||(p.stores||[]).includes(pick)));
+const teach=(i,not)=>staff().filter(p=>p.id!==not&&lvl(p.id,i)==='Can teach').map(p=>p.full_name||p.email);
+function plan(p){
+  const sk=items('skill').filter(i=>lvl(p.id,i.id)!=='Not needed'), left=sk.filter(i=>!has(lvl(p.id,i.id))), nh=isNew(p.id), st=nh?items('step').filter(i=>lvl(p.id,i.id)!=='Done'):[];
+  let next='Fully trained';
+  if(st.length)next=`Next: ${st[0].name}${st[0].due?` (${st[0].due})`:''}`;
+  else if(left.length){const t=teach(left[0].id,p.id);next=`Next: ${left[0].name} · ${t.length?t.slice(0,2).join(' or ')+' can teach':'no one can teach it yet'}`}
+  return {p,nh,next,total:sk.length,done:sk.length-left.length,left:left.length,steps:st.length};
+}
+function drawSkills(){
+  document.querySelectorAll('[data-skv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.skv===skView));
+  const el=$('#sk'), K=['skItems','skPeople','skLevels'];
+  if(K.some(noTable)){el.innerHTML='<p class="empty">One setup step left: run the latest command.sql in the Supabase SQL Editor, then refresh. Only the Owner can see this.</p>';return}
+  if([...K,'people'].some(k=>!get(k))){el.innerHTML=`<p class="empty">${D.skItems?'Couldn’t load team skills.':'Loading…'}</p>`;return}
+  el.innerHTML=skView==='edit'?editList():skView==='cover'?coverage():people();
+}
+function people(){
+  const l=staff().map(plan).sort((a,b)=>b.nh-a.nh||b.left-a.left||(a.p.full_name||'').localeCompare(b.p.full_name||''));
+  if(!l.length)return '<p class="empty">No active staff here yet. Approve people on the team site and they show up on this list.</p>';
+  if(!items('skill').length)return '<p class="empty">Add your first skill under Edit list.</p>';
+  return l.map(x=>{const id=esc(x.p.id), o=skOpen===x.p.id, s=x.p.stores||[];
+    return `<button type="button" class="row" data-skp="${id}" aria-expanded="${o}"><span class="t"><b>${esc(x.p.full_name||x.p.email)}</b> ${x.nh?'<span class="tag hire">New hire</span>':''}<small>${esc(x.next)}</small></span><b>${x.done} of ${x.total}</b>${pick==='All'&&s.length===1?tag(s[0]):''}<span class="chev" aria-hidden="true">${o?'⌃':'⌄'}</span></button>${o?person(x):''}`}).join('');
+}
+function person(x){
+  const id=x.p.id, a=(i,t)=>`data-sk${t}="${esc(id)}|${esc(i)}"`;
+  return `<div class="skp"><label class="chk"><input type="checkbox" data-sknew="${esc(id)}" ${x.nh?'checked':''}><span>New hire</span></label>
+    ${x.nh?`<div><h3>New hire steps</h3><div class="skg">${items('step').map(i=>`<label class="chk"><input type="checkbox" ${a(i.id,'step')} ${lvl(id,i.id)==='Done'?'checked':''}><span>${esc(i.name)} <small class="n">${esc(i.due)}</small></span></label>`).join('')}</div></div>`:''}
+    <div><h3>Skills</h3><div class="skg">${items('skill').map(i=>{const v=lvl(id,i.id);return `<label class="skl"><span>${esc(i.name)}</span><select data-l="${v}" ${a(i.id,'lv')}>${LV.map(l=>`<option${l===v?' selected':''}>${l}</option>`).join('')}</select></label>`}).join('')}</div></div></div>`;
+}
+function coverage(){
+  const st=staff(), sk=items('skill'); if(!st.length||!sk.length)return '<p class="empty">Nothing to show yet.</p>';
+  return sk.map(i=>{const need=st.filter(p=>lvl(p.id,i.id)!=='Not needed'), left=need.filter(p=>!has(lvl(p.id,i.id))), t=teach(i.id), n=left.map(p=>p.full_name||p.email);
+    return `<div class="row"><span class="t"><b>${esc(i.name)}</b><small class="${t.length?'':'warn'}">${t.length?'Can teach: '+esc(t.join(', ')):'No one can teach this yet'}</small><small>${n.length?`Still needs it: ${esc(n.slice(0,5).join(', '))}${n.length>5?` and ${n.length-5} more`:''}`:'Everyone who needs it has it'}</small></span><b>${need.length-left.length} of ${need.length}</b></div>`}).join('');
+}
+function editList(){
+  const sec=(k,h)=>`<div><h3>${h}</h3>${items(k).map((i,n)=>`<div class="ed"><input type="text" maxlength="80" value="${esc(i.name)}" data-skname="${esc(i.id)}" aria-label="Name">${k==='step'?`<input type="text" maxlength="20" value="${esc(i.due)}" data-skdue="${esc(i.id)}" aria-label="When" style="flex:0 0 84px">`:''}<button type="button" class="btn" data-skup="${esc(i.id)}" aria-label="Move ${esc(i.name)} up" ${n?'':'disabled'}>↑</button><button type="button" class="btn" data-skdel="${esc(i.id)}" aria-label="Remove ${esc(i.name)}">Remove</button></div>`).join('')}
+    <form class="ed" data-skadd="${k}"><input type="text" maxlength="80" value="${esc(skDraft[k])}" data-skdraft="${k}" placeholder="Add a ${k==='step'?'step':'skill'}" aria-label="Add a ${k}"><button class="btn">Add</button></form></div>`;
+  return `<div class="skp">${sec('skill','Skills, in the order people learn them')}${sec('step','New hire steps')}</div>`;
+}
+// Save first, then change the screen, so what you see is what was saved.
+async function skSave(table,src,rows,key){
+  $('#skMsg').hidden=true; const el=$('#sk'); el.inert=true;
+  const {error}=await Promise.race([sb.from(table).upsert(rows,{onConflict:key.join(',')}),new Promise(x=>setTimeout(()=>x({error:{}}),20000))]).catch(x=>({error:x||{}}));
+  el.inert=false;
+  if(error){$('#skMsg').textContent='Didn’t save. Check your connection and try again.';$('#skMsg').hidden=false}
+  else if(D[src]){D[src].data=[...(D[src].data||[]).filter(r=>!rows.some(x=>key.every(k=>x[k]===r[k]))),...rows].filter(r=>r.active!==false);seq++;$('#refresh').disabled=false}
+  drawSkills(); return !error;
+}
+const skItem=(id,ch)=>({...get('skItems').find(i=>i.id===id),...ch});
+$('#sk').addEventListener('change',async e=>{
+  const d=e.target.dataset, lv=(v,level)=>{const [employee_id,item_id]=v.split('|');return skSave('skill_levels','skLevels',[{employee_id,item_id,level}],['employee_id','item_id'])};
+  if(d.sklv)await lv(d.sklv,e.target.value);
+  else if(d.skstep)await lv(d.skstep,e.target.checked?'Done':'Not yet');
+  else if(d.sknew)await skSave('skill_people','skPeople',[{employee_id:d.sknew,new_hire:e.target.checked}],['employee_id']);
+  else if(d.skname){const v=e.target.value.trim();if(v)await skSave('skill_items','skItems',[skItem(d.skname,{name:v})],['id']);else drawSkills()}
+  else if(d.skdue)await skSave('skill_items','skItems',[skItem(d.skdue,{due:e.target.value.trim()})],['id']);
+  else return;
+  const k=['sklv','skstep','sknew'].find(x=>d[x]); if(k)[...document.querySelectorAll(`[data-${k}]`)].find(x=>x.dataset[k]===d[k])?.focus({preventScroll:true});
+});
+$('#sk').addEventListener('input',e=>{const k=e.target.dataset.skdraft;if(k)skDraft[k]=e.target.value});
+$('#sk').addEventListener('submit',async e=>{e.preventDefault();const k=e.target.dataset.skadd,name=skDraft[k].trim();if(!name)return;
+  const l=items(k); if(await skSave('skill_items','skItems',[{id:uuid(),kind:k,name,due:'',sort:(l.at(-1)?.sort||0)+1,active:true}],['id'])){skDraft[k]='';drawSkills()}
+  document.querySelector(`[data-skdraft="${k}"]`)?.focus({preventScroll:true})});
+$('#skills').addEventListener('click',e=>{
+  const v=e.target.closest('[data-skv]'); if(v){skView=v.dataset.skv;$('#skMsg').hidden=true;return drawSkills()}
+  const p=e.target.closest('[data-skp]'); if(p){skOpen=skOpen===p.dataset.skp?null:p.dataset.skp;return drawSkills()}
+  const u=e.target.closest('[data-skup]'); if(u){const i=skItem(u.dataset.skup),l=items(i.kind),n=l.findIndex(x=>x.id===i.id);if(n>0){[l[n-1],l[n]]=[l[n],l[n-1]];skSave('skill_items','skItems',l.map((x,j)=>({...x,sort:j+1})),['id'])}return}
+  const x=e.target.closest('[data-skdel]'); if(!x)return;
+  if(!x.dataset.sure){x.dataset.sure='1';x.textContent='Sure?';setTimeout(()=>{if(x.isConnected){delete x.dataset.sure;x.textContent='Remove'}},4000);return}
+  skSave('skill_items','skItems',[skItem(x.dataset.skdel,{active:false})],['id']);
+});
+
+// ---------- clicks ----------
+document.addEventListener('click',e=>{
+  if(e.target.closest('#pfSave'))return saveWeek();
+  const p=e.target.closest('[data-pick]'); if(p){pick=p.dataset.pick;draw();drawProfit();drawSkills();return}
+  const g=e.target.closest('[data-go]'); if(g){if(g.dataset.store)try{localStorage.setItem('ab.store',JSON.stringify(g.dataset.store))}catch{}location.href='./#'+g.dataset.go}
+});
+$('#refresh').addEventListener('click',load);
+$('#todos').addEventListener('change',async e=>{const id=e.target.dataset.todo;if(!id)return;e.target.disabled=true;
+  const {error}=await sb.from('my_todos').update({done_at:new Date().toISOString()}).eq('id',id).then(x=>x,x=>({error:x||{}}));
+  if(error){e.target.disabled=false;e.target.checked=false;return}
+  D.todos.data=D.todos.data.filter(x=>x.id!==id);drawSide(false)});
+$('#todoF').addEventListener('submit',async e=>{e.preventDefault();const i=$('#todoI'),title=i.value.trim(),b=e.target.querySelector('button');if(!title)return;b.disabled=true;
+  const row={id:uuid(),title},{error}=await sb.from('my_todos').insert(row).then(x=>x,x=>({error:x||{}}));b.disabled=false;
+  if(error){b.textContent='Try again';return}
+  b.textContent='Add';i.value='';if(D.todos?.data){D.todos.data.push(row);drawSide(false)}else load()});
+setInterval(()=>{if(prof&&document.visibilityState==='visible'&&!saving)load()},120000);
+document.addEventListener('visibilitychange',()=>{if(prof&&!saving&&document.visibilityState==='visible'&&loadedAt&&Date.now()-loadedAt>60000)load()});
+}
+}
+</script>
+</body>
+</html>
