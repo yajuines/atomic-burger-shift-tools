@@ -301,3 +301,13 @@ to-dos, upcoming events and recent activity. Open it from **More → Command Cen
 Run `command.sql` once in the Supabase SQL Editor (after `rbac.sql` and `stores.sql`) to turn on weekly profit and team skills.
 Team skills lists active staff, what each person should learn next, who can teach it, and new hire steps. It is separate from the station sign-offs in Team performance.
 Only an active Owner can read or change the profit numbers and team skills. The rest of the page reads the existing tables under their existing rules.
+
+## Weekly Operations Review (Owner and General Managers)
+`review.html` and `review.js` cover Baton Rouge and Prairieville, Wednesday to Tuesday. Open it from **More → Weekly Operations Review**.
+Run `review.sql` once in the Supabase SQL Editor, after the other files. Every Wednesday it creates a review for each store for the week that just ended.
+- Attendance, training, daily checklists, shift reports, work orders, CPK and the schedule come from the app. Sales and labor start from the
+  Command Center's weekly profit when they're there. Everything else is typed in or imported from a Toast, HME or Homebase CSV.
+- The database lets in only an Owner or GM with the `opsreview.manage` permission. Block that permission under People to keep one GM out.
+- Lead and Shift Managers see only the corrective actions assigned to them.
+- Notifications: ready on Wednesday, unfinished on Thursday, Friday and Monday, and overdue corrective actions each morning.
+- The app keeps 7 days of past shifts, so schedule numbers are saved with each review when it's created.

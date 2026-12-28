@@ -2447,6 +2447,8 @@ function renderMore(){
       const bd=its.reduce((n,k)=>n+itemBadge(k),0);
       if(its.length===1){const it=MORE_ITEMS.find(x=>x[0]===its[0]);rows.push(row(`data-go="${itemGo(its[0])}"`,g[2],g[1],g[3],bd))}
       else rows.push(row(`data-grp="${g[0]}"`,g[2],g[1],g[3],bd))});
+    if(['owner','gm'].includes(profile.role)&&can('opsreview.manage'))rows.unshift(row('data-act="review"','reports','Weekly Operations Review','Baton Rouge and Prairieville, Wednesday to Tuesday',0));
+    else if(['lead_manager','shift_manager'].includes(profile.role))rows.push(row('data-act="review"','tasks','Corrective actions','Follow-ups assigned to you from the weekly review',0));
     if(profile.role==='owner')rows.unshift(row('data-act="command"','ops','Command Center','All stores, what needs you, and weekly profit',0));
     $('#moreList').innerHTML=rows.join(''); return;
   }
@@ -2470,6 +2472,7 @@ document.addEventListener('click',e=>{
   if(a.dataset.act==='push'){$('#pushToggle').click();setTimeout(()=>{if(tab==='more')renderMore()},1500)}
   if(a.dataset.act==='out')$('#signOut').click();
   if(a.dataset.act==='command')location.href='command.html';
+  if(a.dataset.act==='review')location.href='review.html';
   if(a.dataset.act==='help')welOpen();
   if(a.dataset.act==='reload')appReload();
   if(a.dataset.act==='phone'){const pe=$('#phoneEdit');pe.hidden=!pe.hidden;if(!pe.hidden){$('#phMore').value=profile.phone||'';$('#phMoreB').hidden=true;$('#phMore').focus()}}
@@ -2992,6 +2995,7 @@ function setStore(s){setTimeout(()=>{if(profile&&tab==='comm'&&typeof commLoad==
   if(profile&&profile.status==='active')loadTasks();
 }
 function setTab(t){
+  if(t==='review'){location.replace('review.html');return}
   if(profile?.role==='commissary')t=({home:'chome',msgs:'cchat',tasks:'ctasks'})[t]||t;
   const first=[...$$('.tabs [data-tab]')].find(b=>!b.hidden);
   if(!tabOK(t))t='home';
