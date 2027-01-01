@@ -1454,7 +1454,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2027-01-01.222143';
+const APP_VERSION='2027-01-01.223521';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -5762,8 +5762,9 @@ async function ccLoad(force){
 }
 setInterval(()=>{if(tab==='home'&&!document.hidden&&ccOn())ccLoad()},120000);
 const ccG=k=>ccD?.[k]?.data||null;
-// A store's GM by name when there is exactly one, so every open item has somebody.
-const ccGM=s=>{const g=(ccG('people')||[]).filter(p=>p.role==='gm'&&p.status==='active'&&(!(p.stores||[]).length||p.stores.includes(s)));return g.length===1?g[0].full_name:'General Manager'};
+// Who runs a store day to day: a GM who has only that store, otherwise its Assistant Manager. A GM over both stores is the boss, not the store's lead.
+const ccGM=s=>{const at=r=>(ccG('people')||[]).filter(p=>p.role===r&&p.status==='active'&&p.id!==me.id&&(p.stores||[]).includes(s)&&(r!=='gm'||p.stores.length===1)), g=at('gm'), a=g.length?g:at('lead_manager');
+  return a.length===1?a[0].full_name:a.length?(g.length?'General Managers':'Assistant Managers'):'No store lead yet'};
 const ccTasks=()=>(ccG('tasks')||[]).filter(t=>!t.done_id&&(t.repeat==='once'||!closedWhy(t.store)));
 // Only what the Owner has to decide or do.
 function ccNeeds(){
@@ -6326,7 +6327,7 @@ async function celebLoad(){
 
 // ---------- Atomic Operations: checklists, morning brief and setup (accountability.sql) ----------
 // Until that file is run, acF stays null and none of this shows (the Owner still sees Setup, with the one step to do).
-const AC_LISTS=[['opening','Opening'],['mid','Mid-shift'],['closing','Closing']], AC_LV={manager:'Manager told',gm:'GM told',director:'Director told'};
+const AC_LISTS=[['opening','Opening'],['mid','Mid-shift'],['closing','Closing']], AC_LV={manager:'Manager told',gm:'Store lead told',director:'Director told'};
 let acB=null, acSeq=0, acTab='opening', acSub='today', acSt={}, acL=null, acP=null, acEd=null, acMsg='', acMicOpen='', acPicked=false;
 async function acFlagsLoad(){
   const r=await withTimeout(sb.rpc('acct_flags'),8000).then(x=>x,()=>({error:{}}));
@@ -6562,9 +6563,9 @@ function asRender(){
   const sw=(k,on,t,sub)=>`<div class="assw"><span><b>${t}</b><small>${sub}</small></span><button type="button" role="switch" aria-checked="${on}" aria-label="${esc(t)}" data-as="${esc(k)}" data-on="${on?0:1}"${asBusy?' disabled':''}><i></i></button></div>${asArm===k?`<div class="banner info"><p style="margin:0 0 8px">${asAsk(k)}</p><button type="button" class="primary" data-asyes="${esc(k)}">Yes, turn on</button> <button type="button" class="link" data-asno>Not now</button></div>`:''}`;
   $('#view-setup').innerHTML=`${asErr?`<div class="banner bad" role="alert">${esc(asErr)}</div>`:''}
   <section class="card"><h2>Checklists and alerts</h2><p class="hint">One store at a time. Alerts cover checklist lines and assigned tasks that have a time. Turning a store off hides its lists and stops its alerts. Nothing is deleted.</p>
-   ${d.stores.map(s=>sw('live:'+s.store,s.live,esc(s.store),`${s.lines} line${s.lines===1?'':'s'}, ${s.critical} critical · in charge today: ${esc(s.am||'nobody')} (AM), ${esc(s.pm||'nobody')} (PM) · GM told: ${s.gms.length?s.gms.map(esc).join(', '):'no GM, so it goes to you'}`)).join('')}
+   ${d.stores.map(s=>sw('live:'+s.store,s.live,esc(s.store),`${s.lines} line${s.lines===1?'':'s'}, ${s.critical} critical · in charge today: ${esc(s.am||'nobody')} (AM), ${esc(s.pm||'nobody')} (PM) · store lead: ${s.gms.length?s.gms.map(esc).join(', '):'none yet, so it goes to you'}`)).join('')}
    <button type="button" class="link" data-go="checks">Open checklists</button></section>
-  <section class="card"><h2>Who gets told, and when</h2><p class="aslad"><b>Normal line</b>Reminder ${c.remind_min} min before. Manager at ${c.mgr_min} min late, GM at ${c.gm_min/60} hour, you in the brief.</p><p class="aslad"><b>Critical line</b>Manager right away, GM at ${c.crit_gm_min} min, you at ${c.crit_director_min/60} hour.</p>
+  <section class="card"><h2>Who gets told, and when</h2><p class="aslad"><b>Normal line</b>Reminder ${c.remind_min} min before. Manager in charge at ${c.mgr_min} min late, Assistant Manager at ${c.gm_min/60} hour, you in the brief.</p><p class="aslad"><b>Critical line</b>Manager in charge right away, Assistant Manager at ${c.crit_gm_min} min, you at ${c.crit_director_min/60} hour.</p>
    <p class="f" style="font-weight:600;margin:12px 0 4px">“You” means</p>${d.owners.map(o=>`<label class="check"><input type="checkbox" data-asdir="${o.id}"${o.on?' checked':''}${asBusy?' disabled':''}> ${esc(o.name)}</label>`).join('')}
    ${sw('brief',c.brief,'8 AM morning brief','One notification a day covering both stores')}</section>
   <section class="card"><h2>Who sees what</h2>

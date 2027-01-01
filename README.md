@@ -306,7 +306,7 @@ existing tables, so there is no SQL file to run. Everyone else keeps their own H
 
 - **Labels:** *Urgent* = marked urgent or already late. *Due today*, *Due this week* = the next 7 days. *Future improvement* = the rest.
 - **Projects** are the open follow-ups in the Weekly review. More than 3 at a store (`CC_MAX`) shows a reminder; it blocks nothing.
-- **Who owns it:** the person or role assigned. Store-wide items (handoffs, attendance alerts, CPK, sign-offs) go to the store's GM.
+- **Who owns it:** the person or role assigned. Store-wide items (handoffs, attendance alerts, CPK, sign-offs) go to the store's lead: a GM who has only that store, otherwise its Assistant Manager.
 
 The menu is `MORE_GROUPS` in `index.html`: four areas, then schedule, setup and settings. Access still comes from each page's own permission.
 
@@ -348,7 +348,8 @@ end should say `ready` on every row. Running it turns nothing on. The Owner swit
 - **Critical lines** (temperatures, cash, shake machine, lock-up) need a second person. Nobody can check their own work. A reading
   outside its range needs a note and tells the manager in charge right away.
 - **Alerts**, every 5 minutes, for checklist lines and assigned tasks that have a time. Normal: owner 15 minutes before, manager in
-  charge at 15 minutes late, GM at 1 hour, director in the morning brief. Critical: manager right away, GM at 30 minutes, director at 1 hour.
+  charge at 15 minutes late, store lead at 1 hour, director in the morning brief. Critical: manager right away, store lead at 30 minutes, director at 1 hour.
+  The store lead is its Assistant Manager, or a GM who has only that store.
 - **Morning brief** at 8 AM Central, covering both stores. AM shift reports are late after 5 PM, PM reports after 4 AM.
 - **Pattern** shows what keeps getting missed over 14 days. It never creates a write-up.
 - **Team members report problems**: crew can send a work order and see only their own.
