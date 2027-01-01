@@ -552,6 +552,21 @@ main.wrap{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
   #view-home>.hello{order:0}#view-home>.kpis{order:1}#view-home>#phoneCard{order:10;grid-column:1/-1}
   #view-home>.homeshift,#view-home>.homestar{order:1;margin-bottom:12px}
 }
+/* Command center: the Owner's Home. Anything it already covers is hidden there. */
+#cc[hidden]{display:none}#cc{display:grid;gap:14px;margin:0 0 14px;grid-column:1/-1}
+#view-home.ccon :is(#kpis,#homeCpk,#compHome,#homeChecks,#homeProb,#homeComm,#snapCard,#homeShift,#homeCrew,#homeStar,#spHome,#homeTasksCard,#homeShout,#homeNewsWrap),#view-home.ccon #hiLine{display:none!important}
+#cc .card{margin:0;padding:14px 16px}#cc .cols{display:grid;gap:14px}
+#cc h3{margin:0;font-size:16px;font-weight:600}#cc h4{margin:12px 0 2px;font-size:13px;font-weight:600;color:var(--mute)}
+.cch{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.cch .link{margin-left:auto}.cch small,.ccnote{color:var(--mute);font-size:13px}.ccnote{margin:6px 0 0}
+.ccr{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:7px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;color:var(--ink);font-size:14px}
+.ccr>.t{flex:1;min-width:0;display:grid}.ccr b{font-weight:600;overflow-wrap:anywhere}.ccr small{color:var(--mute);font-size:13px}.ccr>.v{text-align:right;font-weight:600;white-space:nowrap}.ccr>.v small{display:block;font-weight:400}
+.ccb{flex:none;font-size:12px;font-weight:600;border-radius:4px;padding:2px 7px;background:#eef0f3;color:#3c434b}.ccb.urgent{background:#fdeaea;color:#a61b1b}.ccb.today{background:#fff3cd;color:#6b4700}.ccb.week{background:#e3ecfb;color:#1d3f8f}
+.ccsec>summary{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;min-height:48px;padding:10px 30px 10px 16px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);position:relative}
+.ccsec>summary h3{flex:1 1 100%}.ccsec>summary small{font-size:13px;color:var(--mute)}.ccsec>summary::after{content:"▸";position:absolute;right:14px;top:14px;color:var(--mute)}.ccsec[open]>summary::after{content:"▾"}.ccsec[open]>summary{margin-bottom:10px}
+@media(min-width:1000px){.ccsec>summary h3{flex:0 0 auto;margin-right:auto!important}}
+.ccbad{color:#b3261e!important}.ccok{color:#1b7a3d!important}
+#cc details>summary{list-style:none;cursor:pointer}#cc details>summary::-webkit-details-marker{display:none}#cc details details .ccr{padding-left:12px}#cc details>summary.ccr{padding-left:0}
+@media(min-width:1000px){#cc .cols{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#view-home.ccon>#todoCard{order:3;grid-column:1/-1}#view-home.ccon>#homeCal{order:4}#view-home.ccon>#celebCard{order:5}}
 .staritem .st,.starhero .big span,.tally span{color:#d4a106}
 .crumbs{display:flex;align-items:center;gap:6px;font-size:13px;min-height:32px}
 .crumbs .link{min-height:32px;font-size:13px;color:var(--mute);padding:0}
@@ -820,6 +835,7 @@ section.card.comphero{display:flex;align-items:center;gap:14px;background:linear
         <div class="hirow"><div><h2 id="hiText">Hi!</h2><p id="hiDate"></p></div><span class="dashrole" id="dashRole"></span></div>
         <p class="line" id="hiLine"></p>
       </section>
+      <section id="cc" hidden aria-label="Command center"></section>
       <section class="card" id="hrReqCard" hidden aria-label="Info needed for your employee file"></section>
       <section class="card" id="celebCard" hidden aria-label="Birthdays and work anniversaries"></section>
       <section class="card attcard" id="attCard" hidden aria-label="Today's shift"></section>
@@ -1438,7 +1454,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2027-01-01.221344';
+const APP_VERSION='2027-01-01.222143';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -2253,7 +2269,7 @@ const ICON={
   help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.5M12 17h.01"/>',
   bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
   out:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h9"/>'};
-ICON.motivate=ICON.stars; ICON.comp=ICON.perf; ICON.hr=ICON.people; ICON.cpk=ICON.tasks; ICON.chome=ICON.home; ICON.cchat=ICON.msgs; ICON.ctasks=ICON.tasks;
+ICON.motivate=ICON.stars; ICON.oprev=ICON.reports; ICON.profit=ICON.perf; ICON.comp=ICON.perf; ICON.hr=ICON.people; ICON.cpk=ICON.tasks; ICON.chome=ICON.home; ICON.cchat=ICON.msgs; ICON.ctasks=ICON.tasks;
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]||''}</svg>`;
 const MORE_ITEMS=[
   ['checks','Checklists','Opening, mid-shift and closing, line by line'],['brief','Morning brief','Yesterday at each store'],['setup','Setup','What’s on, and the switches'],
@@ -2271,23 +2287,31 @@ const MORE_ITEMS=[
   ['reports','Shift reports','Submit and review end-of-shift reports'],['workorders','Work orders','Maintenance, supplies and tech requests'],
   ['writeups','Write-ups',''],['attendance','Attendance','Late notices, points and alerts'],['comm','Commissary','Product requests, concerns and updates'],['cchat','Commissary chat','Message the commissary'],['ctasks','Commissary tasks','Logs, checklists and history'],['people','People','Approve staff, roles and stores'],['hr','Personnel files','Employee files, pay history and missing info'],['audit','Audit log','Every access change, with who and when'],
   ['updates','What’s new','Every update to the app']];
+// The menu is the four areas the company runs on, then personal and setup pages. 'oprev' and 'profit' open their own pages.
 const MORE_GROUPS=[
   ['g-sched','My Schedule','schedule','Your shifts and the store calendar',['schedule','calendar']],
-  ['g-train','Training','training','Modules, lessons and sign-offs',['training']],
-  ['g-perf','Performance','perf','Your progress, team, Gold Stars and store competition',['perf','team','stars','comp']],
-  ['g-ops','Store Operations','ops','Checklists, prep, shift reports, work orders and forms',['checks','brief','prep','reports','cpk','workorders','comm','cchat','ctasks','forms']],
-  ['g-team','People & HR','people','People, personnel files, write-ups, attendance and audit log',['people','hr','writeups','attendance','audit']],
-  ['g-setup','Setup','setup','What’s on, and the switches for checklists, alerts and access',['setup']],
-  ['g-new','What’s New','updates','Every update to the app',['updates']],
+  ['g-ops','Operations & Accountability','ops','Checklists, shift reports, prep, attendance and write-ups',['checks','brief','reports','prep','cpk','attendance','writeups','comm','cchat','ctasks','forms']],
+  ['g-train','Hiring & Training','training','People, employee files and training',['training','people','hr']],
+  ['g-proj','Projects & Issues','workorders','Work orders, problems and follow-ups',['workorders','oprev']],
+  ['g-perf','Growth & Development','perf','Performance, recognition and weekly results',['perf','team','stars','comp','oprev','profit']],
+  ['g-setup','Setup & Records','setup','Switches, audit log and app updates',['setup','audit','updates']],
   ['g-set','Settings & Profile','gear','Photo, phone, notifications and sign out',[]]];
 const SEG={prep:['prep','saved'],saved:['prep','saved'],perf:['perf','team','stars'],team:['perf','team','stars'],stars:['perf','team','stars']};
 const SEG_LABEL={prep:'Record prep',saved:'Saved entries',perf:'My performance',team:'Team',stars:'Gold Stars'};
 let moreGrp=null;
-const itemOK=k=>(profile?.role==='commissary'&&(k==='cchat'||k==='ctasks'))?false:k==='prep'?(tabOK('prep')||tabOK('saved')):tabOK(k);
+const pageOK=k=>k==='profit'?profile?.role==='owner':['owner','gm'].includes(profile?.role)?can('opsreview.manage'):['lead_manager','shift_manager'].includes(profile?.role);
+const itemInfo=k=>k==='writeups'&&ownWu()?[k,'My write-ups','Write-ups you have received']
+  :k==='oprev'?(['owner','gm'].includes(profile?.role)?[k,'Weekly review','Results, goals and follow-ups, Wednesday to Tuesday']:[k,'Corrective actions','Follow-ups assigned to you from the weekly review'])
+  :k==='profit'?[k,'Weekly profit & team skills','Sales, labor, ordering and who needs to learn what']:MORE_ITEMS.find(x=>x[0]===k)||[k,k,''];
+const itemOK=k=>(k==='oprev'||k==='profit')?pageOK(k):(profile?.role==='commissary'&&(k==='cchat'||k==='ctasks'))?false:k==='prep'?(tabOK('prep')||tabOK('saved')):tabOK(k);
 const itemGo=k=>k==='prep'&&!tabOK('prep')?'saved':k;
 // Crew only see their own write-ups, so for them write-ups sit under Performance instead of Team Management.
 const ownWu=()=>typeof wuKind==='function'&&!wuKind();
-const grpKeys=g=>g[0]==='g-team'&&ownWu()?g[4].filter(k=>k!=='writeups'):g[0]==='g-perf'&&ownWu()?[...g[4],'writeups']:g[4];
+const grpKeys=g=>{let l=g[4]; const boss=['owner','gm'].includes(profile?.role);
+  if(ownWu()){if(g[0]==='g-ops')l=l.filter(k=>k!=='writeups'); if(g[0]==='g-perf')l=[...l,'writeups']}
+  if(g[0]==='g-proj'&&boss||g[0]==='g-perf'&&!boss)l=l.filter(k=>k!=='oprev');   // results for Owner and GM, follow-ups for managers
+  if(profile?.role==='owner'){if(g[0]==='g-sched')l=[]; if(g[0]==='g-ops')l=[...l,'schedule','calendar']}
+  return l};
 const grpOf=t=>MORE_GROUPS.find(g=>grpKeys(g).includes(t==='saved'?'prep':t));
 const grpItems=g=>grpKeys(g).filter(itemOK);
 const itemBadge=k=>{const sel=MORE_BADGE[k];return sel&&shown(sel)?(parseInt($(sel).textContent,10)||0):0};
@@ -2302,14 +2326,16 @@ $('#bnav').innerHTML=[['home','Home'],['news','News'],['msgs','Messages'],['task
 $('#bnav').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b){if(b.dataset.nav==='more')moreGrp=null;setTab(b.dataset.nav);window.scrollTo(0,0)}});
 $('#backMore').addEventListener('click',()=>{const g=grpOf(tab);moreGrp=g&&grpItems(g).length>1?g[0]:null;setTab('more');window.scrollTo(0,0)});
 $('#segTabs').addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(b){setTab(b.dataset.seg);window.scrollTo(0,0)}});
+// The Owner's areas start folded, so the menu opens as a short list.
+const sideShut=()=>ls.get('ab.sideClosed')||(profile?.role==='owner'?MORE_GROUPS.map(g=>g[0]):[]);
 function renderSide(){
   const el=$('#side'); if(!el||!profile)return;
   const mainL=NAV_MAIN().filter(([k])=>tabOK(k));
   const dotOn={news:shown('#newsCount'),msgs:shown('#msgCount'),tasks:taskList().some(x=>!x.done&&x.urgent!==false)};
   const btn=(k,l,extra='')=>`<button type="button" data-side="${k}" title="${esc(l)}"${tab===k?' aria-current="page"':''}>${svg(k)}<span>${esc(l)}</span>${extra}</button>`;
-  const closed=ls.get('ab.sideClosed')||[];
+  const closed=sideShut();
   const more=MORE_GROUPS.filter(g=>grpItems(g).length).map(g=>{const shut=closed.includes(g[0])&&!grpItems(g).some(k=>k===tab||(k==='prep'&&tab==='saved'));
-    return `<button type="button" class="sgrp" data-sgrp="${g[0]}" aria-expanded="${!shut}"><span>${esc(g[1])}</span><i aria-hidden="true">▾</i></button><div class="sbody"${shut?' hidden':''}>`+grpItems(g).map(k=>{const it=MORE_ITEMS.find(x=>x[0]===k)||[k,k];const go=itemGo(k);const bd=itemBadge(k);
+    return `<button type="button" class="sgrp" data-sgrp="${g[0]}" aria-expanded="${!shut}"><span>${esc(g[1])}</span><i aria-hidden="true">▾</i></button><div class="sbody"${shut?' hidden':''}>`+grpItems(g).map(k=>{const it=itemInfo(k);const go=itemGo(k);const bd=itemBadge(k);
     return `<button type="button" data-side="${go}" title="${esc(it[1])}"${(tab===go||(k==='prep'&&tab==='saved'))?' aria-current="page"':''}>${svg(k)}<span>${esc(it[1])}</span>${bd?`<span class="sbadge">${bd}</span>`:''}</button>`}).join('')+'</div>'});
   const cmp=document.body.classList.contains('scompact');
   el.innerHTML=`<div class="sbr"><img src="logo.png" alt=""><span class="sbt">Atomic Burger Team</span><button type="button" class="scollapse" data-sact="compact" aria-label="${cmp?'Expand menu':'Collapse menu'}" title="${cmp?'Expand menu':'Collapse menu'}">${svg(cmp?'expand':'collapse')}</button></div>`+mainL.map(([k,l])=>btn(k,l,dotOn[k]?'<i class="sdot" aria-label="new"></i>':'')).join('')
@@ -2317,7 +2343,7 @@ function renderSide(){
     +`<div class="sfoot"><button type="button" data-sact="more">${svg('more')}<span>Settings &amp; profile</span></button><button type="button" data-sact="out">${svg('out')}<span>Sign out</span></button></div>`;
 }
 $('#side').addEventListener('click',e=>{
-  const gb=e.target.closest('[data-sgrp]'); if(gb){const id=gb.dataset.sgrp, c=new Set(ls.get('ab.sideClosed')||[]); c.has(id)?c.delete(id):c.add(id); ls.set('ab.sideClosed',[...c]); const body=gb.nextElementSibling; const open=c.has(id); gb.setAttribute('aria-expanded',String(!open)); if(body)body.hidden=open; return}
+  const gb=e.target.closest('[data-sgrp]'); if(gb){const id=gb.dataset.sgrp, c=new Set(sideShut()); c.has(id)?c.delete(id):c.add(id); ls.set('ab.sideClosed',[...c]); const body=gb.nextElementSibling; const open=c.has(id); gb.setAttribute('aria-expanded',String(!open)); if(body)body.hidden=open; return}
   const b=e.target.closest('[data-side]'); if(b){setTab(b.dataset.side);window.scrollTo(0,0);return}
   const a=e.target.closest('[data-sact]'); if(!a)return;
   if(a.dataset.sact==='compact'){const on=!document.body.classList.contains('scompact');document.body.classList.toggle('scompact',on);ls.set('ab.sideCompact',on);renderSide();return}
@@ -2344,7 +2370,7 @@ function syncNav(){
   dot('more',Object.values(MORE_BADGE).some(shown));
   if(profile?.role==='commissary'&&typeof cmDots==='function')cmDots();
   $('#moreBack').hidden=MAIN_TABS.includes(tab)||tab==='more';
-  {const g=grpOf(tab), multi=g&&grpItems(g).length>1; $('#backMore').textContent='‹ '+(multi?g[1]:'More'); {const it=tab==='saved'?['saved','Prep tracker']:tab==='writeups'&&ownWu()?['writeups','My write-ups']:MORE_ITEMS.find(x=>x[0]===tab); $('#crumbCur').textContent=it?it[1]:'';}
+  {const g=grpOf(tab), multi=g&&grpItems(g).length>1; $('#backMore').textContent='‹ '+(multi?g[1]:'More'); {const it=tab==='saved'?['saved','Prep tracker']:itemInfo(tab); $('#crumbCur').textContent=it?it[1]:'';}
    const seg=(SEG[tab]||[]).filter(tabOK); $('#segTabs').hidden=seg.length<2;
    $('#segTabs').innerHTML=seg.length<2?'':seg.map(k=>`<button type="button" data-seg="${k}"${k===tab?' aria-current="page"':''}>${esc(SEG_LABEL[k])}${itemBadge(k)?` <span class="badge">${itemBadge(k)}</span>`:''}</button>`).join('');}
   renderSide(); setBadge();
@@ -2442,7 +2468,8 @@ function renderKpis(){
 }
 function renderHome(){
   if(!profile)return;
-  $('#dashRole').textContent=(['owner','gm'].includes(profile.role)?'Operations overview':isLeadUp()?'Manager dashboard':'My shift')+(store?' · '+store:'');
+  ccShow();
+  $('#dashRole').textContent=ccOn()?'Command center · both stores':(['owner','gm'].includes(profile.role)?'Operations overview':isLeadUp()?'Manager dashboard':'My shift')+(store?' · '+store:'');
   renderKpis();
   $('#phoneCard').hidden=!!profile.phone||profile.status!=='active'; renderHomeCrew();
   {const hk=$('#homeCpk'), ok=can('cpk.walk'); hk.hidden=!ok; if(ok)hk.innerHTML=`${svg('tasks')}<span><b>New CPK walkthrough</b><small>Clean, Pretty, Kind check of a shift</small></span>`;}
@@ -2479,16 +2506,13 @@ function renderMore(){
   if(!grp){
     MORE_GROUPS.forEach(g=>{const its=grpItems(g); if(g[0]!=='g-set'&&!its.length)return;
       const bd=its.reduce((n,k)=>n+itemBadge(k),0);
-      if(its.length===1){const it=MORE_ITEMS.find(x=>x[0]===its[0]);rows.push(row(`data-go="${itemGo(its[0])}"`,g[2],g[1],g[3],bd))}
+      if(its.length===1){const it=itemInfo(its[0]), own=profile.role==='owner';rows.push(row(`data-go="${itemGo(its[0])}"`,own?g[2]:its[0],own?g[1]:it[1],own?it[1]:it[2],bd))}
       else rows.push(row(`data-grp="${g[0]}"`,g[2],g[1],g[3],bd))});
-    if(['owner','gm'].includes(profile.role)&&can('opsreview.manage'))rows.unshift(row('data-act="review"','reports','Weekly Operations Review','Baton Rouge and Prairieville, Wednesday to Tuesday',0));
-    else if(['lead_manager','shift_manager'].includes(profile.role))rows.push(row('data-act="review"','tasks','Corrective actions','Follow-ups assigned to you from the weekly review',0));
-    if(profile.role==='owner')rows.unshift(row('data-act="command"','ops','Command Center','All stores, what needs you, and weekly profit',0));
     $('#moreList').innerHTML=rows.join(''); return;
   }
   rows.push(`<div class="mhead"><button type="button" class="link" data-grp="">‹ More</button><h2>${svg(grp[2])}${esc(grp[1])}</h2></div>`);
   if(!setOn){
-    grpItems(grp).forEach(k=>{const it=k==='writeups'&&ownWu()?[k,'My write-ups','Write-ups you have received']:MORE_ITEMS.find(x=>x[0]===k)||[k,k,''];rows.push(row(`data-go="${itemGo(k)}"`,k,it[1],it[2],itemBadge(k)))});
+    grpItems(grp).forEach(k=>{const it=itemInfo(k);rows.push(row(`data-go="${itemGo(k)}"`,k,it[1],it[2],itemBadge(k)))});
     $('#moreList').innerHTML=rows.join(''); return;
   }
   if(!$('#pushToggle').hidden)rows.push(`<button type="button" class="mrow" data-act="push">${svg('bell')}<span class="tl"><b>Notifications</b><small>${esc($('#pushToggle').textContent)}</small></span><span class="chev" aria-hidden="true">›</span></button>`);
@@ -2505,8 +2529,6 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('#moreList [data-act]'); if(!a)return;
   if(a.dataset.act==='push'){$('#pushToggle').click();setTimeout(()=>{if(tab==='more')renderMore()},1500)}
   if(a.dataset.act==='out')$('#signOut').click();
-  if(a.dataset.act==='command')location.href='command.html';
-  if(a.dataset.act==='review')location.href='review.html';
   if(a.dataset.act==='help')welOpen();
   if(a.dataset.act==='reload')appReload();
   if(a.dataset.act==='phone'){const pe=$('#phoneEdit');pe.hidden=!pe.hidden;if(!pe.hidden){$('#phMore').value=profile.phone||'';$('#phMoreB').hidden=true;$('#phMore').focus()}}
@@ -3074,6 +3096,7 @@ function setStore(s){setTimeout(()=>{if(profile&&typeof acLoad==='function')acLo
 }
 function setTab(t){
   if(t==='review'){location.replace('review.html');return}
+  if(t==='oprev'){location.href='review.html';return} if(t==='profit'){location.href='command.html';return}
   if(profile?.role==='commissary')t=({home:'chome',msgs:'cchat',tasks:'ctasks'})[t]||t;
   const first=[...$$('.tabs [data-tab]')].find(b=>!b.hidden);
   if(!tabOK(t))t='home';
@@ -3081,7 +3104,7 @@ function setTab(t){
   $$('.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit'; $('#view-motivate').hidden=t!=='motivate'; $('#view-cpk').hidden=t!=='cpk'; $('#view-comp').hidden=t!=='comp'; $('#view-hr').hidden=t!=='hr'; $('#view-attendance').hidden=t!=='attendance'; ['chome','comm','cchat','ctasks','checks','brief','setup'].forEach(k=>{$('#view-'+k).hidden=t!==k});
   $('#view-news').hidden=t!=='news'; $('#view-home').hidden=t!=='home'; $('#view-tasks').hidden=t!=='tasks'; $('#view-more').hidden=t!=='more'; $('#view-stars').hidden=t!=='stars'; $('#view-schedule').hidden=t!=='schedule'; $('#view-forms').hidden=t!=='forms'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs'; $('#view-perf').hidden=t!=='perf'; $('#view-training').hidden=t!=='training'; $('#view-updates').hidden=t!=='updates'; $('#view-calendar').hidden=t!=='calendar'; $('#view-team').hidden=t!=='team';
-  if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='motivate')mvLoad(); if(t==='cpk')cpkLoad(); if(t==='comp')compLoad(); if(t==='hr')hrLoad(); if(t==='home'){renderHome();loadTasks()} if(t==='tasks'){renderTasks();loadTasks()} if(t==='more')renderMore(); if(t==='stars'){renderStars();ls.set(starSeenKey(),new Date().toISOString());$('#starCount').hidden=true;loadStars()} syncNav(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!woSend()||!$('#woForm').hidden;loadWorkOrders()}
+  if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='motivate')mvLoad(); if(t==='cpk')cpkLoad(); if(t==='comp')compLoad(); if(t==='hr')hrLoad(); if(t==='home'){ccLoad();renderHome();loadTasks()} if(t==='tasks'){renderTasks();loadTasks()} if(t==='more')renderMore(); if(t==='stars'){renderStars();ls.set(starSeenKey(),new Date().toISOString());$('#starCount').hidden=true;loadStars()} syncNav(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!woSend()||!$('#woForm').hidden;loadWorkOrders()}
   if(t==='news'){markSeen('news');renderNews();loadNews();if(newsExtrasOn)markNewsRead()}
   if(t==='schedule'){renderSchedule();loadShifts(true)}
   if(t==='forms'){fmShowList();loadForms()}
@@ -4299,6 +4322,8 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+  ['2027-01-01','Your Home is now one command center for both stores: what needs you, what each manager owns, staffing, issues and projects, results and goals. Weekly profit and team skills moved under Growth & Development.','owner'],
+  ['2027-01-01','A shorter menu. Everything is now under four areas: Operations & Accountability, Hiring & Training, Projects & Issues, and Growth & Development. Nobody’s access changed.','all'],
   ['2027-01-01','New Setup page under More: see which features are on, and switch on shift checklists, late alerts, the morning brief, problem reports from team members and one-store GMs. Everything starts off.','admin'],
   ['2027-01-01','Lead Managers are now called Assistant Managers. Nothing about their access changed. Store progress and My Performance weeks now run Wednesday to Tuesday.','all'],
   ['2026-12-24','Closed days: on Thanksgiving, Christmas Day and New Year’s Day, and on any day nobody is on your store’s schedule, nothing is due and nothing counts as missed. Repeating tasks come back the next open day.','all'],
@@ -4361,7 +4386,7 @@ const UPDATES=[
  ['2026-12-13','Roles: Owner, General Manager, Lead Manager, Shift Manager and Crew.','all'],
  ['2026-12-13','Announcements and messages to your manager.','all'],
  ['2026-12-13','First version: sign-up with manager approval, and the prep tracker.','all']];
-function updVisible(){const lvl=['owner','gm'].includes(profile?.role)?3:can('reports.submit')?2:1;return UPDATES.filter(u=>({all:1,mgr:2,admin:3})[u[2]]<=lvl)}
+function updVisible(){const lvl=profile?.role==='owner'?4:profile?.role==='gm'?3:can('reports.submit')?2:1;return UPDATES.filter(u=>({all:1,mgr:2,admin:3,owner:4})[u[2]]<=lvl)}
 function renderUpdates(){
   const rows=updVisible(), seen=ls.get('ab.updSeen')||0;
   const by=new Map(); rows.forEach(u=>{if(!by.has(u[0]))by.set(u[0],[]);by.get(u[0]).push(u[1])});
@@ -5665,6 +5690,7 @@ async function attPerf(){
 // ---------- Store snapshot (Owner and GM) ----------
 let snapSeq=0;
 async function renderSnap(){
+  if(ccOn()){$('#snapCard').hidden=true;return}   // the command center covers it
   const el=$('#snapCard'); if(!el)return;
   if(!profile||profile.status!=='active'||!['owner','gm'].includes(profile.role)||!store){el.hidden=true;return}
   el.hidden=false; const st=store, seq=++snapSeq;
@@ -5695,6 +5721,115 @@ async function renderSnap(){
   paint(todo);
 }
 $('#snapCard').addEventListener('click',e=>{const b=e.target.closest('[data-snapgo]');if(!b)return;if(b.dataset.snapgo==='team'){tm.sub='close';tm.emp=null;$('#tmDate').value=pfToday()}setTab(b.dataset.snapgo);window.scrollTo(0,0)});
+
+// ---------- Command center (the Owner's Home) ----------
+// Reads what the team already enters. It adds no forms and no new lists, and the database still decides what may be seen.
+const CC_ST=['Baton Rouge','Prairieville'], CC_MAX=3, CC_B={urgent:'Urgent',today:'Due today',week:'Due this week',later:'Future improvement'}, CC_O=Object.keys(CC_B);
+let ccFold={}, ccD=null, ccAt=0, ccWho=null, ccSeq=0;
+const ccOn=()=>profile?.role==='owner'&&profile.status==='active';
+const ccPl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+const ccDays=ts=>{const n=Math.floor((Date.now()-new Date(ts))/864e5);return n<1?'today':ccPl(n,'day')+' ago'};
+const ccBk=(due,urgent)=>{const t=bizNow().date;return urgent||(due&&due<t)?'urgent':due===t?'today':due&&due<=addDays(t,6)?'week':'later'};
+function ccShow(){const on=ccOn();$('#view-home').classList.toggle('ccon',on);$('#cc').hidden=!on;if(!on){ccD=null;ccAt=0;$('#cc').innerHTML=''}else if(!ccD||ccWho!==me.id)ccDraw()}
+async function ccLoad(force){
+  if(!ccOn())return; if(ccWho!==me.id){ccD=null;ccAt=0;ccWho=me.id} if(!force&&Date.now()-ccAt<30000)return;
+  ccAt=Date.now(); const seq=++ccSeq, t=bizNow().date, iso=n=>new Date(Date.now()+n).toISOString();
+  const per=fn=>Promise.all(CC_ST.map(async s=>{const r=await fn(s);if(r.error)throw r.error;return [s,r.data]})).then(x=>({data:Object.fromEntries(x)}));
+  const S={
+    people:['People',()=>sb.from('profiles').select('id,full_name,email,role,status,stores,home_store')],
+    wo:['Work orders',()=>sb.from('work_orders').select('id,number,store,priority,title,status,created_at').neq('status','Resolved').order('created_at')],
+    wu:['Write-ups',()=>sb.from('writeups').select('id,store,employee_name,created_by_name,created_at').eq('status','recommended').order('created_at')],
+    alerts:['Attendance alerts',()=>sb.from('attendance_alerts').select('id,store,employee_name,label').eq('status','open')],
+    tasks:['Tasks',()=>sb.rpc('tasks_for',{p_date:t,p_all:true})],
+    hand:['Shift handoffs',()=>sb.from('shift_reports').select('id,store,business_date,shift').eq('needs_action',true).is('resolved_at',null)],
+    reps:['Shift reports',()=>sb.from('shift_reports').select('store,shift,business_date').eq('business_date',addDays(t,-1))],
+    shifts:['Schedule',()=>sb.from('shifts').select('store,employee_name,start_at,end_at,is_open').in('store',CC_ST).gte('end_at',iso(0)).lte('start_at',iso(7*864e5)).order('start_at')],
+    att:['Attendance',()=>per(s=>sb.rpc('attendance_today',{p_store:s}))],
+    msgs:['Messages',()=>sb.from('messages').select('person_id,from_manager,created_at').order('created_at',{ascending:false}).limit(500)],
+    cpk:['CPK follow-ups',()=>sb.from('cpk_followups').select('id,store').eq('status','open')],
+    comm:['Commissary',()=>sb.rpc('comm_overview')],
+    flags:['Questioned records',()=>sb.rpc('perf_flags')],
+    train:['Training',()=>per(s=>sb.rpc('training_list',{p_store:s}))],
+    todos:['To-dos',()=>sb.from('my_todos').select('id,title,due_date').eq('user_id',me.id).is('done_at',null)],
+    acts:['Projects',()=>sb.from('ops_actions').select('id,store,title,assignee,assignee_name,due_date').eq('status','open').order('due_date').limit(300)],
+    board:['Weekly results',()=>sb.rpc('ops_board')],
+    goals:['Goals',()=>sb.from('ops_targets').select('*')],
+    checks:['Checklists',()=>per(s=>sb.rpc('acct_board',{p_store:s}))]};
+  const D={};
+  await Promise.all(Object.entries(S).map(async([k,[label,fn]])=>{const r=await withTimeout(Promise.resolve().then(fn),20000).catch(e=>({error:e||{}}));
+    D[k]=r.error?{label,off:/42P01|PGRST20[25]|42883/.test(r.error.code||''),err:true,data:null}:{label,data:r.data}}));
+  if(seq!==ccSeq||!ccOn())return; ccD=D; ccDraw();
+}
+setInterval(()=>{if(tab==='home'&&!document.hidden&&ccOn())ccLoad()},120000);
+const ccG=k=>ccD?.[k]?.data||null;
+// A store's GM by name when there is exactly one, so every open item has somebody.
+const ccGM=s=>{const g=(ccG('people')||[]).filter(p=>p.role==='gm'&&p.status==='active'&&(!(p.stores||[]).length||p.stores.includes(s)));return g.length===1?g[0].full_name:'General Manager'};
+const ccTasks=()=>(ccG('tasks')||[]).filter(t=>!t.done_id&&(t.repeat==='once'||!closedWhy(t.store)));
+// Only what the Owner has to decide or do.
+function ccNeeds(){
+  const out=[], add=(b,store,title,sub,go)=>out.push({b,store,title,sub,go});
+  (ccG('wo')||[]).filter(w=>w.priority==='Urgent').forEach(w=>add('urgent',w.store,w.title,`Urgent work order #${w.number} · ${w.status} · sent ${ccDays(w.created_at)}`,'workorders'));
+  Object.entries(ccG('checks')||{}).forEach(([s,b])=>{if(b.live&&!b.closed)(b.lines||[]).filter(l=>!l.done&&l.level==='director').forEach(l=>add('urgent',s,l.title,`Critical and still not done · ${l.owner_name||'nobody assigned'}`,'checks'))});
+  (ccG('people')||[]).filter(p=>p.status==='pending').forEach(p=>add('today',p.home_store,`Approve ${p.full_name||p.email}`,'New sign-up waiting','people'));
+  (ccG('wu')||[]).forEach(w=>add('today',w.store,`Decide on a write-up: ${w.employee_name}`,`Recommended by ${w.created_by_name} ${ccDays(w.created_at)}`,'writeups'));
+  (ccG('acts')||[]).filter(a=>a.assignee===me.id).forEach(a=>add(ccBk(a.due_date),a.store,a.title,`Your follow-up · due ${prettyDate(a.due_date)}`,'oprev'));
+  ccTasks().filter(t=>t.mine&&t.assign_type==='person').forEach(t=>add(t.overdue?'urgent':'today',t.store,t.title,t.overdue?`Your task · was due ${prettyDate(t.start_date)}`:'Your task','tasks'));
+  (ccG('todos')||[]).forEach(t=>add(ccBk(t.due_date),null,t.title,t.due_date?`Your to-do · due ${prettyDate(t.due_date)}`:'Your to-do','todo'));
+  return out.sort((a,b)=>CC_O.indexOf(a.b)-CC_O.indexOf(b.b));
+}
+// Everything open at a store that isn't the Owner's, under the person who owns it.
+function ccOwned(s){
+  const by={}, put=(who,b,title,sub,go)=>(by[who]??=[]).push({b,title,sub,go,store:s}), gm=ccGM(s), n=(l,w,go,b='today')=>{if(l)put(gm,b,ccPl(l,w),'',go)}, here=k=>(ccG(k)||[]).filter(x=>x.store===s).length;
+  ccTasks().filter(t=>t.store===s&&!(t.mine&&t.assign_type==='person')).forEach(t=>put(t.assign_type==='person'?t.assignee_name||'Someone':t.assign_type==='role'?ROLE_PL[t.assignee_role]||'Team':'Whole store',t.overdue?'urgent':'today',t.title,t.overdue?`Was due ${prettyDate(t.start_date)}`:tkTime(t)?'Due '+tkTime(t):'Due today','tasks'));
+  (ccG('acts')||[]).filter(a=>a.store===s&&a.assignee!==me.id).forEach(a=>put(a.assignee_name||'Someone',ccBk(a.due_date),a.title,`Project · due ${prettyDate(a.due_date)}`,'oprev'));
+  const c=ccG('checks')?.[s]; if(c?.live&&!c.closed)(c.lines||[]).filter(l=>!l.done&&l.level!=='director'&&new Date(l.due_at)<new Date()).forEach(l=>put(l.owner_name||'Nobody assigned','urgent',l.title,`Checklist · was due ${prettyTime(l.due_at)}`,'checks'));
+  n(here('alerts'),'attendance alert','attendance'); n(here('hand'),'shift handoff','reports'); n(here('cpk'),'CPK follow-up','cpk','week'); n(here('flags'),'questioned performance record','team','week');
+  const tr=ccG('train')?.[s]||[]; n(tr.filter(x=>x.status==='ready').length,'training sign-off','training','week'); n(tr.filter(x=>!['ready','signed_off'].includes(x.status)&&x.due_date&&x.due_date<bizNow().date).length,'training module past due','training','urgent');
+  const cm=(ccG('comm')?.stores||[]).find(x=>x.store===s); if(cm){n(cm.urgent,'urgent commissary order','comm','urgent');n(cm.overdue,'late commissary order','comm','urgent')}
+  const seen=new Set(), who=Object.fromEntries((ccG('people')||[]).map(p=>[p.id,p])); let wait=0;
+  (ccG('msgs')||[]).forEach(m=>{if(seen.has(m.person_id))return;seen.add(m.person_id);const p=who[m.person_id];if(!m.from_manager&&m.person_id!==me.id&&p&&(p.home_store||p.stores?.[0])===s)wait++}); n(wait,'message waiting for a reply','msgs');
+  return Object.entries(by).map(([name,items])=>({name,items:items.sort((a,b)=>CC_O.indexOf(a.b)-CC_O.indexOf(b.b)),late:items.filter(x=>x.b==='urgent').length})).sort((a,b)=>b.late-a.late||b.items.length-a.items.length);
+}
+const CC_M=[['sales','Net sales','money',1],['labor_pct','Labor % of sales','pct',-1],['hme','Ticket time','secs',-1],['waste','Food waste','money',-1],['g_rating','Google rating','rating',1],['tasks_pct','Checklists on time','pct',1],['reports_pct','Shift reports on time','pct',1]];
+const ccF=(v,u)=>u==='money'?'$'+Math.round(v).toLocaleString('en-US'):u==='pct'?+(+v).toFixed(1)+'%':u==='secs'?Math.floor(v/60)+':'+String(Math.round(v)%60).padStart(2,'0'):String(+(+v).toFixed(2));
+function ccPerf(s){
+  const rv=(ccG('board')?.reviews||[]).filter(r=>r.store===s), val=(r,k)=>{const v=r?.results?.[k]?.v;return v===null||v===undefined?null:+v}, cur=rv.find(r=>val(r,'sales')!==null)||rv[0];
+  if(!cur)return {rows:[]}; const prev=rv.find(r=>r.week===addDays(cur.week,-7));
+  const rows=CC_M.map(([k,l,u,up])=>{const v=val(cur,k),p=val(prev,k),g=(ccG('goals')||[]).find(x=>x.metric===k&&x.store===s)?.target??null;
+    return v===null?null:{k,l,v,u,tr:p===null?null:Math.sign((v-p)*up),p,g:g===null?null:+g,ok:g===null?null:(v-g)*up>=0}}).filter(Boolean);
+  return {week:cur.week,rows,hires:val(cur,'hires')};
+}
+const ccTag=b=>`<span class="ccb ${b}">${CC_B[b]}</span>`, ccStore=s=>s?`<span class="storetag ${stCls(s)}">${esc(s)}</span>`:'';
+const ccRow=(x,tag='')=>`<button type="button" class="ccr" data-ccgo="${x.go}" data-ccstore="${esc(x.store||'')}"><span class="t"><b>${esc(x.title)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}</span>${tag}</button>`;
+const ccLine=(l,v,go,s,c='')=>`<button type="button" class="ccr" data-ccgo="${go}" data-ccstore="${s}"><span class="t">${esc(l)}</span><span class="v ${c}">${v}</span></button>`;
+function ccCut(list,n,fn){return list.slice(0,n).map(fn).join('')+(list.length>n?`<details><summary class="ccr"><span class="link">${list.length-n} more</span></summary>${list.slice(n).map(fn).join('')}</details>`:'')}
+function ccDraw(){
+  const el=$('#cc'); if(!ccOn())return;
+  if(!ccD||ccWho!==me.id){el.innerHTML='<section class="card"><h3>Needs you</h3><p class="ccnote">Checking both stores…</p></section>';return}
+  const bad=Object.values(ccD).filter(x=>x.err&&!x.off).map(x=>x.label), no=k=>!ccD[k].data, needs=ccNeeds(), now=new Date(), y=addDays(bizNow().date,-1);
+  const wide=innerWidth>=1000;   // laptops show everything; phones show one line per area until it's tapped
+  const two=(id,title,sum,fn)=>`<details class="ccsec" data-cck="${id}"${ccFold[id]??wide?' open':''}><summary><h3>${title}</h3>${CC_ST.map(s=>{const [t,bad]=sum(s);return `<small>${ccStore(s)} <span class="${bad?'ccbad':''}">${t}</span></small>`}).join('')}</summary><div class="cols">${CC_ST.map(fn).join('')}</div></details>`;
+  let h=bad.length?`<div class="banner bad" role="status">Couldn’t check: ${esc(bad.join(', '))}. <button type="button" class="link" data-ccre>Try again</button></div>`:'';
+  h+=`<section class="card"><div class="cch"><h3>Needs you${needs.length?` · ${needs.length}`:''}</h3><button type="button" class="link" data-ccre>Refresh</button></div>${needs.length?CC_O.map(b=>{const l=needs.filter(x=>x.b===b);return l.length?`<h4>${CC_B[b]}</h4>`+ccCut(l,5,x=>ccRow(x,ccStore(x.store))):''}).join(''):`<p class="ccnote">${bad.length?'Nothing found in the areas that loaded.':'Nothing is waiting on you.'}</p>`}</section>`;
+  h+=two('own','What managers own',s=>{const n=ccOwned(s).reduce((a,x)=>a+x.late,0);return [n?n+' late or urgent':'nothing late',n]},s=>{const l=ccOwned(s), late=l.reduce((n,x)=>n+x.late,0), k=x=>s+'|'+x.name;
+    return `<section class="card"><div class="cch">${ccStore(s)}<small class="${late?'ccbad':''}">${late?late+' late or urgent':'nothing late'}</small></div>${l.length?l.map(x=>`<details data-cck="${esc(k(x))}"${ccFold[k(x)]?' open':''}><summary class="ccr"><span class="t"><b>${esc(x.name)}</b></span><span class="v">${x.items.length} open${x.late?`<small class="ccbad">${x.late} late or urgent</small>`:''}</span></summary>${x.items.map(i=>ccRow(i,ccTag(i.b))).join('')}</details>`).join(''):'<p class="ccnote">Nothing open.</p>'}</section>`});
+  h+=two('staff','Staffing and shifts',s=>{const n=(ccG('shifts')||[]).filter(x=>x.store===s&&x.is_open).length;return no('shifts')?['couldn’t load',0]:[n?n+' unfilled this week':'no unfilled shifts',n]},s=>{const sh=(ccG('shifts')||[]).filter(x=>x.store===s), on=sh.filter(x=>!x.is_open&&new Date(x.start_at)<=now&&new Date(x.end_at)>now).length, un=sh.filter(x=>x.is_open).length, hi=ccPerf(s).hires;
+    const a=(ccG('att')?.[s]||[]).filter(x=>x.kind&&['pending','confirmed'].includes(x.status)), out=a.filter(x=>['absence_notified','ncns'].includes(x.kind)).length, lt=a.filter(x=>['tardy','tardy_notified'].includes(x.kind)).length;
+    const rp=(ccG('reps')||[]).filter(r=>r.store===s).map(r=>r.shift), miss=['AM','PM'].filter(x=>!rp.includes(x));
+    return `<section class="card"><div class="cch">${ccStore(s)}</div>${ccLine('On shift now',no('shifts')?'–':on,'schedule',s)}${ccLine('Unfilled shifts, next 7 days',no('shifts')?'–':un,'schedule',s,un?'ccbad':'')}${ccLine('Late or out today',no('att')?'–':`${lt} late · ${out} out`,'attendance',s,out?'ccbad':'')}${hi===null||hi===undefined?'':ccLine('Positions to fill',hi,'oprev',s,hi?'ccbad':'')}${ccLine('Yesterday’s shift reports',no('reps')?'–':holidayName(y)&&miss.length?'Closed':miss.length?miss.join(' and ')+' missing':'Both in','reports',s,miss.length&&!holidayName(y)&&!no('reps')?'ccbad':'')}</section>`});
+  h+=two('proj','Projects and issues',s=>{const a=(ccG('acts')||[]).filter(x=>x.store===s).length,w=(ccG('wo')||[]).filter(x=>x.store===s).length;return [`${ccPl(a,'project')}, ${ccPl(w,'issue')}`,a>CC_MAX]},s=>{const pj=(ccG('acts')||[]).filter(a=>a.store===s).map(a=>({b:ccBk(a.due_date),title:a.title,sub:`${a.assignee_name} · due ${prettyDate(a.due_date)}`,go:'oprev',store:s}));
+    const wo=(ccG('wo')||[]).filter(w=>w.store===s).map(w=>({b:w.priority==='Urgent'?'urgent':w.priority==='Time-Sensitive'?'week':'later',title:w.title,sub:`#${w.number} · ${w.status} · sent ${ccDays(w.created_at)}`,go:'workorders',store:s})), sort=l=>l.sort((a,b)=>CC_O.indexOf(a.b)-CC_O.indexOf(b.b));
+    return `<section class="card"><div class="cch">${ccStore(s)}</div><h4>Projects · ${pj.length} active, aim for ${CC_MAX} or fewer</h4>${pj.length>CC_MAX?'<p class="ccnote ccbad">Finish one before starting another.</p>':''}${no('acts')&&!ccD.acts.off?'<p class="ccnote">Couldn’t load.</p>':pj.length?ccCut(sort(pj),4,x=>ccRow(x,ccTag(x.b))):'<p class="ccnote">None. Add one from the Weekly review.</p>'}<h4>Issues · ${wo.length} open</h4>${no('wo')?'<p class="ccnote">Couldn’t load.</p>':wo.length?ccCut(sort(wo),4,x=>ccRow(x,ccTag(x.b))):'<p class="ccnote">None open.</p>'}</section>`});
+  h+=two('perf','Results and goals',s=>{const p=ccPerf(s).rows,u=p.filter(x=>x.tr>0).length,d=p.filter(x=>x.tr<0).length;return [!p.length?'no numbers yet':u+d?`${u} better, ${d} worse`:'no change',d>u]},s=>{const p=ccPerf(s), g=p.rows.filter(r=>r.g!==null), up=p.rows.filter(r=>r.tr>0).length, dn=p.rows.filter(r=>r.tr<0).length;
+    return `<section class="card"><div class="cch">${ccStore(s)}${p.week?`<small>week of ${prettyDate(p.week)}</small>`:''}</div>${p.rows.length?`<p class="ccnote">${[up+dn?`${up} better, ${dn} worse than the week before`:'',g.length?`${g.filter(r=>r.ok).length} of ${ccPl(g.length,'goal')} met`:'No goals set yet'].filter(Boolean).join(' · ')}</p>`+p.rows.map(r=>ccLine(r.l,`${ccF(r.v,r.u)}<small>${[r.tr===null?'':r.tr?`<span class="${r.tr>0?'ccok':'ccbad'}">${r.tr>0?'Better':'Worse'}</span>, was ${ccF(r.p,r.u)}`:'Same',r.g===null?'':`goal ${ccF(r.g,r.u)} <span class="${r.ok?'ccok':'ccbad'}">${r.ok?'met':'not met'}</span>`].filter(Boolean).join(' · ')}</small>`,'oprev',s)).join(''):'<p class="ccnote">No weekly numbers yet. They come from the Weekly review.</p>'}</section>`});
+  el.innerHTML=h;
+}
+$('#cc').addEventListener('toggle',e=>{const k=e.target.dataset?.cck;if(k)ccFold[k]=e.target.open},true);
+$('#cc').addEventListener('click',e=>{
+  if(e.target.closest('[data-ccre]')){ccLoad(true);return}
+  const b=e.target.closest('[data-ccgo]'); if(!b)return; const s=b.dataset.ccstore, go=b.dataset.ccgo;
+  if(go==='todo'){$('#todoCard').scrollIntoView({block:'center',behavior:'smooth'});return}
+  if(s&&s!==store&&myStores().includes(s))setStore(s); setTab(go); window.scrollTo(0,0)});
 
 async function loadShouts(){
   const el=$('#homeShout'); if(!el||!profile||profile.status!=='active')return;
