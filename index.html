@@ -1454,7 +1454,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2027-01-01.223521';
+const APP_VERSION='2027-01-01.225208';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -4322,6 +4322,7 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+  ['2027-01-01','Checklist lines can now repeat every month, every 3 or 6 months, or once a year. Set it under Checklists, Edit lists.','admin'],
   ['2027-01-01','Your Home is now one command center for both stores: what needs you, what each manager owns, staffing, issues and projects, results and goals. Weekly profit and team skills moved under Growth & Development.','owner'],
   ['2027-01-01','A shorter menu. Everything is now under four areas: Operations & Accountability, Hiring & Training, Projects & Issues, and Growth & Development. Nobody’s access changed.','all'],
   ['2027-01-01','New Setup page under More: see which features are on, and switch on shift checklists, late alerts, the morning brief, problem reports from team members and one-store GMs. Everything starts off.','admin'],
@@ -6436,7 +6437,7 @@ $('#view-checks').addEventListener('change',async e=>{
   if(g&&e.target.value)acCall(g,'acct_hand',{p_line:g,p_date:acB.date,p_user:e.target.value==='-'?null:e.target.value});
   if(m&&e.target.value){e.target.disabled=true;const r=await withTimeout(sb.rpc('acct_set_mic',{p_store:acB.store,p_date:acB.date,p_shift:m,p_user:e.target.value}),20000).then(x=>x,x=>({error:x}));
     if(r.error){e.target.disabled=false;$('#acMicErr').textContent=acErr(r.error);$('#acMicErr').hidden=false}else{acMicOpen='';acRender.force=true;acLoad()}}
-  if(e.target.closest('#acForm')){acEdRead();if(e.target.name==='kind'||e.target.name==='critical'){acRender.force=true;acRender()}}
+  if(e.target.closest('#acForm')){acEdRead();if(e.target.name==='months'&&acEd.months&&acEd.weekdays.length!==1)acEd.weekdays=[];if(['kind','critical','months'].includes(e.target.name)){acRender.force=true;acRender()}}
 });
 $('#view-checks').addEventListener('click',async e=>{
   const b=e.target.closest('button'); if(!b)return; const q=b.dataset;
@@ -6477,13 +6478,19 @@ async function acListLoad(){const st=store;acL=null;acRender.force=true;acRender
   const [r,t]=await Promise.all([sb.rpc('acct_list',{p_store:st}),sb.rpc('task_people')].map(j=>withTimeout(j,20000).then(x=>x,e=>({error:e}))));
   if(st!==store)return; acL=r.error?{err:friendly(r.error)}:{rows:r.data,people:(t.error?[]:t.data||[]).filter(p=>(p.stores||[]).includes(st)&&p.role!=='commissary')}; acRender.force=true;acRender()}
 const acDays=d=>!d||!d.length||d.length===7?'Every day':d.map(x=>DAYN[x]).join(', ');
+const AC_REP=[['','Every week'],['1','Every month'],['3','Every 3 months'],['6','Every 6 months'],['12','Once a year']], AC_WK=[['1','First'],['2','Second'],['3','Third'],['4','Fourth']];
+const AC_MO=Array.from({length:12},(_,i)=>[String(i+1),new Date(2000,i,1).toLocaleDateString('en-US',{month:'long'})]);
+const acWhen=x=>{if(!x.months)return acDays(x.weekdays);const n=+x.months,wk=AC_WK[(x.week||1)-1][1].toLowerCase()+' '+DAYL[x.weekdays[0]];
+  return n===1?`Every month, ${wk}`:`${AC_REP.find(r=>r[0]===String(n))[1]}, ${wk} of ${AC_MO.filter((m,i)=>(i+1-(x.start||1)+12)%n===0).map(m=>m[1].slice(0,3)).join(', ')}`};
+// The database has to know about monthly lines before the form offers them.
+const acCanMonth=()=>!!acL?.rows?.some(x=>'months' in x);
 const acClock=t=>new Date('2000-01-01T'+t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
 function acEditHtml(){
   if(!acL)return '<p class="empty">Loading…</p>'; if(acL.err)return `<p class="empty">Couldn’t load the lists (${esc(acL.err)}).<br><button type="button" class="link" data-acre>Try again</button></p>`;
   if(acEd)return acFormHtml();
   return `<p class="hint">Lines for ${esc(store)}. ${acOn()?'Staff see changes right away.':'Staff don’t see these until the Owner turns checklists on in Setup.'}</p>
   <div class="row2" style="margin-bottom:14px"><button type="button" class="primary" data-acnew="one">＋ Add a line</button><button type="button" class="ghost" data-acnew="many">Add several</button></div>`
-  +AC_LISTS.map(([k,l])=>{const r=acL.rows.filter(x=>x.list===k);return `<section class="card"><h2>${l} <small class="hint">${r.length}</small></h2>${r.length?r.map(x=>`<button type="button" class="hrrow" data-aced="${x.id}"><span class="hrrt"><b>${esc(x.title)}</b><small>By ${acClock(x.due)} · ${acDays(x.weekdays)} · ${esc(x.owner_name||'Manager in charge')}${x.kind==='temp'?' · temperature':x.kind==='cash'?' · cash count':''}</small></span>${x.critical?'<span class="ob bad">Critical</span>':''}<span aria-hidden="true">›</span></button>`).join(''):'<p class="hint">No lines yet.</p>'}</section>`}).join('');
+  +AC_LISTS.map(([k,l])=>{const r=acL.rows.filter(x=>x.list===k);return `<section class="card"><h2>${l} <small class="hint">${r.length}</small></h2>${r.length?r.map(x=>`<button type="button" class="hrrow" data-aced="${x.id}"><span class="hrrt"><b>${esc(x.title)}</b><small>By ${acClock(x.due)} · ${acWhen(x)} · ${esc(x.owner_name||'Manager in charge')}${x.kind==='temp'?' · temperature':x.kind==='cash'?' · cash count':''}</small></span>${x.critical?'<span class="ob bad">Critical</span>':''}<span aria-hidden="true">›</span></button>`).join(''):'<p class="hint">No lines yet.</p>'}</section>`}).join('');
 }
 function acFormHtml(){
   const f=acEd, many=f.many, sel=(n,o)=>`<select name="${n}" id="acf-${n}">${opts(o,f[n]||'')}</select>`;
@@ -6496,18 +6503,20 @@ function acFormHtml(){
   <label class="f" for="acf-details">How to do it (optional)</label><textarea name="details" id="acf-details" maxlength="1000" rows="2">${esc(f.details)}</textarea>`}
   <label class="check"><input type="checkbox" name="critical"${f.critical?' checked':''}> <span>Critical</span></label><p class="hint">For temperatures, cash, the shake machine and lock-up. A second person checks it, and alerts move up faster.</p>
   <label class="f" for="acf-owner">Usually done by</label>${sel('owner',[['','Manager in charge'],...acL.people.map(p=>[p.id,p.full_name])])}<p class="hint" style="margin-top:4px">If they aren’t scheduled that day, it goes to the manager in charge.</p>
-  <label class="f">Days</label><div class="acwk">${DAYN.map((d,i)=>`<button type="button" data-acday="${i}" aria-pressed="${f.weekdays.includes(i)}">${d}</button>`).join('')}</div>
+  ${acCanMonth()?`<label class="f" for="acf-months">Repeats</label>${sel('months',AC_REP)}
+  ${f.months?`<div class="row2"><div><label class="f" for="acf-week">Week of the month</label>${sel('week',AC_WK)}</div>${f.months!=='1'?`<div><label class="f" for="acf-start">Starting in</label>${sel('start',AC_MO)}</div>`:''}</div>`:''}`:''}
+  <label class="f">${f.months?'Day':'Days'}</label><div class="acwk">${DAYN.map((d,i)=>`<button type="button" data-acday="${i}" aria-pressed="${f.weekdays.includes(i)}">${d}</button>`).join('')}</div>
   <div class="err" role="alert"${f.err?'':' hidden'}>${esc(f.err||'')}</div>
   <button type="submit" class="primary" style="margin-top:14px"${f.busy?' disabled':''}>${f.busy?'Saving…':'Save'}</button>
   <div style="display:flex;justify-content:space-between;margin-top:6px"><button type="button" class="link" data-acedx>Cancel</button>${f.old?`<button type="button" class="link" data-acdel style="color:var(--out)">${f.del?'Tap again to remove':'Remove line'}</button>`:''}</div></form>`;
 }
-function acEdRead(){const f=$('#acForm');if(!f||!acEd)return;['list','title','due','kind','min','max','details','owner'].forEach(k=>{if(f.elements[k])acEd[k]=f.elements[k].value});acEd.critical=f.elements.critical.checked}
+function acEdRead(){const f=$('#acForm');if(!f||!acEd)return;['list','title','due','kind','min','max','details','owner','months','week','start'].forEach(k=>{if(f.elements[k])acEd[k]=f.elements[k].value});acEd.critical=f.elements.critical.checked}
 async function acEditClick(q,b){
   const draw=()=>{acRender.force=true;acRender()};
-  if(q.acnew){acMsg='';acEd={id:uuid(),many:q.acnew==='many',ids:{},list:acTab,title:'',due:'',kind:'check',min:'',max:'',details:'',critical:false,owner:'',weekdays:[0,1,2,3,4,5,6]};draw();window.scrollTo(0,0);return}
-  if(q.aced){const x=acL.rows.find(r=>r.id===q.aced);acMsg='';acEd={id:x.id,old:true,ids:{},list:x.list,title:x.title,due:x.due,kind:x.kind,min:x.min??'',max:x.max??'',details:x.details,critical:x.critical,owner:x.owner||'',weekdays:x.weekdays.length?[...x.weekdays]:[0,1,2,3,4,5,6]};draw();window.scrollTo(0,0);return}
+  if(q.acnew){acMsg='';acEd={id:uuid(),many:q.acnew==='many',ids:{},list:acTab,title:'',due:'',kind:'check',min:'',max:'',details:'',critical:false,owner:'',weekdays:[0,1,2,3,4,5,6],months:'',week:'1',start:'1'};draw();window.scrollTo(0,0);return}
+  if(q.aced){const x=acL.rows.find(r=>r.id===q.aced);acMsg='';acEd={id:x.id,old:true,ids:{},list:x.list,title:x.title,due:x.due,kind:x.kind,min:x.min??'',max:x.max??'',details:x.details,critical:x.critical,owner:x.owner||'',weekdays:x.weekdays.length?[...x.weekdays]:[0,1,2,3,4,5,6],months:String(x.months||''),week:String(x.week||1),start:String(x.start||1)};draw();window.scrollTo(0,0);return}
   if('acedx' in q){acEd=null;draw();return}
-  if(q.acday){acEdRead();const d=+q.acday;acEd.weekdays=acEd.weekdays.includes(d)?acEd.weekdays.filter(x=>x!==d):[...acEd.weekdays,d].sort();b.setAttribute('aria-pressed',acEd.weekdays.includes(d));return}
+  if(q.acday){acEdRead();const d=+q.acday;if(acEd.months){acEd.weekdays=[d];acEd.err='';draw();return}acEd.weekdays=acEd.weekdays.includes(d)?acEd.weekdays.filter(x=>x!==d):[...acEd.weekdays,d].sort();b.setAttribute('aria-pressed',acEd.weekdays.includes(d));return}
   if('acdel' in q){acEdRead();if(!acEd.del){acEd.del=true;draw();return}if(acEd.busy)return;acEd.busy=true;
     const r=await withTimeout(sb.rpc('acct_line_remove',{p_id:acEd.id}),20000).then(x=>x,e=>({error:e}));acEd.busy=false;if(r.error){acEd.del=false;acEd.err=acErr(r.error).replace('Not saved','Not removed');draw();return}
     acMsg='Line removed.';acEd=null;acListLoad();return}
@@ -6515,12 +6524,12 @@ async function acEditClick(q,b){
 $('#view-checks').addEventListener('submit',async e=>{
   e.preventDefault(); const f=acEd; if(!f||f.busy)return; acEdRead(); const draw=()=>{acRender.force=true;acRender();$('#acForm .err:not([hidden])')?.scrollIntoView({block:'center'})};
   const titles=f.many?f.title.split('\n').map(x=>x.replace(/^[\s•\-*☐□]+/,'').trim()).filter(Boolean):[f.title.trim()], num=v=>String(v).trim()===''||!isNaN(v);
-  f.err=!titles.filter(Boolean).length?'Say what needs to be done.':titles.some(x=>x.length>160)?'Keep each line under 160 characters.':!f.due?'Pick a time it’s due.':!f.weekdays.length?'Pick at least one day.':!f.many&&f.kind!=='check'&&!(num(f.min)&&num(f.max))?'Use numbers for the lowest and highest.':'';
+  f.err=!titles.filter(Boolean).length?'Say what needs to be done.':titles.some(x=>x.length>160)?'Keep each line under 160 characters.':!f.due?'Pick a time it’s due.':!f.weekdays.length?(f.months?'Pick a day.':'Pick at least one day.'):!f.many&&f.kind!=='check'&&!(num(f.min)&&num(f.max))?'Use numbers for the lowest and highest.':'';
   if(f.err){draw();return}
   f.busy=true; draw(); const st=store; let n=0;
   for(const [i,t] of titles.entries()){
     const id=f.many?(f.ids[i+t]=f.ids[i+t]||uuid()):f.id;   // same ids if it's tried again, so nothing doubles
-    const r=await withTimeout(sb.rpc('acct_line_save',{p_id:id,p_store:st,p:{list:f.list,title:t,details:f.many?'':f.details,due:f.due,kind:f.many?'check':f.kind,critical:f.critical,min:String(f.min).trim(),max:String(f.max).trim(),owner:f.owner,weekdays:f.weekdays.length===7?[]:f.weekdays}}),20000).then(x=>x,x=>({error:x}));
+    const r=await withTimeout(sb.rpc('acct_line_save',{p_id:id,p_store:st,p:{list:f.list,title:t,details:f.many?'':f.details,due:f.due,kind:f.many?'check':f.kind,critical:f.critical,min:String(f.min).trim(),max:String(f.max).trim(),owner:f.owner,...(acCanMonth()?{months:f.months,week:f.week,start:f.start}:{}),weekdays:f.weekdays.length===7?[]:f.weekdays}}),20000).then(x=>x,x=>({error:x}));
     if(r.error){f.busy=false;f.err=(n?`${n} of ${titles.length} saved. `:'')+acErr(r.error);draw();return} n++;
   }
   acMsg=n>1?`${n} lines saved for ${st}.`:`Saved for ${st}.`; acEd=null; acListLoad(); window.scrollTo(0,0);
