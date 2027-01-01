@@ -29,6 +29,7 @@ header h1{font-size:34px}
 .hb{display:flex;gap:10px;align-items:center}.hlogo{width:44px;height:44px;border-radius:50%;background:#fff;flex:none}
 header .brand{font-size:13px;opacity:.85}
 header .who{font-size:13px;text-align:right;opacity:.9}
+header .who #whoName{font-weight:700;opacity:1}header .who #whoRole{font-size:12px;contain:inline-size;line-height:1.25;opacity:.85;margin-top:1px}
 header .who button{background:transparent;border:1.5px solid rgba(255,255,255,.6);color:#fff;border-radius:8px;min-height:36px;padding:0 10px;margin-top:4px;font-size:13px;font-weight:600}
 .stores{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:14px 0 0}
 .stores button{min-height:52px;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:12px 12px 0 0;font-weight:700;font-size:16px;border-bottom:0;padding:0 4px;line-height:1.15}
@@ -412,7 +413,7 @@ header .top>.hb{flex:none}
 .storesel select{min-height:36px;height:36px;width:auto;max-width:210px;padding:0 30px 0 32px;font-size:14px;font-weight:600;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235f6670' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;appearance:none;-webkit-appearance:none;cursor:pointer}
 .storesel select:hover{border-color:#c9ced5}
 header .who{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);opacity:1}
-header .who #whoName{display:none}
+header .who #whoName,header .who #whoRole{display:none}
 header .who .whoav{width:32px;height:32px;min-height:32px;margin:0;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600;overflow:hidden;border:0;padding:0;flex:none}
 .whoav img{width:100%;height:100%;object-fit:cover}
 header .who button#signOut{border:1px solid var(--line);color:var(--ink);border-radius:var(--r-sm);min-height:32px;margin:0}
@@ -698,6 +699,13 @@ section.card.comphero{display:flex;align-items:center;gap:14px;background:linear
 .shrow .chip{white-space:nowrap}.chip.rv{color:var(--ok)}
 .shmore{width:100%;margin:4px 0 16px}
 .rpf.sh{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.achead{display:flex;gap:10px;align-items:center;margin:0 0 12px;font-weight:600}.acn{display:block;font-weight:500;font-size:12.5px;opacity:.8}
+.acmics{display:grid;gap:4px;padding:10px 16px!important}.acmic{display:flex;justify-content:space-between;align-items:center;min-height:44px}.acmic small{display:block;color:var(--mute);font-size:13px}
+.acwk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.acwk button{min-height:48px;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;font-weight:700;font-size:14px;padding:0}.acwk button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.abbig{font-size:16px;margin:10px 0}.abbig b{font-size:30px}.aslad{margin:0 0 8px}.aslad b{display:block}
+.assw{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}.assw small{display:block;color:var(--mute);font-size:13.5px}
+.assw button{flex:none;width:56px;height:44px;border:0;background:none;padding:6px 0;position:relative}.assw button::before{content:"";position:absolute;inset:6px 0;border-radius:99px;background:#a39a92}.assw button i{position:absolute;top:10px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}.assw button[aria-checked=true]::before{background:#11734b}.assw button[aria-checked=true] i{left:28px}
+.asgm{border-top:1px solid var(--line);padding:10px 0}.asgm b{display:block}.asgm .check{display:inline-flex;min-height:44px;margin-right:14px}
 </style>
 </head>
 <body>
@@ -736,7 +744,7 @@ section.card.comphero{display:flex;align-items:center;gap:14px;background:linear
     <div class="top">
       <div class="hb"><img src="logo.png" alt="" width="44" height="44" class="hlogo" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='logo.png?r='+Date.now()}"><div><div class="brand">Atomic Burger Team</div><h1 id="storeTitle">Sign in</h1></div></div>
       <label class="storesel" id="storeSelWrap"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9.5 5.5 5h13L20 9.5"/><path d="M4 9.5h16v1a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0z"/><path d="M5.5 12.5V20h13v-7.5"/></svg><span class="sr">Store</span><select id="storeSel" aria-label="Store"></select></label>
-      <div class="who" id="whoBox" hidden><div id="whoName"></div><button type="button" class="whoav" id="whoAv" aria-label="Your profile and settings" hidden></button><button type="button" id="signOut" hidden>Sign out</button></div>
+      <div class="who" id="whoBox" hidden><div id="whoName"></div><div id="whoRole" hidden></div><button type="button" class="whoav" id="whoAv" aria-label="Your profile and settings" hidden></button><button type="button" id="signOut" hidden>Sign out</button></div>
     </div>
     <div class="stores" role="group" aria-label="Store" id="storeBtns" hidden>
       <button type="button" data-store="Baton Rouge" aria-pressed="false">Baton Rouge</button>
@@ -818,6 +826,8 @@ section.card.comphero{display:flex;align-items:center;gap:14px;background:linear
       <section class="kpis" id="kpis" aria-label="Today at a glance" hidden></section>
       <button type="button" class="homeshift" id="homeCpk" data-go="cpk" data-cpknew="1" hidden></button>
       <button type="button" class="homeshift" id="compHome" data-go="comp" hidden></button>
+      <button type="button" class="homeshift" id="homeChecks" data-go="checks" hidden></button>
+      <button type="button" class="homeshift" id="homeProb" data-go="workorders" hidden></button>
       <button type="button" class="homeshift" id="homeComm" data-go="comm" data-cmsub="req" hidden></button>
       <section class="card" id="todoCard" hidden>
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 style="margin:0">My to-do</h2><span class="hint" style="margin:0">Private to you</span></div>
@@ -876,12 +886,12 @@ section.card.comphero{display:flex;align-items:center;gap:14px;background:linear
           <label class="f">Assign to</label>
           <div class="seg" id="tkType"><button type="button" data-v="person" aria-pressed="true">A person</button><button type="button" data-v="role" aria-pressed="false">A role</button><button type="button" data-v="store" aria-pressed="false">Whole store</button></div>
           <div id="tkPersonWrap"><label class="f" for="tkPerson">Who</label><select id="tkPerson"></select><div class="err" id="tkPersonErr" hidden>Pick someone.</div></div>
-          <div id="tkRoleWrap" hidden><label class="f" for="tkRole">Which role</label><select id="tkRole"><option value="crew">Crew</option><option value="shift_manager">Shift Managers</option><option value="lead_manager">Lead Managers</option></select>
+          <div id="tkRoleWrap" hidden><label class="f" for="tkRole">Which role</label><select id="tkRole"><option value="crew">Crew</option><option value="shift_manager">Shift Managers</option><option value="lead_manager">Assistant Managers</option></select>
             <p class="hint">Whoever in that role does it first marks it done.</p></div>
           <label class="f">How often</label>
           <div class="seg" id="tkRepeat"><button type="button" data-v="once" aria-pressed="true">Once</button><button type="button" data-v="daily" aria-pressed="false">Daily</button><button type="button" data-v="weekdays" aria-pressed="false">Some days</button><button type="button" data-v="weekly" aria-pressed="false">Weekly</button></div>
           <div id="tkDaysWrap" hidden><label class="f">Which days</label><div class="days" id="tkDays"></div><div class="err" id="tkDaysErr" hidden>Pick at least one day.</div></div>
-          <label class="f" for="tkDate" id="tkDateLbl">Due date</label><input type="date" id="tkDate">
+          <label class="f" for="tkDate" id="tkDateLbl">Due date</label><input type="date" id="tkDate"><p class="hint" id="tkDateHol" hidden></p>
           <label class="f" for="tkTime">Due by (optional)</label><input type="time" id="tkTime">
           <label class="check"><input type="checkbox" id="tkPhoto"> Require a photo when it’s done</label>
           <div class="banner bad" id="tkFail" hidden></div>
@@ -917,6 +927,9 @@ section.card.comphero{display:flex;align-items:center;gap:14px;background:linear
     </div>
     <nav class="tabs" aria-label="Sections">
       <button type="button" data-tab="prep" aria-current="page" hidden>Prep tracker</button>
+      <button type="button" data-tab="checks" hidden>Checklists</button>
+      <button type="button" data-tab="brief" hidden>Morning brief</button>
+      <button type="button" data-tab="setup" hidden>Setup</button>
       <button type="button" data-tab="team" hidden>Team performance<span class="badge" id="tmFlagCount" hidden></span></button>
       <button type="button" data-tab="saved" hidden>Saved entries</button>
       <button type="button" data-tab="news" hidden>News<span class="badge" id="newsCount" hidden></span></button>
@@ -1225,7 +1238,8 @@ section.card.comphero{display:flex;align-items:center;gap:14px;background:linear
         <div class="banner good" id="fmOk" hidden></div>
         <button type="button" class="primary" id="fmNew">＋ New form, survey or poll</button>
         <div id="fmBuild" class="card" hidden>
-          <h2 style="margin-top:0">New</h2>
+          <h2 style="margin-top:0" id="fbHead">New</h2>
+          <p class="hint" id="fbEditNote" hidden></p>
           <div class="seg" id="fbKind"><button type="button" data-v="poll" aria-pressed="true">Poll</button><button type="button" data-v="survey" aria-pressed="false">Survey</button><button type="button" data-v="form" aria-pressed="false">Form</button></div>
           <p class="hint" id="fbKindHint"></p>
           <label class="f" for="fbTitle">Title</label><input id="fbTitle" maxlength="120">
@@ -1235,7 +1249,7 @@ section.card.comphero{display:flex;align-items:center;gap:14px;background:linear
           <label class="f">Send to</label>
           <div class="seg" id="fbAud"><button type="button" data-v="everyone" aria-pressed="true">Everyone</button><button type="button" data-v="store" aria-pressed="false">A store</button><button type="button" data-v="role" aria-pressed="false">A role</button><button type="button" data-v="people" aria-pressed="false">People</button></div>
           <div id="fbStoreWrap" hidden><label class="f" for="fbStore">Store</label><select id="fbStore"></select></div>
-          <div id="fbRoleWrap" hidden><label class="f" for="fbRole">Role</label><select id="fbRole"><option value="crew">Crew</option><option value="shift_manager">Shift Managers</option><option value="lead_manager">Lead Managers</option><option value="gm">General Managers</option></select></div>
+          <div id="fbRoleWrap" hidden><label class="f" for="fbRole">Role</label><select id="fbRole"><option value="crew">Crew</option><option value="shift_manager">Shift Managers</option><option value="lead_manager">Assistant Managers</option><option value="gm">General Managers</option></select></div>
           <div id="fbPeopleWrap" hidden><label class="f">People</label><div class="checks" id="fbPeople"></div></div>
           <label class="f" for="fbDeadline">Deadline (optional)</label><input type="datetime-local" id="fbDeadline">
           <label class="check" id="fbAnonWrap"><input type="checkbox" id="fbAnon"> Anonymous (you won’t see who said what)</label>
@@ -1244,7 +1258,7 @@ section.card.comphero{display:flex;align-items:center;gap:14px;background:linear
           <button type="button" class="primary" id="fbSend">Send</button>
           <button type="button" class="link" id="fbCancel" style="width:100%;margin-top:8px">Cancel</button>
         </div>
-        <h2 class="sech" style="margin-top:24px">Sent</h2><div id="fmSent"></div>
+        <div id="fmSentWrap"><h2 class="sech" style="margin-top:24px">Sent</h2><div id="fmSent"></div></div>
       </section>
       <section id="fmRes" hidden>
         <button type="button" class="link" id="fmResBack">‹ Forms & polls</button>
@@ -1380,6 +1394,9 @@ section.card.comphero{display:flex;align-items:center;gap:14px;background:linear
         <button type="button" class="primary" id="mvSave" style="margin-top:12px;width:100%">Save</button>
       </section>
     </div>
+    <div id="view-checks" hidden></div>
+    <div id="view-brief" hidden></div>
+    <div id="view-setup" hidden></div>
     <div id="view-audit" hidden>
       <p class="hint">Every change to someone's role, stores, status or permissions, and every deleted report, with who did it and when.</p>
       <div id="auditList"></div>
@@ -1421,7 +1438,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2026-12-21.161031';
+const APP_VERSION='2027-01-01.213840';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -1448,6 +1465,11 @@ function local(d=new Date()){
 }
 function addDays(iso,n){const [y,m,d]=iso.split('-').map(Number);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10)}
 function bizNow(){const l=local();return {date:l.hour<CUTOFF?addDays(l.date,-1):l.date,shift:(l.hour>=CUTOFF&&l.hour<15)?'AM':'PM',afterMidnight:l.hour<CUTOFF}}
+// Closed days: the three holidays are known here; closed_stores (holidays.sql) adds days when nobody is on a store's schedule.
+function holidayName(iso){const [,m,d]=iso.split('-').map(Number);return m===12&&d===25?'Christmas Day':m===1&&d===1?'New Year’s Day':m===11&&d>=22&&d<=28&&new Date(iso+'T12:00:00Z').getUTCDay()===4?'Thanksgiving Day':''}
+let closedOn={date:'',stores:{}};
+function closedWhy(st){const d=bizNow().date;return holidayName(d)||(closedOn.date===d&&st&&closedOn.stores[st]?'no one is scheduled':'')}
+function closedMsg(st,why=closedWhy(st)){return `${st||'The store'} is closed today (${why}). Nothing is due.`}
 function prettyDate(iso){if(!iso)return '';const [y,m,d]=iso.split('-').map(Number);return new Date(Date.UTC(y,m-1,d)).toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'})}
 function prettyTime(ts){return ts?new Date(ts).toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'}):''}
 function withTimeout(p,ms){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timed out, check your connection')),ms))])}
@@ -1586,22 +1608,24 @@ async function route(force,soft){
     profile=data;
   }
   $('#whoName').textContent=profile?.full_name||me.email;
+  {const rl=profile?.status==='active'?((profile.title||'').trim()||ROLE_NAMES[profile.role]||''):'';$('#whoRole').textContent=rl;$('#whoRole').hidden=!rl}
   if(!profile||profile.status!=='active'){
     const st=profile?.status;
     $('#pendTitle').textContent=st==='suspended'?'Access paused':st==='deactivated'?'Access turned off':'Waiting for approval';
     $('#pendText').textContent=st==='suspended'?'Your account is suspended. Talk to your General Manager.':st==='deactivated'?'This account no longer has access.':'Your account is set up. A manager needs to approve it before you can use the app.';
     $('#pendHint').hidden=!!st&&st!=='pending'; show('pending');return}
-  const {data:pl,error:pe}=await sb.rpc('my_permissions');
+  const [{data:pl,error:pe}]=await Promise.all([sb.rpc('my_permissions'),acFlagsLoad()]);
   if(pe){banner($('#globalMsg'),`Can't load your permissions (${friendly(pe)}). Reload to try again.`,'bad');show('pending');return}
   perms=new Set(pl||[]);
-  const sig=JSON.stringify([profile.role,profile.stores,profile.full_name,profile.avatar_path||'',[...perms].sort()]);
+  const sig=JSON.stringify([profile.role,profile.stores,profile.full_name,profile.avatar_path||'',[...perms].sort(),acF]);
   if(soft&&sig===routeSig&&!$('#v-app').hidden){softRefresh();return}
   routeSig=sig;
   $('#globalMsg').hidden=$('#globalMsg').classList.contains('bad')?true:$('#globalMsg').hidden;
   show('app');
   $('#subName').textContent=profile.full_name||me.email;
-  const TAB_PERM={writeups:['announcements.read','writeups.document','writeups.recommend','writeups.issue'],prep:['prep.record'],saved:['prep.view'],news:['announcements.read'],msgs:['messages.send','messages.read_all'],people:['people.view','people.manage'],attendance:['attendance.manage'],cpk:['cpk.walk','reports.submit'],comm:['commissary.work','commissary.request','commissary.admin'],cchat:['commissary.work','commissary.request'],ctasks:['commissary.work','commissary.admin'],chome:['commissary.work'],audit:['audit.view'],team:['perf.manage'],reports:['reports.submit','reports.review'],workorders:['workorders.submit','workorders.manage']};
+  const TAB_PERM={writeups:['announcements.read','writeups.document','writeups.recommend','writeups.issue'],prep:['prep.record'],saved:['prep.view'],news:['announcements.read'],msgs:['messages.send','messages.read_all'],people:['people.view','people.manage'],attendance:['attendance.manage'],cpk:['cpk.walk','reports.submit'],comm:['commissary.work','commissary.request','commissary.admin'],cchat:['commissary.work','commissary.request'],ctasks:['commissary.work','commissary.admin'],chome:['commissary.work'],audit:['audit.view'],team:['perf.manage'],reports:['reports.submit','reports.review'],workorders:['workorders.submit','workorders.manage','workorders.report']};
   $$('.tabs [data-tab]').forEach(b=>b.hidden=!(TAB_PERM[b.dataset.tab]||[]).some(can));
+  acTabs();
   $('.tabs [data-tab="motivate"]').hidden=!(['owner','gm'].includes(profile?.role)&&profile?.status==='active');
   $('.tabs [data-tab="hr"]').hidden=!hrOK(); $('.tabs [data-tab="comp"]').hidden=!compOK(); hrMyLoad(); celebLoad();
   if(can('people.manage'))loadPeople();
@@ -1628,13 +1652,13 @@ async function route(force,soft){
   hoMaybe();
 }
 
-let perms=new Set();
+let perms=new Set(), acF=null;
 const can=p=>perms.has(p);
 const isMgr=()=>can('messages.read_all');
 const isAdmin=()=>['owner','gm'].includes(profile?.role);
-const myStores=()=>isAdmin()?STORES:(profile?.stores||[]).filter(x=>STORES.includes(x));
+const myStores=()=>acF&&acF.one_store&&profile?.role==='gm'?STORES.filter(x=>(acF.stores||[]).includes(x)):isAdmin()?STORES:(profile?.stores||[]).filter(x=>STORES.includes(x));
 const ROLE_ORDER=['owner','gm','lead_manager','shift_manager','crew','commissary'];
-const ROLE_NAMES={owner:'Owner',gm:'General Manager',lead_manager:'Lead Manager',shift_manager:'Shift Manager',crew:'Crew',commissary:'Commissary'};
+const ROLE_NAMES={owner:'Owner',gm:'General Manager',lead_manager:'Assistant Manager',shift_manager:'Shift Manager',crew:'Crew',commissary:'Commissary'};
 // ---------- phone notifications ----------
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -2041,7 +2065,7 @@ function woOpen(reportId,reportLabel){
   setTab('workorders'); woPaint(); $('#woForm').scrollIntoView({block:'start'});
 }
 function woPaint(){
-  $('#woManager').textContent=profile.full_name||me.email;
+  $('#woManager').textContent=profile.full_name||me.email; $('#woManager').previousElementSibling.textContent=woCrew()?'From':'Manager'; $('#woForm h2').textContent=woCrew()?'Report a problem':'Work order';
   $('#woFrom').hidden=!wo.report; $('#woFrom').textContent=wo.report?`From shift report: ${wo.reportLabel}`:'';
   $('#woCat').innerHTML=WO_CATS.map(c=>`<button type="button" data-v="${esc(c)}" aria-pressed="${wo.category===c}">${esc(c)}</button>`).join('');
   $('#woPri').innerHTML=WO_PRI.map(([p,h])=>`<button type="button" data-v="${p}" aria-pressed="${wo.priority===p}" class="pri pri-${p.replace(/\W/g,'')}"><b>${p}</b><span>${h}</span></button>`).join('');
@@ -2066,7 +2090,7 @@ $('#woForm').addEventListener('input',e=>{
 });
 $('#woPhotoIn').addEventListener('change',e=>{for(const f of e.target.files){if(woPhotos.length>=6)break;woPhotos.push({file:f,url:URL.createObjectURL(f)})}e.target.value='';woThumbs()});
 $('#woStart').addEventListener('click',()=>woOpen());
-$('#woCancel').addEventListener('click',()=>{$('#woForm').hidden=true;$('#woStart').hidden=!can('workorders.submit');window.scrollTo(0,0)});
+$('#woCancel').addEventListener('click',()=>{$('#woForm').hidden=true;$('#woStart').hidden=!woSend();window.scrollTo(0,0)});
 $('#woNewBtn').addEventListener('click',()=>woOpen());
 $('#woSave').addEventListener('click',async()=>{
   if(woSaving||!wo)return;
@@ -2123,8 +2147,8 @@ function woFilterInit(){
   }
 }
 async function loadWorkOrders(){
-  if(!(can('workorders.submit')||can('workorders.manage')))return;
-  woFilterInit();
+  if(!(woSend()||can('workorders.manage')))return;
+  woFilterInit(); $('#woStart').textContent=woCrew()?'Report a problem':'Submit Work Order';
   const seq=++woSeq; let q=sb.from('work_orders').select('*');
   const fs=$('#wofStore').value, fc=$('#wofCat').value, fp=$('#wofPri').value, fst=$('#wofStatus').value;
   if(fs)q=q.eq('store',fs); if(fc)q=q.eq('category',fc); if(fp)q=q.eq('priority',fp);
@@ -2163,7 +2187,7 @@ function renderWorkOrders(){
   badge.hidden=!(can('workorders.manage')&&open); badge.textContent=open;
   const urgent=woRows.filter(w=>w.priority==='Urgent'&&w.status!=='Resolved');
   const rest=woRows.filter(w=>!(w.priority==='Urgent'&&w.status!=='Resolved'));
-  $('#woList').innerHTML=woRows.length?[...urgent,...rest].map(woCard).join(''):'<p class="empty">No work orders match these filters.</p>';
+  $('#woList').innerHTML=woRows.length?[...urgent,...rest].map(woCard).join(''):`<p class="empty">${woCrew()?'You haven’t reported anything that’s still open.':'No work orders match these filters.'}</p>`;
 }
 ['#wofStore','#wofCat','#wofPri','#wofStatus'].forEach(s=>$(s).addEventListener('change',loadWorkOrders));
 $('#woList').addEventListener('click',async e=>{
@@ -2194,6 +2218,9 @@ const MAIN_TABS=['home','news','msgs','tasks'];
 const NAV_MAIN=()=>profile?.role==='commissary'?[['chome','Home'],['news','News'],['cchat','Messages'],['ctasks','Tasks']]:[['home','Home'],['news','News'],['msgs','Messages'],['tasks','Tasks']];
 const ALWAYS_TABS=['home','tasks','more','stars','schedule','forms','perf','training','updates','calendar'];
 const ICON={
+  checks:'<path d="M4 6.5l1.4 1.4L8 5.3M4 12.5l1.4 1.4L8 11.3M4 18.5l1.4 1.4L8 17.3M11.5 6.5H20M11.5 12.5H20M11.5 18.5H20"/>',
+  brief:'<circle cx="12" cy="13" r="4"/><path d="M12 4v2.5M4.5 13H3M21 13h-1.5M6.5 7.5 5.4 6.4M17.5 7.5l1.1-1.1M4 20h16"/>',
+  setup:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   ops:'<path d="M4 9.5 5.5 5h13L20 9.5"/><path d="M4 9.5h16v1a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0z"/><path d="M5.5 12.5V20h13v-7.5"/><path d="M10 20v-4.5h4V20"/>',
   collapse:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9 4.5v15M15 10l-2 2 2 2"/>',
   expand:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9 4.5v15M13 10l2 2-2 2"/>',
@@ -2229,6 +2256,7 @@ const ICON={
 ICON.motivate=ICON.stars; ICON.comp=ICON.perf; ICON.hr=ICON.people; ICON.cpk=ICON.tasks; ICON.chome=ICON.home; ICON.cchat=ICON.msgs; ICON.ctasks=ICON.tasks;
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]||''}</svg>`;
 const MORE_ITEMS=[
+  ['checks','Checklists','Opening, mid-shift and closing, line by line'],['brief','Morning brief','Yesterday at each store'],['setup','Setup','What’s on, and the switches'],
   ['cpk','CPK walkthroughs','Clean, Pretty, Kind visits and follow-ups'],
   ['motivate','Motivational messages','Random pick-me-ups during shifts'],
   ['schedule','My schedule','Upcoming shifts from Homebase'],
@@ -2247,7 +2275,7 @@ const MORE_GROUPS=[
   ['g-sched','My Schedule','schedule','Your shifts and the store calendar',['schedule','calendar']],
   ['g-train','Training','training','Modules, lessons and sign-offs',['training']],
   ['g-perf','Performance','perf','Your progress, team, Gold Stars and store competition',['perf','team','stars','comp']],
-  ['g-ops','Store Operations','ops','Prep, shift reports, work orders, commissary and forms',['prep','reports','cpk','workorders','comm','cchat','ctasks','forms']],
+  ['g-ops','Store Operations','ops','Checklists, prep, shift reports, work orders and forms',['checks','brief','prep','reports','cpk','workorders','comm','cchat','ctasks','forms']],
   ['g-team','People & HR','people','People, personnel files, write-ups, attendance and audit log',['people','hr','writeups','attendance','audit']],
   ['g-new','What’s New','updates','Every update to the app',['updates']],
   ['g-set','Settings & Profile','gear','Photo, phone, notifications and sign out',[]]];
@@ -2336,9 +2364,11 @@ async function loadTasks(){
   const seq=++tSeq, d=bizNow().date, jobs=[];
   jobs.push(can('prep.record')&&PREP_STORES.includes(store)?sb.from('prep_entries').select('id,shift').eq('store',store).eq('business_date',d):null);
   jobs.push(can('reports.submit')?sb.rpc('report_duty'):null);   // only the scheduled AM/PM manager has the report on their list
-  const [a,b]=await Promise.all(jobs.map(j=>j?j.then(r=>r,()=>({error:true})):Promise.resolve(null)));
+  jobs.push(sb.rpc('closed_stores',{p_date:d}));
+  const [a,b,c]=await Promise.all(jobs.map(j=>j?j.then(r=>r,()=>({error:true})):Promise.resolve(null)));
   if(seq!==tSeq)return;
   tdata={prep:a&&!a.error?a.data||[]:null,report:null};
+  if(c&&!c.error)closedOn={date:d,stores:Object.fromEntries((c.data||[]).map(x=>[x.store,x.why]))};
   if(b&&!b.error){const seen={};tdata.report=[];(b.data||[]).forEach(x=>{const k=x.store+'|'+x.shift;if(seen[k]){seen[k].submitted=seen[k].submitted||x.submitted;if(x.end_at>seen[k].end_at)seen[k].end_at=x.end_at;return}seen[k]={...x};tdata.report.push(seen[k])})}
   await Promise.all([loadMyTasks(seq),loadStoreProgress()]);
   if(seq!==tSeq)return;
@@ -2346,13 +2376,15 @@ async function loadTasks(){
 }
 function taskList(){
   if(!profile||!me)return [];
-  const out=[], b=bizNow(), sh=b.shift;
+  const out=[], b=bizNow(), sh=b.shift, shut=!!closedWhy(store);
+  if(holidayName(b.date))return [];   // every store is closed: nothing to do today
   (typeof fmMine!=='undefined'?fmMine:[]).filter(fmPending).forEach(f=>out.push({label:`Answer: ${f.title}`,sub:fmDue(f)||'From '+(f.created_name||'management'),tab:'forms'}));
   (typeof tkMine!=='undefined'?tkMine:[]).forEach(t=>out.push({label:t.title,sub:tkSub(t),done:!!t.done_id,tab:'tasks',assigned:true,overdue:t.overdue}));
-  if(tdata.prep&&store){const done=tdata.prep.some(x=>x.shift===sh);out.push({label:`Record ${sh} prep`,sub:store,done,tab:'prep'})}
+  {const a=acMine(); if(a.length)out.push({label:a.length===1?a[0].title:`${a.length} checklist lines are yours`,sub:a.some(acLate)?`${a.filter(acLate).length} late`:'Next by '+prettyTime(a[0].due_at),tab:'checks',overdue:a.some(acLate)})}
+  if(tdata.prep&&store&&!shut){const done=tdata.prep.some(x=>x.shift===sh);out.push({label:`Record ${sh} prep`,sub:store,done,tab:'prep'})}
   (tdata.report||[]).forEach(x=>out.push({label:`Submit the ${x.shift} shift report`,sub:`You’re the ${x.shift} manager at ${x.store} · before ${prettyTime(x.end_at)}`,done:!!x.submitted,tab:'reports',rpStore:x.store,rpShift:x.shift}));
   const ho=(typeof rpOpen!=='undefined'?rpOpen:[]).filter(r=>!store||r.store===store).length;
-  if(ho)out.push({label:`Follow up on ${ho} handoff${ho>1?'s':''}`,sub:'From earlier shift reports',tab:'reports'});
+  if(ho&&!shut)out.push({label:`Follow up on ${ho} handoff${ho>1?'s':''}`,sub:'From earlier shift reports',tab:'reports'});
   if(can('workorders.manage')){const n=(typeof woRows!=='undefined'?woRows:[]).filter(w=>w.status==='Submitted').length;if(n)out.push({label:`Review ${n} new work order${n>1?'s':''}`,sub:(woRows.some(w=>w.status==='Submitted'&&w.priority==='Urgent')?'Includes urgent':'All your stores'),tab:'workorders'})}
   const myWu=(typeof wuRows!=='undefined'?wuRows:[]);
   const ack=myWu.filter(w=>w.employee_id===me.id&&w.status==='issued').length;
@@ -2369,10 +2401,10 @@ function taskList(){
 }
 const taskRow=x=>`<button type="button" class="task ${x.done?'done':''}" data-go="${x.tab}"${x.rpStore?` data-rpstore="${esc(x.rpStore)}" data-rpshift="${esc(x.rpShift)}"`:''}><span class="tbox" aria-hidden="true">${x.done?'✓':''}</span><span class="tl"><b>${esc(x.label)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}</span><span class="chev" aria-hidden="true">›</span></button>`;
 function renderTasks(){
-  const list=taskList(), open=list.filter(x=>!x.done).length;
-  $('#taskHead').textContent=open?`${open} thing${open>1?'s':''} to do today`:'You’re all set for today';
+  const list=taskList(), open=list.filter(x=>!x.done).length, shut=closedWhy(store);
+  $('#taskHead').textContent=shut&&!open?`Closed today · ${shut}`:open?`${open} thing${open>1?'s':''} to do today`:'You’re all set for today';
   const auto=list.filter(x=>!x.assigned);
-  $('#taskList').innerHTML=auto.length?auto.map(taskRow).join(''):(tkMine.length?'':'<p class="empty">Nothing on your list right now. Nice work!</p>');
+  $('#taskList').innerHTML=auto.length?auto.map(taskRow).join(''):(tkMine.length?'':`<p class="empty">${shut?esc(closedMsg(store,shut)):'Nothing on your list right now. Nice work!'}</p>`);
   $('#tkAutoHead').hidden=!(tkMine.length&&auto.length); $('#tkAutoHint').hidden=!auto.length;
   renderMyTasks();
   if(tab==='home')renderHome();
@@ -2387,20 +2419,20 @@ function renderKpis(){
   const dm=+($('#msgCount').hidden?0:$('#msgCount').textContent)||0;
   const cards=[];
   if(isLeadUp()){
-    const sp=spData&&spData.store===st?spData:null, left=sp?sp.today_total-sp.today_done:null;
-    cards.push(k('Tasks today',sp?`${left}<small> left</small>`:'–',sp?(sp.today_total?`${sp.today_done} of ${sp.today_total} done`:'Nothing due'):'No task data yet','tasks',left?'warn':''));
+    const sp=spData&&spData.store===st?spData:null, shut=closedWhy(st), left=shut?0:sp?sp.today_total-sp.today_done:null;
+    cards.push(k('Tasks today',sp||shut?`${left}<small> left</small>`:'–',shut?'Closed today':sp?(sp.today_total?`${sp.today_done} of ${sp.today_total} done`:'Nothing due'):'No task data yet','tasks',left?'warn':''));
     cards.push(k('On shift now',String(onNow.length),onNow.length?esc(onNow.slice(0,2).map(x=>(x.employee_name||'').split(' ')[0]).join(', '))+(onNow.length>2?` +${onNow.length-2}`:''):'From Homebase','schedule'));
     if(can('workorders.submit')||can('workorders.manage')){const open=(woRows||[]).filter(w=>w.store===st&&w.status!=='Resolved'), urg=open.filter(w=>w.priority==='Urgent').length;
       cards.push(k('Open work orders',String(open.length),urg?`${urg} urgent`:open.length?'None urgent':'All clear','workorders',urg?'bad':''))}
     if(can('reports.submit')||can('reports.review')){const td=(rpRows||[]).filter(r=>r.store===st&&r.business_date===today), has=sh=>td.some(r=>r.shift===sh);
       const ho=(rpOpen||[]).filter(r=>r.store===st).length;
-      cards.push(k('Shift reports',`${td.length}<small> / 2</small>`,`AM ${has('AM')?'in':'due'} · PM ${has('PM')?'in':'due'}${ho?` · ${ho} handoff${ho>1?'s':''}`:''}`,'reports',ho?'warn':''))}
+      cards.push(k('Shift reports',shut?String(td.length):`${td.length}<small> / 2</small>`,`${shut?'Closed today':`AM ${has('AM')?'in':'due'} · PM ${has('PM')?'in':'due'}`}${ho?` · ${ho} handoff${ho>1?'s':''}`:''}`,'reports',ho?'warn':''))}
     cards.push(k('Unread messages',String(dm),dm?'Waiting on you':'All caught up','msgs',dm?'warn':''));
   }else{
     const open=taskList().filter(x=>!x.done);
     const nx=(shiftsMine||[]).filter(x=>new Date(x.end_at)>now).sort((a,b)=>a.start_at<b.start_at?-1:1)[0];
     const myS=(typeof stars!=='undefined'?stars:[]).filter(x=>x.employee_id===me.id&&monthOf(x.created_at)===today.slice(0,7)).length;
-    cards.push(k('My tasks',String(open.length),open.length?'Still to do today':'All done','tasks',open.length?'warn':''));
+    cards.push(k('My tasks',String(open.length),open.length?'Still to do today':closedWhy(st)?'Closed today':'All done','tasks',open.length?'warn':''));
     cards.push(k('Next shift',nx?esc(new Date(nx.start_at).toLocaleDateString('en-US',{timeZone:TZ,weekday:'short'})):'–',nx?esc(prettyTime(nx.start_at)+' – '+prettyTime(nx.end_at)):'None scheduled','schedule'));
     cards.push(k('Gold Stars',String(myS),'This month','stars'));
     cards.push(k('Messages',String(dm),dm?'Unread':'All caught up','msgs',dm?'warn':''));
@@ -2415,14 +2447,15 @@ function renderHome(){
   {const hk=$('#homeCpk'), ok=can('cpk.walk'); hk.hidden=!ok; if(ok)hk.innerHTML=`${svg('tasks')}<span><b>New CPK walkthrough</b><small>Clean, Pretty, Kind check of a shift</small></span>`;}
   {const hc=$('#homeComm'), ok=can('commissary.request')&&!can('commissary.work')&&['Baton Rouge','Prairieville'].includes(store);
    hc.hidden=!ok; if(ok)hc.innerHTML=`${svg('comm')}<span><b>Request from commissary</b><small>Order product for ${esc(store)}</small></span>`;}
+  acHome();
   const l=local(), h=l.hour, first=(profile.full_name||'').split(' ')[0]||'there';
   $('#hiText').textContent=`${h<12&&h>=CUTOFF?'Good morning':h<17&&h>=12?'Good afternoon':'Good evening'}, ${first}`;
   $('#hiDate').textContent=new Date().toLocaleDateString('en-US',{timeZone:TZ,weekday:'long',month:'long',day:'numeric',year:'numeric'});
   const doy=Math.floor((Date.UTC(...l.date.split('-').map((v,i)=>i===1?v-1:+v))-Date.UTC(+l.date.slice(0,4),0,0))/864e5);
   $('#hiLine').textContent=LINES[doy%LINES.length];
   const list=taskList(), open=list.filter(x=>!x.done);
-  $('#homeTasks').innerHTML=list.length?list.slice(0,4).map(taskRow).join('')+(list.length>4?`<button type="button" class="link" data-go="tasks">See all ${list.length}</button>`:''):'<p class="hint">Nothing on your list right now.</p>';
-  $('#homeTaskHead').textContent=(isLeadUp()?'Priorities':'Today')+(open.length?` · ${open.length} open`:' · all clear');
+  $('#homeTasks').innerHTML=list.length?list.slice(0,4).map(taskRow).join('')+(list.length>4?`<button type="button" class="link" data-go="tasks">See all ${list.length}</button>`:''):`<p class="hint">${closedWhy(store)?esc(closedMsg(store)):'Nothing on your list right now.'}</p>`;
+  $('#homeTaskHead').textContent=(isLeadUp()?'Priorities':'Today')+(open.length?` · ${open.length} open`:closedWhy(store)?' · closed':' · all clear');
   const myS=(typeof stars!=='undefined'?stars:[]).filter(x=>x.employee_id===me.id), seenS=ls.get(starSeenKey())||'';
   const freshS=myS.filter(x=>x.created_at>seenS), monthS=myS.filter(x=>monthOf(x.created_at)===l.date.slice(0,7)).length;
   const hs=$('#homeStar'); hs.hidden=!freshS.length&&!monthS;
@@ -2449,6 +2482,7 @@ function renderMore(){
       else rows.push(row(`data-grp="${g[0]}"`,g[2],g[1],g[3],bd))});
     if(['owner','gm'].includes(profile.role)&&can('opsreview.manage'))rows.unshift(row('data-act="review"','reports','Weekly Operations Review','Baton Rouge and Prairieville, Wednesday to Tuesday',0));
     else if(['lead_manager','shift_manager'].includes(profile.role))rows.push(row('data-act="review"','tasks','Corrective actions','Follow-ups assigned to you from the weekly review',0));
+    if(tabOK('setup'))rows.push(row('data-go="setup"','setup','Setup','What’s on, and the switches for checklists, alerts and access',0));
     if(profile.role==='owner')rows.unshift(row('data-act="command"','ops','Command Center','All stores, what needs you, and weekly profit',0));
     $('#moreList').innerHTML=rows.join(''); return;
   }
@@ -2583,8 +2617,8 @@ $('#shRefresh').addEventListener('click',async()=>{
 });
 // ---------- Assigned tasks ----------
 const TK_BUCKET='task-photos', DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], DAYL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-const ROLE_PL={crew:'Crew',shift_manager:'Shift Managers',lead_manager:'Lead Managers',gm:'General Managers'};
-let tkMine=[], tkAll=[], tkPeople=[], tkState={}, tkForm=null, tkSaving=false, tkAllSeq=0;
+const ROLE_PL={crew:'Crew',shift_manager:'Shift Managers',lead_manager:'Assistant Managers',gm:'General Managers'};
+let tkMine=[], tkAll=[], tkPeople=[], tkState={}, tkForm=null, tkSaving=false, tkAllSeq=0, tkAllShut={};
 const tkWho=t=>t.assign_type==='person'?(t.assignee_name||'Someone'):t.assign_type==='role'?`${ROLE_PL[t.assignee_role]||t.assignee_role} · ${t.store}`:`Everyone · ${t.store}`;
 const tkWhen=t=>t.repeat==='once'?`Due ${prettyDate(t.start_date)}`:t.repeat==='daily'?'Every day':t.repeat==='weekly'?`Every ${DAYL[new Date(t.start_date+'T12:00').getDay()]}`:(t.weekdays||[]).map(d=>DAYN[d]).join(', ');
 const tkTime=t=>t.due_time?'by '+new Date('2000-01-01T'+t.due_time).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';
@@ -2602,13 +2636,13 @@ function renderStoreProgress(){
     return `<div class="prog${total&&left===0?' full':''}"><div class="pl"><span>${label}</span><small>${total?(left?`${done} of ${total} done · ${left} left`:`All ${total} done ✓`):'Nothing due'}</small></div><div class="bar" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><i style="width:${pct}%"></i></div></div>`};
   const html=row('Today',d.today_done,d.today_total)+row('This week',d.week_done,d.week_total);
   $('#spHead').textContent=$('#spHomeHead').textContent=`Store progress · ${d.store}`;
-  $('#spBody').innerHTML=html+'<p class="hint" style="margin:0">Every task at the store, done by anyone. The week runs Monday to Sunday.</p>'; $('#spHomeBody').innerHTML=html;
+  $('#spBody').innerHTML=html+'<p class="hint" style="margin:0">Every task at the store, done by anyone. The week runs Wednesday to Tuesday.</p>'; $('#spHomeBody').innerHTML=html;
 }
 async function loadMyTasks(seq){
   if(!profile||profile.status!=='active')return;
   const r=await sb.rpc('tasks_for',{p_date:bizNow().date,p_all:false}).then(x=>x,()=>({error:true}));
   if(seq!==undefined&&seq!==tSeq)return;
-  if(!r.error)tkMine=r.data||[];
+  if(!r.error)tkMine=holidayName(bizNow().date)?[]:r.data||[];
 }
 function renderMyTasks(){
   $('#tkMineWrap').hidden=!tkMine.length;
@@ -2651,12 +2685,14 @@ function tkPaint(){
   const ty=segVal('tkType'), rp=segVal('tkRepeat');
   $('#tkPersonWrap').hidden=ty!=='person'; $('#tkRoleWrap').hidden=ty!=='role'; $('#tkDaysWrap').hidden=rp!=='weekdays';
   $('#tkDateLbl').textContent=rp==='once'?'Due date':'Starting';
+  const hol=$('#tkDate').value?holidayName($('#tkDate').value):''; $('#tkDateHol').hidden=!hol;
+  $('#tkDateHol').textContent=hol?`Stores are closed on ${hol}. ${rp==='once'?'This will move to the next open day.':'This will start the next time it falls on an open day.'}`:'';
   const st=$('#tkStore').value, cur=$('#tkPerson').value;
   $('#tkPerson').innerHTML=opts([['','Pick someone'],...tkPeople.filter(p=>p.id!==me.id&&(p.stores||[]).includes(st)).map(p=>[p.id,`${p.full_name} · ${ROLE_NAMES[p.role]||p.role}`])],cur);
 }
 ['tkType','tkRepeat'].forEach(id=>$('#'+id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;segSet(id,b.dataset.v);tkPaint()}));
 $('#tkDays').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');$('#tkDaysErr').hidden=true});
-$('#tkStore').addEventListener('change',tkPaint);
+$('#tkStore').addEventListener('change',tkPaint); $('#tkDate').addEventListener('change',tkPaint);
 $('#tkNew').addEventListener('click',async()=>{
   $('#tkOk').hidden=true; $('#tkNew').hidden=true; $('#tkForm').hidden=false; tkForm={id:uuid()};
   const st=myStores(); $('#tkStore').innerHTML=opts(st.map(x=>[x,x]),st.includes(store)?store:st[0]); lockStore($('#tkStore'));
@@ -2689,8 +2725,8 @@ async function loadAllTasks(){
   if(!can('tasks.assign'))return;
   const st=myStores(); if($('#tkfStore').options.length!==st.length)$('#tkfStore').innerHTML=opts(st.map(x=>[x,x]),st.includes(store)?store:st[0]); lockStore($('#tkfStore'));
   if(!$('#tkfDate').value)$('#tkfDate').value=bizNow().date;
-  const seq=++tkAllSeq, r=await sb.rpc('tasks_for',{p_date:$('#tkfDate').value,p_all:true}).then(x=>x,()=>({error:true}));
-  if(seq!==tkAllSeq)return; if(!r.error)tkAll=r.data||[]; renderAllTasks();
+  const day=$('#tkfDate').value, seq=++tkAllSeq, [r,c]=await Promise.all([sb.rpc('tasks_for',{p_date:day,p_all:true}),sb.rpc('closed_stores',{p_date:day})].map(j=>j.then(x=>x,()=>({error:true}))));
+  if(seq!==tkAllSeq)return; const hol=holidayName(day); tkAllShut=hol?Object.fromEntries(STORES.map(x=>[x,hol])):Object.fromEntries((c.error?[]:c.data||[]).map(x=>[x.store,'no one is scheduled'])); if(!r.error)tkAll=r.data||[]; renderAllTasks();
 }
 function renderAllTasks(){
   const rows=tkAll.filter(t=>t.store===$('#tkfStore').value), done=rows.filter(t=>t.done_id).length, od=rows.filter(t=>t.overdue&&!t.done_id).length;
@@ -2699,7 +2735,7 @@ function renderAllTasks(){
     <b>${t.overdue&&!t.done_id?'<span class="tkflag">OVERDUE</span>':''}${esc(t.title)}</b><small>${esc(tkWho(t))} · ${esc(tkWhen(t))}${tkTime(t)?' · '+esc(tkTime(t)):''}${t.needs_photo?' · photo required':''}</small>
     ${t.done_id?`<div class="tkok">✓ Done by ${esc(t.done_name)} at ${esc(prettyTime(t.done_at))}</div>${t.photo_path?`<button type="button" class="link" data-tkpic="${esc(t.photo_path)}">See photo</button>`:''}`:`<small style="margin-top:8px">${t.overdue?'Not done yet':'Not done yet'}</small>`}
     <div class="tkact">${t.done_id?`<button type="button" class="ghost" data-tkundo2="${t.done_id}">Mark not done</button>`:''}<button type="button" class="ghost" data-tkstop="${t.id}">${t.repeat==='once'?'Remove':'Stop repeating'}</button></div></div>`).join('')
-    :'<p class="empty">No tasks for this store that day.</p>';
+    :`<p class="empty">${tkAllShut[$('#tkfStore').value]?`Closed that day (${esc(tkAllShut[$('#tkfStore').value])}). No tasks are due.`:'No tasks for this store that day.'}</p>`;
 }
 $('#tkfStore').addEventListener('change',renderAllTasks); $('#tkfDate').addEventListener('change',loadAllTasks);
 $('#tkAll').addEventListener('click',async e=>{
@@ -2725,7 +2761,7 @@ async function phSave(inp,B,btn){
 $('#phHomeSave').addEventListener('click',()=>phSave('#phHome','#phHomeB','#phHomeSave'));
 $('#phMoreSave').addEventListener('click',()=>phSave('#phMore','#phMoreB','#phMoreSave'));
 // ---------- Forms, surveys and polls ----------
-let fmMine=[], fmSent=[], fmOpen=null, fmAns={}, fmSubmitting=false, fmBuildId=null, fmSending=false, fmPeople=[], fbQ=[];
+let fmMine=[], fmSent=[], fmOpen=null, fmAns={}, fmSubmitting=false, fmBuildId=null, fmSending=false, fmPeople=[], fbQ=[], fmEditId=null, fmLock=null, fmEditForm=null;
 const KIND={poll:'Poll',survey:'Survey',form:'Form'};
 const QTYPES=[['choice','Pick one'],['multi','Pick any'],['yesno','Yes / No'],['rating','1 to 5 rating'],['short','Short answer'],['long','Long answer']];
 const fmLate=f=>f.deadline&&new Date(f.deadline)<new Date();
@@ -2738,7 +2774,7 @@ async function loadForms(){
   const n=fmMine.filter(fmPending).length; $('#fmCount').textContent=n; $('#fmCount').hidden=!n;
   if(tab==='forms')renderFormsList(); syncNav(); if(tab==='home')renderHome(); if(tab==='tasks')renderTasks(); if(tab==='more')renderMore();
 }
-function fmShowList(){fmOpen=null;$('#fmFill').hidden=true;$('#fmRes').hidden=true;$('#fmListWrap').hidden=false;$('#fmSendWrap').hidden=!can('forms.send');renderFormsList()}
+function fmShowList(){fmOpen=null;if(fmEditId){fbReset();fbEditMode(null);$('#fmBuild').hidden=true;$('#fmNew').hidden=false;fmBuildId=null}$('#fmFill').hidden=true;$('#fmRes').hidden=true;$('#fmListWrap').hidden=false;$('#fmSendWrap').hidden=!can('forms.send');renderFormsList()}
 function renderFormsList(){
   if(fmOpen)return;
   const card=f=>`<button type="button" class="task" data-fm="${f.id}"><span class="tbox" aria-hidden="true">${f.answered_at?'✓':''}</span><span class="tl"><b>${esc(f.title)}</b><small>${esc(KIND[f.kind])} · ${f.answered_at?'Answered '+esc(when(f.answered_at)):f.closed?'Closed':fmLate(f)?'Deadline passed':esc(fmDue(f)||'No deadline')}</small></span><span class="chev" aria-hidden="true">›</span></button>`;
@@ -2799,11 +2835,13 @@ function fbPaint(){
   $('#fbAnonWrap').hidden=k==='form'; $('#fbShowWrap').hidden=k!=='poll'; $('#fbAddQ').hidden=k==='poll'&&fbQ.length>=1;
   $('#fbStoreWrap').hidden=!['store','role'].includes(a); $('#fbRoleWrap').hidden=a!=='role'; $('#fbPeopleWrap').hidden=a!=='people';
   $('#fbQs').innerHTML=fbQ.map((q,i)=>`<div class="qb" data-qi="${i}"><label class="f" style="margin-top:0">Question ${k==='poll'?'':i+1}</label><input data-ql value="${esc(q.label)}" maxlength="200" placeholder="${k==='poll'?'e.g. Which day works for the team meeting?':'Type the question'}">
-    <div class="row2"><div><label class="f">Answer type</label><select data-qtype ${k==='poll'?'disabled':''}>${opts(QTYPES,q.type)}</select></div><label class="check"><input type="checkbox" data-qreq${q.required?' checked':''}> Required</label></div>
-    ${['choice','multi'].includes(q.type)?`<label class="f">Choices (one per line)</label><textarea data-qopts rows="3" placeholder="Option 1&#10;Option 2">${esc((q.options||[]).join('\n'))}</textarea>`:''}
-    ${k==='poll'?'':`<button type="button" class="link" data-qdel>Remove question</button>`}</div>`).join('');
+    <div class="row2"><div><label class="f">Answer type</label><select data-qtype ${k==='poll'||fmLock?.[q.id]?'disabled':''}>${opts(QTYPES,q.type)}</select></div><label class="check"><input type="checkbox" data-qreq${q.required?' checked':''}> Required</label></div>
+    ${['choice','multi'].includes(q.type)?`<label class="f">Choices (one per line)</label><textarea data-qopts rows="3" placeholder="Option 1&#10;Option 2">${esc((q.options||[]).join('\n'))}</textarea>${fmLock?.[q.id]?'<p class="hint" style="margin:4px 0 0">People already answered, so you can add choices but not remove or rename them.</p>':''}`:''}
+    ${k==='poll'||fmLock?.[q.id]?'':`<button type="button" class="link" data-qdel>Remove question</button>`}</div>`).join('');
+  $$('#fbKind button').forEach(b=>b.disabled=!!fmEditId);
+  $('#fbAnon').disabled=!!(fmEditForm&&fmEditForm.responded&&fmEditForm.anonymous);
 }
-['fbKind','fbAud'].forEach(id=>$('#'+id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;segSet(id,b.dataset.v);if(id==='fbKind'&&b.dataset.v==='poll'){fbQ=fbQ.slice(0,1);if(!fbQ.length)fbQ=[{id:'q1',type:'choice',label:'',required:true,options:[]}];fbQ[0].type='choice';fbQ[0].required=true}fbPaint()}));
+['fbKind','fbAud'].forEach(id=>$('#'+id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||(id==='fbKind'&&fmEditId))return;segSet(id,b.dataset.v);if(id==='fbKind'&&b.dataset.v==='poll'){fbQ=fbQ.slice(0,1);if(!fbQ.length)fbQ=[{id:'q1',type:'choice',label:'',required:true,options:[]}];fbQ[0].type='choice';fbQ[0].required=true}fbPaint()}));
 $('#fbQs').addEventListener('input',e=>{const d=e.target.closest('[data-qi]');if(!d)return;const q=fbQ[+d.dataset.qi];
   if(e.target.matches('[data-ql]'))q.label=e.target.value; if(e.target.matches('[data-qopts]'))q.options=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean);
   if(e.target.matches('[data-qreq]'))q.required=e.target.checked; if(e.target.matches('[data-qtype]')){q.type=e.target.value;fbPaint()}});
@@ -2813,14 +2851,42 @@ $('#fbAddQ').addEventListener('click',()=>{fbQ.push({id:'q'+(Date.now()%1e7)+fbQ
 $('#fmNew').addEventListener('click',async()=>{
   $('#fmOk').hidden=true; $('#fmNew').hidden=true; $('#fmBuild').hidden=false; fmBuildId=uuid();
   fbQ=[{id:'q1',type:'choice',label:'',required:true,options:[]}]; segSet('fbKind','poll'); segSet('fbAud','everyone');
+  fbEditMode(null);
   $('#fbStore').innerHTML=opts(STORES.map(x=>[x,x]),store||STORES[0]);
-  const r=await sb.rpc('task_people').then(x=>x,()=>({error:true}));
-  const ppl=!r.error&&r.data?r.data:(typeof staff!=='undefined'?staff:[]);
-  $('#fbPeople').innerHTML=ppl.filter(p=>p.id!==me.id).map(p=>`<label class="check"><input type="checkbox" data-fbp="${esc(p.id)}"> ${esc(p.full_name)}</label>`).join('')||'<p class="hint">No one yet.</p>';
+  await fbLoadPeople([]);
   fbPaint(); $('#fbTitle').focus();
 });
+async function fbLoadPeople(sel){
+  const r=await sb.rpc('task_people').then(x=>x,()=>({error:true}));
+  const ppl=!r.error&&r.data?r.data:(typeof staff!=='undefined'?staff:[]);
+  $('#fbPeople').innerHTML=ppl.filter(p=>p.id!==me.id).map(p=>`<label class="check"><input type="checkbox" data-fbp="${esc(p.id)}"${sel.includes(p.id)?' checked':''}> ${esc(p.full_name)}</label>`).join('')||'<p class="hint">No one yet.</p>';
+}
+// Edit mode: f is the form from form_for_edit, or null for a new one
+function fbEditMode(f){
+  fmEditForm=f; fmEditId=f?f.id:null;
+  fmLock=f&&f.responded?Object.fromEntries(f.questions.map(q=>[q.id,q.options||[]])):null;
+  $('#fbHead').textContent=f?`Edit ${KIND[f.kind].toLowerCase()}`:'New';
+  $('#fbEditNote').hidden=!f; if(f)$('#fbEditNote').textContent=f.responded?`${f.responded} ${f.responded===1?'person has':'people have'} answered. Their answers stay as they are. Saving doesn’t send a new notification.`:'No one has answered yet. Saving doesn’t send a new notification.';
+  $('#fbSend').textContent=f?'Save changes':'Send';
+  $('#fmSentWrap').hidden=!!f;
+}
+const dtLocal=iso=>{if(!iso)return '';const d=new Date(iso),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
+async function fmEdit(id){
+  const {data:f,error}=await sb.rpc('form_for_edit',{p_form:id}).then(x=>x,()=>({error:true}));
+  if(error||!f){banner($('#fmResFail'),error&&error.code==='PGRST202'?'Editing isn’t set up yet. Run forms_edit.sql in Supabase, then try again.':'Couldn’t open this for editing. Check your connection and try again.','bad');return}
+  $('#fmRes').hidden=true; $('#fmListWrap').hidden=true; $('#fmSendWrap').hidden=false; $('#fmOk').hidden=true; $('#fmNew').hidden=true; $('#fmBuild').hidden=false; $('#fbFail').hidden=true;
+  fbEditMode(f); fmBuildId=f.id;
+  $('#fbTitle').value=f.title; $('#fbDesc').value=f.description||''; $('#fbDeadline').value=dtLocal(f.deadline);
+  $('#fbAnon').checked=!!f.anonymous; $('#fbShow').checked=!!f.show_results;
+  fbQ=f.questions.map(q=>({id:q.id,type:q.type,label:q.label,required:!!q.required,options:[...(q.options||[])]}));
+  segSet('fbKind',f.kind); segSet('fbAud',f.audience);
+  $('#fbStore').innerHTML=opts(STORES.map(x=>[x,x]),f.store||store||STORES[0]);
+  if(f.role)$('#fbRole').value=f.role;
+  await fbLoadPeople(f.people||[]);
+  fbPaint(); window.scrollTo(0,0);
+}
 function fbReset(){$('#fbTitle').value='';$('#fbDesc').value='';$('#fbDeadline').value='';$('#fbAnon').checked=false;$('#fbShow').checked=true;$('#fbFail').hidden=true;fbQ=[]}
-$('#fbCancel').addEventListener('click',()=>{$('#fmBuild').hidden=true;$('#fmNew').hidden=false;fbReset();fmBuildId=null});
+$('#fbCancel').addEventListener('click',()=>{const ed=fmEditId;$('#fmBuild').hidden=true;$('#fmNew').hidden=false;fbReset();fmBuildId=null;fbEditMode(null);if(ed){$('#fmSendWrap').hidden=true;fmResults(ed)}});
 $('#fbSend').addEventListener('click',async()=>{
   if(fmSending||!fmBuildId)return;
   const k=segVal('fbKind'), a=segVal('fbAud'), title=$('#fbTitle').value.trim()||(k==='poll'&&fbQ[0]?.label.trim())||'';
@@ -2828,20 +2894,29 @@ $('#fbSend').addEventListener('click',async()=>{
   const bad=m=>banner($('#fbFail'),m,'bad');
   if(!title)return bad('Add a title.');
   if(!fbQ.length)return bad('Add at least one question.');
-  for(const q of fbQ){if(!q.label.trim())return bad('Every question needs a question.');if(['choice','multi'].includes(q.type)&&(q.options||[]).length<2)return bad(`Give "${q.label}" at least two choices.`)}
+  for(const q of fbQ){if(!q.label.trim())return bad('Every question needs a question.');if(['choice','multi'].includes(q.type)&&(q.options||[]).length<2)return bad(`Give "${q.label}" at least two choices.`);
+    const gone=fmLock?.[q.id]?.filter(o=>!(q.options||[]).includes(o))||[];if(['choice','multi'].includes(q.type)&&gone.length)return bad(`People already picked from "${q.label}", so "${gone[0]}" can’t be removed or renamed. You can add new choices.`)}
   if(a==='people'&&!people.length)return bad('Pick at least one person.');
   const dl=$('#fbDeadline').value?new Date($('#fbDeadline').value):null;
-  if(dl&&dl<new Date())return bad('The deadline has already passed.');
-  fmSending=true; const b=$('#fbSend'); b.disabled=true; b.textContent='Sending…'; $('#fbFail').hidden=true;
-  try{const {error}=await withTimeout(sb.rpc('create_form',{p_id:fmBuildId,p_kind:k,p_title:title,p_description:$('#fbDesc').value.trim(),
+  const ed=fmEditId, same=!!(ed&&dl&&fmEditForm.deadline&&Math.abs(dl-new Date(fmEditForm.deadline))<60000);
+  if(dl&&dl<new Date()&&!same)return bad('The deadline has already passed.');
+  fmSending=true; const b=$('#fbSend'); b.disabled=true; b.textContent=ed?'Saving…':'Sending…'; $('#fbFail').hidden=true;
+  try{if(ed){const {error}=await withTimeout(sb.rpc('update_form',{p_form:ed,p_title:title,p_description:$('#fbDesc').value.trim(),
+      p_questions:fbQ.map(q=>({id:q.id,type:q.type,label:q.label.trim(),required:!!q.required,options:['choice','multi'].includes(q.type)?q.options:[]})),
+      p_audience:a,p_store:['store','role'].includes(a)?$('#fbStore').value:null,p_role:a==='role'?$('#fbRole').value:null,p_people:a==='people'?people:[],
+      p_deadline:same?fmEditForm.deadline:dl?dl.toISOString():null,p_anonymous:$('#fbAnon').checked,p_show_results:$('#fbShow').checked}),20000);
+    if(error)throw error;
+    $('#fmBuild').hidden=true; $('#fmNew').hidden=false; fbReset(); fmBuildId=null; fbEditMode(null); $('#fmSendWrap').hidden=true;
+    await fmResults(ed); banner($('#fmResFail'),'✓ Changes saved.','good'); loadForms(); return}
+    const {error}=await withTimeout(sb.rpc('create_form',{p_id:fmBuildId,p_kind:k,p_title:title,p_description:$('#fbDesc').value.trim(),
       p_questions:fbQ.map(q=>({id:q.id,type:q.type,label:q.label.trim(),required:!!q.required,options:['choice','multi'].includes(q.type)?q.options:[]})),
       p_audience:a,p_store:['store','role'].includes(a)?$('#fbStore').value:null,p_role:a==='role'?$('#fbRole').value:null,p_people:a==='people'?people:[],
       p_deadline:dl?dl.toISOString():null,p_anonymous:$('#fbAnon').checked,p_show_results:$('#fbShow').checked}),20000);
     if(error)throw error;
     banner($('#fmOk'),`✓ ${KIND[k]} sent. Everyone it went to gets a notification.`,'good');
     $('#fmBuild').hidden=true; $('#fmNew').hidden=false; fbReset(); fmBuildId=null; loadForms();
-  }catch(err){bad('Not sent. '+(err&&err.message&&!/fetch|network|timed out/i.test(err.message)?err.message:'Check your connection and try again. Your form is still here.'))}
-  finally{fmSending=false;b.disabled=false;b.textContent='Send'}
+  }catch(err){bad((fmEditId?'Not saved. ':'Not sent. ')+(err&&err.code==='PGRST202'?'Editing isn’t set up yet. Run forms_edit.sql in Supabase.':err&&err.message&&!/fetch|network|timed out/i.test(err.message)?err.message:'Check your connection and try again. Your changes are still here.'))}
+  finally{fmSending=false;b.disabled=false;b.textContent=fmEditId?'Save changes':'Send'}
 });
 // results
 async function fmResults(id){
@@ -2859,10 +2934,13 @@ async function fmResults(id){
   const who=f.anonymous?'':`<section class="card"><h3 style="margin-top:0">Who answered</h3>${R.map(r=>`<div>✓ ${esc(r.name)} <small class="pe">· ${esc(when(r.at))}</small></div>`).join('')||'<p class="hint">No one yet.</p>'}
     <h3>Still waiting on</h3>${(data.waiting||[]).length?(data.waiting||[]).map(x=>`<div>${esc(x)}</div>`).join(''):'<p class="hint">Everyone has answered.</p>'}</section>`;
   $('#fmResBody').innerHTML=`<h2 style="margin:4px 0">${esc(f.title)}</h2><p class="hint" style="margin-top:0">${esc(KIND[f.kind])} · ${n} answered · ${data.waiting_count} waiting${f.deadline?' · '+esc(fmDue(f)):''}${f.anonymous?' · Anonymous':''}${f.closed?' · Closed':''}</p>
+    <div class="banner" id="fmResFail" hidden role="status"></div>
+    <button type="button" class="primary" id="fmEditBtn" data-id="${f.id}" style="width:100%;margin-bottom:10px">Edit</button>
     ${q}${who}<button type="button" class="ghost" id="fmClose" data-id="${f.id}" data-closed="${f.closed?1:0}" style="width:100%">${f.closed?'Reopen':'Close it now'}</button>`;
 }
 $('#fmResBack').addEventListener('click',()=>{fmShowList();loadForms();window.scrollTo(0,0)});
-$('#fmResBody').addEventListener('click',async e=>{const b=e.target.closest('#fmClose');if(!b)return;b.disabled=true;await sb.rpc('close_form',{p_form:b.dataset.id,p_closed:b.dataset.closed!=='1'}).then(x=>x,()=>0);fmResults(b.dataset.id)});
+$('#fmResBody').addEventListener('click',async e=>{const eb=e.target.closest('#fmEditBtn');if(eb){if(eb.disabled)return;eb.disabled=true;eb.textContent='Opening…';await fmEdit(eb.dataset.id);eb.disabled=false;eb.textContent='Edit';return}
+  const b=e.target.closest('#fmClose');if(!b)return;b.disabled=true;await sb.rpc('close_form',{p_form:b.dataset.id,p_closed:b.dataset.closed!=='1'}).then(x=>x,()=>0);fmResults(b.dataset.id)});
 // ---------- First-time welcome ----------
 let welI=0, welPages=[];
 const welKey=()=>`ab.welcome.${me.id}`;
@@ -2979,7 +3057,7 @@ document.addEventListener('click',e=>{
   starOpen({employee:b.dataset.star,store:b.dataset.sstore||'',report:b.dataset.sreport||null,wo:b.dataset.swo||null,label:b.dataset.slabel||''});
 },true);
 // ---------- store + tabs ----------
-function setStore(s){setTimeout(()=>{if(profile&&tab==='comm'&&typeof commLoad==='function')commLoad();if(profile&&tab==='cchat'&&typeof cchatLoad==='function')cchatLoad();if(profile&&tab==='attendance'&&typeof attLoad==='function')attLoad();if(typeof loadStoreProgress==='function'&&profile)loadStoreProgress();if(profile&&tab==='team'&&typeof tmLoad==='function')tmLoad();if(profile&&tab==='training'&&typeof trLoad==='function'&&!tr.detail)trLoad();if(profile&&typeof renderHomeCrew==='function'){renderHomeCrew();if(tab==='home'&&typeof renderSnap==='function')renderSnap();if(tab==='schedule')renderSchedule();if(tab==='writeups'&&typeof renderWriteups==='function')renderWriteups();if(tab==='msgs'&&typeof renderMsgs==='function'){if(typeof mcStore!=='undefined'&&mcStore&&mcStore!==store)mcStore=null;renderMsgs()}if(tab==='reports'&&typeof loadReports==='function')loadReports();if(tab==='workorders'&&typeof loadWorkOrders==='function')loadWorkOrders();if(tab==='stars'&&typeof loadStars==='function')loadStars();if(tab==='people'&&typeof renderPeople==='function')renderPeople();if(tab==='news'&&typeof renderNews==='function')renderNews();if(tab==='calendar'&&typeof renderCal==='function'){calSel=null;loadCal()}if(tab==='home'&&typeof loadHomeCal==='function')loadHomeCal();if(tab==='home'&&typeof renderHome==='function')renderHome();if(tab==='tasks'&&can('tasks.assign')&&typeof loadAllTasks==='function'){if($('#tkStore'))lockStore($('#tkStore'));loadAllTasks()}}},0);
+function setStore(s){setTimeout(()=>{if(profile&&typeof acLoad==='function')acLoad(true);if(profile&&tab==='comm'&&typeof commLoad==='function')commLoad();if(profile&&tab==='cchat'&&typeof cchatLoad==='function')cchatLoad();if(profile&&tab==='attendance'&&typeof attLoad==='function')attLoad();if(typeof loadStoreProgress==='function'&&profile)loadStoreProgress();if(profile&&tab==='team'&&typeof tmLoad==='function')tmLoad();if(profile&&tab==='training'&&typeof trLoad==='function'&&!tr.detail)trLoad();if(profile&&typeof renderHomeCrew==='function'){renderHomeCrew();if(tab==='home'&&typeof renderSnap==='function')renderSnap();if(tab==='schedule')renderSchedule();if(tab==='writeups'&&typeof renderWriteups==='function')renderWriteups();if(tab==='msgs'&&typeof renderMsgs==='function'){if(typeof mcStore!=='undefined'&&mcStore&&mcStore!==store)mcStore=null;renderMsgs()}if(tab==='reports'&&typeof loadReports==='function')loadReports();if(tab==='workorders'&&typeof loadWorkOrders==='function')loadWorkOrders();if(tab==='stars'&&typeof loadStars==='function')loadStars();if(tab==='people'&&typeof renderPeople==='function')renderPeople();if(tab==='news'&&typeof renderNews==='function')renderNews();if(tab==='calendar'&&typeof renderCal==='function'){calSel=null;loadCal()}if(tab==='home'&&typeof loadHomeCal==='function')loadHomeCal();if(tab==='home'&&typeof renderHome==='function')renderHome();if(tab==='tasks'&&can('tasks.assign')&&typeof loadAllTasks==='function'){if($('#tkStore'))lockStore($('#tkStore'));loadAllTasks()}}},0);
   if(profile&&!myStores().includes(s))s=myStores()[0]||null;
   store=STORES.includes(s)?s:null; ls.set('ab.store',store);
   document.documentElement.style.setProperty('--store',COLORS[store]||'#1a1817'); document.documentElement.style.setProperty('--store-ink',INKS[store]||'#fff');
@@ -3001,12 +3079,13 @@ function setTab(t){
   if(!tabOK(t))t='home';
   tab=t; if(!location.hash||/^#[a-z]+$/.test(location.hash))try{history.replaceState(null,'','#'+t)}catch{}
   $$('.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit'; $('#view-motivate').hidden=t!=='motivate'; $('#view-cpk').hidden=t!=='cpk'; $('#view-comp').hidden=t!=='comp'; $('#view-hr').hidden=t!=='hr'; $('#view-attendance').hidden=t!=='attendance'; ['chome','comm','cchat','ctasks'].forEach(k=>{$('#view-'+k).hidden=t!==k});
+  $('#view-prep').hidden=t!=='prep'; $('#view-saved').hidden=t!=='saved'; $('#view-people').hidden=t!=='people'; $('#view-writeups').hidden=t!=='writeups'; $('#view-audit').hidden=t!=='audit'; $('#view-motivate').hidden=t!=='motivate'; $('#view-cpk').hidden=t!=='cpk'; $('#view-comp').hidden=t!=='comp'; $('#view-hr').hidden=t!=='hr'; $('#view-attendance').hidden=t!=='attendance'; ['chome','comm','cchat','ctasks','checks','brief','setup'].forEach(k=>{$('#view-'+k).hidden=t!==k});
   $('#view-news').hidden=t!=='news'; $('#view-home').hidden=t!=='home'; $('#view-tasks').hidden=t!=='tasks'; $('#view-more').hidden=t!=='more'; $('#view-stars').hidden=t!=='stars'; $('#view-schedule').hidden=t!=='schedule'; $('#view-forms').hidden=t!=='forms'; $('#view-reports').hidden=t!=='reports'; $('#view-workorders').hidden=t!=='workorders'; $('#view-msgs').hidden=t!=='msgs'; $('#view-perf').hidden=t!=='perf'; $('#view-training').hidden=t!=='training'; $('#view-updates').hidden=t!=='updates'; $('#view-calendar').hidden=t!=='calendar'; $('#view-team').hidden=t!=='team';
-  if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='motivate')mvLoad(); if(t==='cpk')cpkLoad(); if(t==='comp')compLoad(); if(t==='hr')hrLoad(); if(t==='home'){renderHome();loadTasks()} if(t==='tasks'){renderTasks();loadTasks()} if(t==='more')renderMore(); if(t==='stars'){renderStars();ls.set(starSeenKey(),new Date().toISOString());$('#starCount').hidden=true;loadStars()} syncNav(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!can('workorders.submit')||!$('#woForm').hidden;loadWorkOrders()}
+  if(t==='saved')loadEntries(); if(t==='people')loadPeople(); if(t==='writeups')loadWriteups(); if(t==='audit')loadAudit(); if(t==='motivate')mvLoad(); if(t==='cpk')cpkLoad(); if(t==='comp')compLoad(); if(t==='hr')hrLoad(); if(t==='home'){renderHome();loadTasks()} if(t==='tasks'){renderTasks();loadTasks()} if(t==='more')renderMore(); if(t==='stars'){renderStars();ls.set(starSeenKey(),new Date().toISOString());$('#starCount').hidden=true;loadStars()} syncNav(); if(t==='reports'){rpEnsure();loadReports()} if(t==='workorders'){$('#woStart').hidden=!woSend()||!$('#woForm').hidden;loadWorkOrders()}
   if(t==='news'){markSeen('news');renderNews();loadNews();if(newsExtrasOn)markNewsRead()}
   if(t==='schedule'){renderSchedule();loadShifts(true)}
   if(t==='forms'){fmShowList();loadForms()}
+  if(t==='checks')acLoad(true); if(t==='brief')abLoad(); if(t==='setup')asLoad();
   if(t==='updates')renderUpdates(); if(t==='calendar')loadCal(); if(t==='training')trLoad(); if(t==='perf')pfLoadMine(); if(t==='team')tmLoad(); if(t==='attendance')attLoad(); if(t==='chome')chomeLoad(); if(t==='comm')commLoad(); if(t==='cchat')cchatLoad(); if(t==='ctasks')ctasksLoad(); if(t==='perf')attPerf(); if(t==='home'){attHome();loadShouts();tmFlagCount();renderSnap();loadTodos();loadHomeCal();compHomeLoad()}
   if(t==='tasks'){$('#tkAssignWrap').hidden=!can('tasks.assign');if(can('tasks.assign'))loadAllTasks()}
   if(t==='msgs'){$('#chatLog').dataset.init='';renderMsgs();loadMsgs()}
@@ -3230,7 +3309,7 @@ function renderNews(){
 
 // ---------- Announcement audiences: by location and role ----------
 const MGR_ROLES=['shift_manager','lead_manager','gm','owner'];
-const AUD_ROLES=[['crew','Crew'],['shift_manager','Shift Managers'],['lead_manager','Lead Managers'],['gm','GMs and Owner']];
+const AUD_ROLES=[['crew','Crew'],['shift_manager','Shift Managers'],['lead_manager','Assistant Managers'],['gm','GMs and Owner']];
 const sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
 function annPresets(){
   const out=[], sts=myStores();
@@ -4220,12 +4299,17 @@ async function trPerfHtml(emp){
 // ---------- What's new (update log) ----------
 // Newest first. who: 'all' = everyone, 'mgr' = Shift Managers and up, 'admin' = Owners and GMs.
 const UPDATES=[
+  ['2027-01-01','New Setup page under More: see which features are on, and switch on shift checklists, late alerts, the morning brief, problem reports from team members and one-store GMs. Everything starts off.','admin'],
+  ['2027-01-01','Lead Managers are now called Assistant Managers. Nothing about their access changed. Store progress and My Performance weeks now run Wednesday to Tuesday.','all'],
+  ['2026-12-24','Closed days: on Thanksgiving, Christmas Day and New Year’s Day, and on any day nobody is on your store’s schedule, nothing is due and nothing counts as missed. Repeating tasks come back the next open day.','all'],
+  ['2026-12-23','Store competition weeks now run Wednesday to Tuesday.'],
   ['2026-12-21','New Training Academy under Training: a 12-phase front-of-house learning path with your progress, a searchable Module library, and Certifications. Open any published module to start it yourself. Practical certifications are approved by a manager, and knowledge checks now need 90% to pass.'],
   ['2026-12-21','Training managers: Team now shows a review queue of checkoffs waiting for you and each person’s Academy progress at your store. Owners and GMs can upload lesson videos, put modules in an Academy phase and mark station certifications. Managers get a 9 AM reminder when checkoffs are waiting.','mgr'],
   ['2026-12-19','New Review Previous Shift: when you open the app during your scheduled shift, you first see the report from the shift right before yours at your store, with follow-ups at the top. Tap Mark as Reviewed to go to your tasks. Shift reports now has Shift History, with date, shift and store filters.','mgr'],
   ['2026-12-17','New Weekly Store Competition under Performance: Baton Rouge vs Prairieville on ticket times, sales, shift execution and CPK. Once the GM publishes a week, everyone sees the rankings, the winner and their store’s focus.'],
   ['2026-12-17','Birthdays and work anniversaries now show on Home for the Owner and GMs, with a phone notification the morning of. They come from the date of birth and hire date in each personnel file.','admin'],
   ['2026-12-17','New Personnel files under People & HR: one digital file per employee with personal info, age and tenure, emergency contacts, a confidential pay history, documents, uniforms, separation records, and their write-ups, attendance, training, performance and Gold Stars pulled in automatically. A checklist shows what’s missing, and you can ask the employee to fill it in. Owner and GMs only.','admin'],
+  ['2026-12-17','You can now edit a form, survey or poll after sending it: open it under Sent and tap Edit. Answers people already gave are kept.','admin'],
   ['2026-12-16','New CPK walkthrough: the GM rates Clean, Pretty, Kind items on a shift visit, results go privately to the shift lead, and Needs Attention items become follow-ups. AM shift reports now have a CPK checked box.'],
   ['2026-12-16','Staff now get a random motivational message once during their scheduled shift. Owner and GMs can edit the messages in Settings.'],
   ['2026-12-16','Managers now have a Request from commissary button right on Home.'],
@@ -4689,7 +4773,7 @@ function compNav(d){
   const chip=!d.result?'':pub?'<span class="chip cpkok">Published</span>':'<span class="chip pend">Not published yet</span>';
   const prog=d.result?.in_progress?`<span class="chip cpkna">Week in progress · ends ${esc(prettyDate(addDays(d.week,6)))}</span>`:'';
   return `<section class="card"><div class="compnav">${canNav?`<button type="button" class="ghost" data-compnav="-7" aria-label="Previous week">‹</button>`:'<span></span>'}
-    <div><b>Week of ${esc(compWeekLabel(d.week))}</b><small>Monday to Sunday · Central time</small></div>
+    <div><b>Week of ${esc(compWeekLabel(d.week))}</b><small>Wednesday to Tuesday · Central time</small></div>
     ${canNav?`<button type="button" class="ghost" data-compnav="7" aria-label="Next week"${d.week>=d.current_week?' disabled':''}>›</button>`:'<span></span>'}</div>
     <div class="chips" style="justify-content:center">${chip}${prog}</div></section>`;
 }
@@ -4984,7 +5068,7 @@ function chomeRender(){
   const attention=[...urg,...pend.filter(r=>r.priority!=='Urgent')].slice(0,5);
   $('#chBody').innerHTML=`<section class="card"><div class="hrow"><h3 class="sech" style="margin:0">Needs attention</h3><button type="button" class="link" data-go="comm">All requests</button></div>${attention.length?attention.map(reqRow).join(''):'<p class="hint">No pending or urgent requests.</p>'}</section>
     <section class="card"><div class="hrow"><h3 class="sech" style="margin:0">Upcoming deliveries</h3></div>${up.length?up.slice(0,6).map(reqRow).join(''):'<p class="hint">Nothing due in the next 3 days.</p>'}</section>
-    <section class="card"><div class="hrow"><h3 class="sech" style="margin:0">Today's tasks</h3><button type="button" class="link" data-go="ctasks">Open tasks</button></div>${cm.tasks.length?cm.tasks.slice(0,6).map(t=>`<button type="button" class="task ${t.done_id?'done':''}" data-go="ctasks"><span class="tbox" aria-hidden="true">${t.done_id?'✓':''}</span><span class="tl"><b>${esc(t.title)}</b><small>${esc(CM_WHEN[t.repeat])}${t.due_time?' · by '+esc(cmTime(t.due_time)):''}${t.done_id?' · done by '+esc(t.done_name):''}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join(''):'<p class="hint">No tasks assigned yet.</p>'}</section>
+    <section class="card"><div class="hrow"><h3 class="sech" style="margin:0">Today's tasks</h3><button type="button" class="link" data-go="ctasks">Open tasks</button></div>${cm.tasks.length?cm.tasks.slice(0,6).map(t=>`<button type="button" class="task ${t.done_id?'done':''}" data-go="ctasks"><span class="tbox" aria-hidden="true">${t.done_id?'✓':''}</span><span class="tl"><b>${esc(t.title)}</b><small>${esc(CM_WHEN[t.repeat])}${t.due_time?' · by '+esc(cmTime(t.due_time)):''}${t.done_id?' · done by '+esc(t.done_name):''}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join(''):`<p class="hint">${holidayName(today)?`Closed today (${holidayName(today)}). Nothing is due.`:'No tasks assigned yet.'}</p>`}</section>
     <section class="card"><h3 class="sech" style="margin-top:0">Production and inventory today</h3>${prod.length||inv.length?prod.map(t=>`<div class="arow"><div><div class="an">${esc(t.log.item||t.title)}</div><div class="as">${esc(t.log.qty||'')}${t.log.batch?' · batch '+esc(t.log.batch):''} · ${esc(t.done_name)}</div></div></div>`).join('')+inv.map(t=>`<div class="arow"><div><div class="an">${esc(t.title)}</div><div class="as">${esc(t.log.counts||'')}${t.log.low?' · Low: '+esc(t.log.low):''}</div></div></div>`).join(''):'<p class="hint">No production or inventory logged yet today.</p>'}</section>
     ${con.length?`<section class="card"><div class="hrow"><h3 class="sech" style="margin:0">Quality concerns</h3><button type="button" class="link" data-go="comm" data-cmsub="concerns">Respond</button></div>${con.slice(0,4).map(c=>`<div class="arow"><div><div class="an">${esc(c.product)}</div><div class="as"><span class="storetag ${stCls(c.store)}">${esc(c.store)}</span> ${esc(c.description)}</div></div></div>`).join('')}</section>`:''}`;
 }
@@ -5240,7 +5324,7 @@ function ctasksRender(){
     <h3 style="font-size:18px;margin:4px 0">${esc(t.title)}${t.needs_photo?' <span class="chip">Photo</span>':''}</h3>
     ${t.done_id?`<p class="hint" style="margin:0">Done by ${esc(t.done_name)} · ${esc(when(t.done_at))}${t.flagged?' · <b style="color:var(--out)">flagged to GM</b>':''}</p>${cmLogText(t.kind,t.log)?`<p class="note" style="margin:4px 0 0">${esc(cmLogText(t.kind,t.log))}</p>`:''}`
       :(cmWork()?(cm.openTask===t.id?ctForm(t):`<button type="button" class="primary" data-ctopen="${esc(t.id)}" style="margin-top:6px">${t.kind==='cooling'||t.kind==='production'||t.kind==='inventory'||t.kind==='labeling'?'Fill in log':'Mark done'}</button>`):'<p class="hint" style="margin:0">Not done yet</p>')}</article>`;
-  L.innerHTML=`<h3 class="sech" style="margin-top:4px">To do (${todo.length})</h3>${todo.length?todo.map(card).join(''):'<p class="empty">All done. Nice work.</p>'}${done.length?`<h3 class="sech">Done</h3>${done.map(card).join('')}`:''}`;
+  L.innerHTML=`<h3 class="sech" style="margin-top:4px">To do (${todo.length})</h3>${todo.length?todo.map(card).join(''):`<p class="empty">${holidayName(bizNow().date)?`Closed today (${holidayName(bizNow().date)}). Nothing is due.`:'All done. Nice work.'}</p>`}${done.length?`<h3 class="sech">Done</h3>${done.map(card).join('')}`:''}`;
   const hist=cm.hist.slice(0,25);
   $('#ctHist').innerHTML=hist.length?hist.map(h=>`<div class="arow"><div><div class="an">${esc(h.done_name)}${h.flagged?' <span class="chip Out">Flagged</span>':''}</div><div class="as">${esc(when(h.done_at))}${cmLogText((cm.tasks.find(t=>t.id===h.task_id)||{}).kind,h.log)?' · '+esc(cmLogText((cm.tasks.find(t=>t.id===h.task_id)||{}).kind,h.log)):''}${h.note?' · '+esc(h.note):''}</div></div></div>`).join(''):'<p class="hint">No completed tasks yet.</p>';
 }
@@ -5605,7 +5689,7 @@ async function renderSnap(){
     const left=r.data.filter(x=>!x.done_id&&!x.exc_kind);
     const who=x=>x.assign_type==='person'?x.assignee_name:x.assign_type==='role'?(ROLE_PL[x.assignee_role]||'Role'):'Whole store';
     todo={left:left.length,html:left.length?left.slice(0,8).map(x=>`<div class="snapli${x.overdue?' od':''}"><i class="sdotx"></i><b>${esc(x.title)}</b> <small>${esc(who(x))}${x.due_time?' · due '+esc(pfTime(x.due_time)):''}${x.overdue?' · overdue':''}</small></div>`).join('')+(left.length>8?`<div class="snapli"><small>+${left.length-8} more</small></div>`:'')+`<div class="snapli"><button type="button" class="link" data-snapgo="team">Open close-out review</button></div>`
-      :`<div class="snapli"><small>${r.data.length?`All ${r.data.length} of today’s tasks are done or handled.`:'No tasks due today.'}</small></div>`};
+      :`<div class="snapli"><small>${r.data.length?`All ${r.data.length} of today’s tasks are done or handled.`:closedWhy(st)?esc(closedMsg(st)):'No tasks due today.'}</small></div>`};
   }else if(spData&&spData.store===st){const l=spData.today_total-spData.today_done;todo={left:l,html:`<div class="snapli"><small>${spData.today_total?`${spData.today_done} of ${spData.today_total} tasks done today.`:'No tasks due today.'}</small></div>`}}
   else todo={left:null,html:'<div class="snapli"><small>Couldn’t load today’s tasks.</small></div>'};
   paint(todo);
@@ -5659,7 +5743,7 @@ function renderPeople(){
   const groups=[['Waiting for approval',pend],['Active',here.filter(p=>p.status==='active')],['Suspended or deactivated',here.filter(p=>['suspended','deactivated'].includes(p.status))]];
   $('#peopleList').innerHTML=headCount()+(groups.filter(([,l])=>l.length).map(([h,l])=>`<section class="card"><h2>${esc(h)}</h2>${l.map(card).join('')}</section>`).join('')||'<p class="empty">No one yet.</p>');
   $('#peopleHint').textContent=can('people.manage')
-    ?(profile.role==='owner'?'You can change anyone except yourself. Every change is recorded in the audit log.':'You can manage Lead Managers, Shift Managers and Crew. Only an Owner can change Owner or General Manager accounts. Every change is recorded.')
+    ?(profile.role==='owner'?'You can change anyone except yourself. Every change is recorded in the audit log.':'You can manage Assistant Managers, Shift Managers and Crew. Only an Owner can change Owner or General Manager accounts. Every change is recorded.')
     :'You can see the staff at your store. Ask a General Manager to change anyone’s access.';
 }
 function editorHTML(p){
@@ -6104,6 +6188,272 @@ async function celebLoad(){
     ${soon.length?`${now.length?'<h4 style="margin:12px 0 0;font-size:15px">Next 2 weeks</h4>':''}${soon.map(row).join('')}`:''}
     <p class="hint" style="margin:6px 0 0">Birthdays and work anniversaries from personnel files.</p>`;
 }
+
+// ---------- Atomic Operations: checklists, morning brief and setup (accountability.sql) ----------
+// Until that file is run, acF stays null and none of this shows (the Owner still sees Setup, with the one step to do).
+const AC_LISTS=[['opening','Opening'],['mid','Mid-shift'],['closing','Closing']], AC_LV={manager:'Manager told',gm:'GM told',director:'Director told'};
+let acB=null, acSeq=0, acTab='opening', acSub='today', acSt={}, acL=null, acP=null, acEd=null, acMsg='', acMicOpen='', acPicked=false;
+async function acFlagsLoad(){
+  const r=await withTimeout(sb.rpc('acct_flags'),8000).then(x=>x,()=>({error:{}}));
+  if(!r.error)acF=r.data||null; else if(/PGRST202|42883/.test(r.error.code||''))acF=null;   // a dropped connection keeps what we knew
+}
+function acTabs(){
+  const own=profile?.role==='owner', mine=acF?(acF.live||[]).filter(x=>myStores().includes(x)):[];
+  $('.tabs [data-tab="checks"]').hidden=!acF||profile?.role==='commissary'||!(mine.length||can('checklists.edit'));
+  $('.tabs [data-tab="brief"]').hidden=!acF||!isAdmin();
+  $('.tabs [data-tab="setup"]').hidden=!own;
+}
+const woSend=()=>can('workorders.submit')||can('workorders.report'), woCrew=()=>!can('workorders.submit')&&!can('workorders.manage');
+const acOn=()=>!!acF&&!!store&&(acF.live||[]).includes(store);
+const acDone=l=>!!l.done&&l.done.check!=='redo';
+const acLate=l=>!acDone(l)&&new Date(l.due_at)<new Date();
+const acMine=()=>acB&&acB.store===store&&acB.live&&!acB.closed&&acB.date===bizNow().date?acB.lines.filter(l=>l.mine&&!acDone(l)&&new Date(l.due_at)-Date.now()<2*36e5):[];
+const acUnchecked=()=>acB&&acB.run?acB.lines.filter(l=>l.critical&&acDone(l)&&!l.done.check&&l.done.by!==me.id):[];
+const acErr=e=>/fetch|network|timed out/i.test(e&&e.message||'')||!(e&&e.message)?'Not saved. Check your connection and try again. What you entered is still here.':'Not saved. '+e.message;
+async function acLoad(full){
+  if(!profile||profile.status!=='active'||!acF)return;
+  if(tab==='checks'&&full){ if(acSub==='edit')return acListLoad(); if(acSub==='pattern')return acPatLoad() }
+  if(!store||!myStores().includes(store)||!PILOT_OK(store)){acB=null;acRender();return}
+  if(!acOn()){acB=null;acRender();return}
+  const st=store, seq=++acSeq, r=await withTimeout(sb.rpc('acct_board',{p_store:st}),20000).then(x=>x,e=>({error:e}));
+  if(seq!==acSeq)return;
+  if(r.error){if(!acB||acB.store!==st){acB=null;if(tab==='checks')$('#view-checks').innerHTML=`<p class="empty">Couldn’t load the checklist (${esc(friendly(r.error))}).<br><button type="button" class="link" data-acre>Try again</button></p>`}return}
+  acB={...r.data,store:st};
+  if(!acPicked){const h=local().hour;acTab=h>=CUTOFF&&h<11?'opening':h>=11&&h<19?'mid':'closing';if(!acB.lines.some(l=>l.list===acTab))acTab=(acB.lines[0]||{list:'opening'}).list}
+  acRender(); acHome(); if(tab==='home'||tab==='tasks')renderTasks(); syncNav();
+}
+const PILOT_OK=s=>s!=='Veterans';
+function acHome(){
+  const el=$('#homeChecks'), p=$('#homeProb'); if(!el)return;
+  p.hidden=!(woCrew()&&can('workorders.report')); if(!p.hidden)p.innerHTML=`${svg('workorders')}<span><b>Report a problem</b><small>Something broken, missing or unsafe</small></span>`;
+  const on=acOn()&&acB&&acB.store===store&&acB.live&&!acB.closed&&acB.lines.length; el.hidden=!on; if(!on)return;
+  const d=acB.lines.filter(acDone).length, late=acB.lines.filter(acLate).length, un=acUnchecked().length;
+  el.innerHTML=`${svg('checks')}<span><b>Checklists · ${d} of ${acB.lines.length} done</b><small>${[late?`${late} late`:'Nothing late',un?`${un} waiting for a second check`:''].filter(Boolean).join(' · ')}</small></span>`;
+  el.style.borderLeftColor=late?'var(--out)':'';
+}
+function acRender(){
+  if(tab!=='checks')return;
+  const v=$('#view-checks'); if(v.contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&acSub==='today'&&!acRender.force)return;
+  acRender.force=false;
+  const subs=[['today','Today'],...(can('checklists.run')?[['pattern','Pattern']]:[]),...(can('checklists.edit')?[['edit','Edit lists']]:[])];
+  const head=`<div class="achead"><span class="storetag ${stCls(store)}">${esc(store||'Pick a store')}</span><span>${esc(new Date(bizNow().date+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}))}</span></div>`
+    +(subs.length>1?`<div class="seg" style="margin-bottom:12px">${subs.map(([k,l])=>`<button type="button" data-acsub="${k}" aria-pressed="${k===acSub}">${l}</button>`).join('')}</div>`:'')
+    +(acMsg?`<div class="banner good" role="status">${esc(acMsg)}</div>`:'');
+  if(!PILOT_OK(store)){v.innerHTML=head+'<p class="empty">Checklists are for Prairieville and Baton Rouge. Veterans isn’t part of this yet.</p>';return}
+  v.innerHTML=head+(acSub==='edit'?acEditHtml():acSub==='pattern'?acPatHtml():acTodayHtml());
+}
+function acTodayHtml(){
+  if(!acOn())return `<p class="empty">Checklists aren’t on for ${esc(store||'this store')} yet.${can('checklists.edit')?' Build the lists under Edit lists. The Owner turns them on in Setup.':''}</p>`;
+  if(!acB)return '<p class="empty">Loading…</p>';
+  if(acB.closed)return `<p class="empty">${esc(store)} is closed today. Nothing is due.</p>`;
+  const mic=(k,o)=>`<div class="acmic"><span><small>${k} manager in charge</small><b>${o.name?esc(o.name):'Nobody yet'}</b></span>${acB.run?`<button type="button" class="link" data-acmic="${k}">${o.name?'Change':'Pick'}</button>`:''}</div>`
+    +(acMicOpen===k?`<select data-acmicpick="${k}" aria-label="${k} manager in charge">${opts([['','Pick a manager'],...acB.people.filter(p=>p.mgr).sort((a,b)=>b.on-a.on).map(p=>[p.id,p.name+(p.on?'':' (not scheduled)')])],'')}</select><div class="err" id="acMicErr" hidden></div>`:'');
+  const cnt=k=>{const r=acB.lines.filter(l=>l.list===k);return r.length?`${r.filter(acDone).length}/${r.length}`:'0'};
+  const rows=acB.lines.filter(l=>l.list===acTab), un=acUnchecked();
+  return `<section class="card acmics">${mic('AM',acB.am)}${mic('PM',acB.pm)}</section>`
+    +(un.length?`<div class="banner info"><b>${un.length} critical line${un.length>1?'s':''} waiting for a second check:</b> ${un.map(l=>`<button type="button" class="link" data-acgo="${l.id}">${esc(l.title)}</button>`).join(' ')}</div>`:'')
+    +`<div class="seg" style="margin-bottom:12px">${AC_LISTS.map(([k,l])=>{const late=acB.lines.filter(x=>x.list===k&&acLate(x)).length;return `<button type="button" data-actab="${k}" aria-pressed="${k===acTab}">${l}<small class="acn">${cnt(k)}${late?` · ${late} late`:''}</small></button>`}).join('')}</div>`
+    +(rows.length?rows.map(acLine).join(''):'<p class="empty">Nothing on this list today.</p>');
+}
+const acRange=l=>l.kind==='check'?'':l.min!=null&&l.max!=null?`${l.min} to ${l.max}`:l.max!=null?`${l.max} or lower`:l.min!=null?`${l.min} or higher`:'';
+const acOff=(l,v)=>v!==''&&v!=null&&!isNaN(v)&&((l.min!=null&&+v<l.min)||(l.max!=null&&+v>l.max));
+const acVal=(l,v)=>l.kind==='temp'?`${v}°F`:l.kind==='cash'?(+v).toLocaleString('en-US',{style:'currency',currency:'USD'}):v;
+function acLine(l){
+  const st=acSt[l.id]||{}, d=l.done, ok=acDone(l), late=acLate(l), wasLate=ok&&new Date(d.at)>new Date(l.due_at), run=acB.run;
+  const owner=l.owner_name?(l.mine?'Yours':l.owner_name)+(l.handed?'':' (in charge)'):'Nobody in charge yet';
+  let body='';
+  if(ok){
+    body=`<div class="tkok">✓ ${esc(d.name)} at ${esc(prettyTime(d.at))}${wasLate?' (late)':''}${d.value!=null?` · ${esc(acVal(l,d.value))}`:''}${d.off?' <span class="ob bad">Out of range</span>':''}</div>${d.note?`<p class="tkd">“${esc(d.note)}”</p>`:''}`
+      +(d.check==='ok'?`<small>Checked by ${esc(d.check_name)} at ${esc(prettyTime(d.check_at))}</small>`
+        :l.critical?(run&&d.by!==me.id?(st.nope?`<label class="f" for="acn-${l.id}">What needs to be fixed?</label><textarea id="acn-${l.id}" data-acnote="${l.id}" maxlength="500" rows="2">${esc(st.note||'')}</textarea><div class="tkact"><button type="button" class="primary" data-acck="0" data-id="${l.id}"${st.busy?' disabled':''}>Send back</button><button type="button" class="ghost" data-acnope="${l.id}">Cancel</button></div>`
+            :`<small>Needs a second person. Look for yourself, then:</small><div class="tkact"><button type="button" class="primary" data-acck="1" data-id="${l.id}"${st.busy?' disabled':''}>Looks right</button><button type="button" class="ghost" data-acnope="${l.id}">Not right</button></div>`)
+          :`<small>Waiting for a manager other than ${d.by===me.id?'you':esc(d.name)} to check it.</small>`):'')
+      +((d.by===me.id&&!d.check)||run?`<button type="button" class="link" data-acundo="${l.id}"${st.busy?' disabled':''}>${st.undo?'Tap again to undo':'Undo'}</button>`:'');
+  }else{
+    const num=l.kind!=='check', off=num&&acOff(l,st.val);
+    body=(d&&d.check==='redo'?`<div class="trret">Sent back by ${esc(d.check_name)}: ${esc(d.check_note)}</div>`:'')
+      +(num?`<label class="f" for="acv-${l.id}">${l.kind==='temp'?'Temperature (°F)':'Amount counted ($)'}${acRange(l)?` <small>should be ${esc(acRange(l))}</small>`:''}</label><input type="text" inputmode="${l.kind==='temp'?'text':'decimal'}" autocomplete="off" id="acv-${l.id}" data-acval="${l.id}" value="${esc(st.val??'')}">`:'')
+      +`<div data-acoff="${l.id}"${off||st.addNote?'':' hidden'}><label class="f" for="acn-${l.id}">${off?'Out of range. What did you do about it?':'Note'}</label><textarea id="acn-${l.id}" data-acnote="${l.id}" maxlength="500" rows="2">${esc(st.note||'')}</textarea></div>`
+      +`<div class="tkact"><button type="button" class="primary" data-acgo1="${l.id}"${st.busy?' disabled':''}>${st.busy?'Saving…':num?'Save':'Done'}</button>${off||st.addNote?'':`<button type="button" class="ghost" data-acaddnote="${l.id}">Add note</button>`}</div>`
+      +(run?(st.give?`<select data-acgive="${l.id}" aria-label="Give this line to" style="margin-top:8px">${opts([['','Give it to…'],['-','Back to the usual person'],...acB.people.slice().sort((a,b)=>b.on-a.on).map(p=>[p.id,p.name+(p.on?'':' (not scheduled)')])],'')}</select>`:`<button type="button" class="link" data-acgiveopen="${l.id}">Give to someone</button>`):'');
+  }
+  return `<div class="tkcard${late?' overdue':''}${ok&&(d.check==='ok'||!l.critical)?' done':''}" id="ac-${l.id}"><b>${late?'<span class="tkflag">LATE</span>':''}${esc(l.title)}</b>
+    <small>${l.critical?'<span class="ob bad" style="margin:0 6px 0 0">Critical</span>':''}By ${esc(prettyTime(l.due_at))} · ${esc(owner)}${late&&l.level?` · ${AC_LV[l.level]}`:''}</small>
+    ${l.details?`<p class="tkd">${esc(l.details)}</p>`:''}${body}<div class="err" role="alert"${st.err?'':' hidden'}>${esc(st.err||'')}</div></div>`;
+}
+const acSet=(id,o)=>{acSt[id]={...(acSt[id]||{}),...o};acRender.force=true;acRender()};
+async function acCall(id,fn,args,after){
+  if((acSt[id]||{}).busy)return; acSet(id,{busy:true,err:''});
+  const r=await withTimeout(sb.rpc(fn,args),20000).then(x=>x,e=>({error:e}));
+  if(r.error){acSet(id,{busy:false,err:acErr(r.error)});return}
+  acSt[id]={}; if(after)after(r.data); acRender.force=true; await acLoad();
+}
+const acFind=id=>acB&&acB.lines.find(x=>x.id===id);
+$('#view-checks').addEventListener('input',e=>{
+  const v=e.target.dataset.acval, n=e.target.dataset.acnote;
+  if(v){const st=acSt[v]=acSt[v]||{};st.val=e.target.value.trim();const l=acFind(v),box=$(`[data-acoff="${v}"]`),off=acOff(l,st.val);box.hidden=!(off||st.addNote);box.querySelector('label').textContent=off?'Out of range. What did you do about it?':'Note'}
+  if(n){(acSt[n]=acSt[n]||{}).note=e.target.value}
+  if(e.target.closest('#acForm'))acEdRead();
+});
+$('#view-checks').addEventListener('change',async e=>{
+  const g=e.target.dataset.acgive, m=e.target.dataset.acmicpick;
+  if(g&&e.target.value)acCall(g,'acct_hand',{p_line:g,p_date:acB.date,p_user:e.target.value==='-'?null:e.target.value});
+  if(m&&e.target.value){e.target.disabled=true;const r=await withTimeout(sb.rpc('acct_set_mic',{p_store:acB.store,p_date:acB.date,p_shift:m,p_user:e.target.value}),20000).then(x=>x,x=>({error:x}));
+    if(r.error){e.target.disabled=false;$('#acMicErr').textContent=acErr(r.error);$('#acMicErr').hidden=false}else{acMicOpen='';acRender.force=true;acLoad()}}
+  if(e.target.closest('#acForm')){acEdRead();if(e.target.name==='kind'||e.target.name==='critical'){acRender.force=true;acRender()}}
+});
+$('#view-checks').addEventListener('click',async e=>{
+  const b=e.target.closest('button'); if(!b)return; const q=b.dataset;
+  if(q.acsub){acSub=q.acsub;acMsg='';acEd=null;acRender.force=true;acRender();acLoad(true);return}
+  if('acre' in q){acLoad(true);return}
+  if(q.actab){acTab=q.actab;acPicked=true;acRender.force=true;acRender();return}
+  if(q.acmic){acMicOpen=acMicOpen===q.acmic?'':q.acmic;acRender.force=true;acRender();return}
+  if(q.acgo){const l=acFind(q.acgo);acTab=l.list;acPicked=true;acRender.force=true;acRender();$('#ac-'+l.id)?.scrollIntoView({block:'center'});return}
+  if(q.acaddnote){acSet(q.acaddnote,{addNote:true});$('#acn-'+q.acaddnote)?.focus();return}
+  if(q.acgiveopen){acSet(q.acgiveopen,{give:true});return}
+  if(q.acnope){acSet(q.acnope,{nope:!(acSt[q.acnope]||{}).nope,note:'',err:''});$('#acn-'+q.acnope)?.focus();return}
+  if(q.acck){const st=acSt[q.id]||{}, ok=q.acck==='1';if(!ok&&!(st.note||'').trim()){acSet(q.id,{err:'Say what needs to be fixed.'});return}
+    acCall(q.id,'acct_check',{p_line:q.id,p_date:acB.date,p_ok:ok,p_note:ok?'':st.note});return}
+  if(q.acundo){const st=acSt[q.acundo]||{};if(!st.undo){acSet(q.acundo,{undo:true});setTimeout(()=>{const s=acSt[q.acundo];if(s&&s.undo&&!s.busy)acSet(q.acundo,{undo:false})},4000);return}
+    acCall(q.acundo,'acct_undo',{p_line:q.acundo,p_date:acB.date});return}
+  if(q.acgo1){
+    const l=acFind(q.acgo1), st=acSt[l.id]=acSt[l.id]||{}, val=(st.val??'').replace(/[$,\s°]/g,'');
+    if(l.kind!=='check'&&(val===''||isNaN(val))){acSet(l.id,{err:l.kind==='temp'?'Enter the temperature as a number.':'Enter the amount as a number.'});return}
+    if(acOff(l,val)&&!(st.note||'').trim()){acSet(l.id,{err:'That’s outside the range. Add a note on what you did about it.'});return}
+    st.sid=st.sid||uuid();
+    acCall(l.id,'acct_finish',{p_id:st.sid,p_line:l.id,p_date:acB.date,p_value:l.kind==='check'?null:+val,p_note:st.note||''},d=>{acMsg=d&&!d.mine?`${d.name} already finished “${l.title}” at ${prettyTime(d.at)}.`:`Saved: ${l.title} · ${acB.store}`;setTimeout(()=>{acMsg='';if(tab==='checks'&&acSub==='today')acRender()},5000)});
+    return}
+  acEditClick(q,b);
+});
+setInterval(()=>{if(!document.hidden&&profile&&acOn()&&(tab==='checks'&&acSub==='today'||tab==='home'))acLoad()},60000);
+// ----- the pattern -----
+async function acPatLoad(){const st=store;acP=null;acRender();if(!PILOT_OK(st))return;const r=await withTimeout(sb.rpc('acct_pattern',{p_store:st}),20000).then(x=>x,e=>({error:e}));if(st!==store)return;acP=r.error?{err:friendly(r.error)}:r.data;acRender.force=true;acRender()}
+function acPatHtml(){
+  const p=acP; if(!p)return '<p class="empty">Loading…</p>'; if(p.err)return `<p class="empty">Couldn’t load (${esc(p.err)}).</p>`;
+  if(!p.due)return '<p class="empty">Nothing to show yet. This fills in as lines come due.</p>';
+  const pct=Math.round(100*p.on_time/p.due), row=x=>`<div class="pfrow"><b>${esc(x.title||x.name)}</b>${x.critical?' <span class="ob bad">Critical</span>':''}<div class="pfmeta">Missed ${x.missed}, late ${x.late}, out of ${x.due}</div></div>`;
+  return `<section class="card"><h2>${pct}% on time</h2><p class="hint">${p.on_time} of ${p.due} lines and timed tasks in the last 14 days. Goal: 90%.</p><div class="acdays">${p.days.map(d=>{const q=Math.round(100*d.ok/d.due);return `<div class="prog"><div class="pl"><span>${esc(prettyDate(d.d))}</span><small>${q}%</small></div><div class="bar"><i style="width:${q}%"></i></div></div>`}).join('')}</div></section>
+  <section class="card"><h2>What keeps getting missed</h2><p class="hint">Missed or late at least twice.</p>${p.lines.length?p.lines.map(row).join(''):'<p class="hint">Nothing so far.</p>'}</section>
+  <section class="card"><h2>Who it keeps landing on</h2><p class="hint">This is a starting point for a conversation. It never creates a write-up. A busy manager in charge shows up here because unassigned lines are theirs.</p>${p.people.length?p.people.map(row).join(''):'<p class="hint">Nobody so far.</p>'}</section>`;
+}
+// ----- editing the lists -----
+async function acListLoad(){const st=store;acL=null;acRender.force=true;acRender();if(!PILOT_OK(st))return;
+  const [r,t]=await Promise.all([sb.rpc('acct_list',{p_store:st}),sb.rpc('task_people')].map(j=>withTimeout(j,20000).then(x=>x,e=>({error:e}))));
+  if(st!==store)return; acL=r.error?{err:friendly(r.error)}:{rows:r.data,people:(t.error?[]:t.data||[]).filter(p=>(p.stores||[]).includes(st)&&p.role!=='commissary')}; acRender.force=true;acRender()}
+const acDays=d=>!d||!d.length||d.length===7?'Every day':d.map(x=>DAYN[x]).join(', ');
+const acClock=t=>new Date('2000-01-01T'+t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+function acEditHtml(){
+  if(!acL)return '<p class="empty">Loading…</p>'; if(acL.err)return `<p class="empty">Couldn’t load the lists (${esc(acL.err)}).<br><button type="button" class="link" data-acre>Try again</button></p>`;
+  if(acEd)return acFormHtml();
+  return `<p class="hint">Lines for ${esc(store)}. ${acOn()?'Staff see changes right away.':'Staff don’t see these until the Owner turns checklists on in Setup.'}</p>
+  <div class="row2" style="margin-bottom:14px"><button type="button" class="primary" data-acnew="one">＋ Add a line</button><button type="button" class="ghost" data-acnew="many">Add several</button></div>`
+  +AC_LISTS.map(([k,l])=>{const r=acL.rows.filter(x=>x.list===k);return `<section class="card"><h2>${l} <small class="hint">${r.length}</small></h2>${r.length?r.map(x=>`<button type="button" class="hrrow" data-aced="${x.id}"><span class="hrrt"><b>${esc(x.title)}</b><small>By ${acClock(x.due)} · ${acDays(x.weekdays)} · ${esc(x.owner_name||'Manager in charge')}${x.kind==='temp'?' · temperature':x.kind==='cash'?' · cash count':''}</small></span>${x.critical?'<span class="ob bad">Critical</span>':''}<span aria-hidden="true">›</span></button>`).join(''):'<p class="hint">No lines yet.</p>'}</section>`}).join('');
+}
+function acFormHtml(){
+  const f=acEd, many=f.many, sel=(n,o)=>`<select name="${n}" id="acf-${n}">${opts(o,f[n]||'')}</select>`;
+  return `<form id="acForm" class="card" novalidate><h2>${f.old?'Change this line':many?'Add several lines':'Add a line'}</h2><p class="hint">${esc(store)}</p>
+  <label class="f" for="acf-list">List</label>${sel('list',AC_LISTS)}
+  ${many?`<label class="f" for="acf-title">One line per row</label><textarea name="title" id="acf-title" rows="7" placeholder="Turn on the grill&#10;Check the restrooms">${esc(f.title)}</textarea>`:`<label class="f" for="acf-title">What needs to be done</label><input type="text" name="title" id="acf-title" maxlength="160" value="${esc(f.title)}">`}
+  <label class="f" for="acf-due">Done by</label><input type="time" name="due" id="acf-due" value="${esc(f.due)}" style="width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)"><p class="hint" style="margin-top:4px">A time before 4 AM means after midnight, same business day.</p>
+  ${many?'':`<label class="f" for="acf-kind">What they enter</label>${sel('kind',[['check','Just mark it done'],['temp','A temperature'],['cash','A cash count']])}
+  ${f.kind!=='check'?`<div class="row2"><div><label class="f" for="acf-min">Lowest OK</label><input type="text" inputmode="text" name="min" id="acf-min" value="${esc(f.min)}"></div><div><label class="f" for="acf-max">Highest OK</label><input type="text" inputmode="text" name="max" id="acf-max" value="${esc(f.max)}"></div></div><p class="hint" style="margin-top:4px">Outside this, they have to say what they did, and the manager in charge is told right away.</p>`:''}
+  <label class="f" for="acf-details">How to do it (optional)</label><textarea name="details" id="acf-details" maxlength="1000" rows="2">${esc(f.details)}</textarea>`}
+  <label class="check"><input type="checkbox" name="critical"${f.critical?' checked':''}> <span>Critical</span></label><p class="hint">For temperatures, cash, the shake machine and lock-up. A second person checks it, and alerts move up faster.</p>
+  <label class="f" for="acf-owner">Usually done by</label>${sel('owner',[['','Manager in charge'],...acL.people.map(p=>[p.id,p.full_name])])}<p class="hint" style="margin-top:4px">If they aren’t scheduled that day, it goes to the manager in charge.</p>
+  <label class="f">Days</label><div class="acwk">${DAYN.map((d,i)=>`<button type="button" data-acday="${i}" aria-pressed="${f.weekdays.includes(i)}">${d}</button>`).join('')}</div>
+  <div class="err" role="alert"${f.err?'':' hidden'}>${esc(f.err||'')}</div>
+  <button type="submit" class="primary" style="margin-top:14px"${f.busy?' disabled':''}>${f.busy?'Saving…':'Save'}</button>
+  <div style="display:flex;justify-content:space-between;margin-top:6px"><button type="button" class="link" data-acedx>Cancel</button>${f.old?`<button type="button" class="link" data-acdel style="color:var(--out)">${f.del?'Tap again to remove':'Remove line'}</button>`:''}</div></form>`;
+}
+function acEdRead(){const f=$('#acForm');if(!f||!acEd)return;['list','title','due','kind','min','max','details','owner'].forEach(k=>{if(f.elements[k])acEd[k]=f.elements[k].value});acEd.critical=f.elements.critical.checked}
+async function acEditClick(q,b){
+  const draw=()=>{acRender.force=true;acRender()};
+  if(q.acnew){acMsg='';acEd={id:uuid(),many:q.acnew==='many',ids:{},list:acTab,title:'',due:'',kind:'check',min:'',max:'',details:'',critical:false,owner:'',weekdays:[0,1,2,3,4,5,6]};draw();window.scrollTo(0,0);return}
+  if(q.aced){const x=acL.rows.find(r=>r.id===q.aced);acMsg='';acEd={id:x.id,old:true,ids:{},list:x.list,title:x.title,due:x.due,kind:x.kind,min:x.min??'',max:x.max??'',details:x.details,critical:x.critical,owner:x.owner||'',weekdays:x.weekdays.length?[...x.weekdays]:[0,1,2,3,4,5,6]};draw();window.scrollTo(0,0);return}
+  if('acedx' in q){acEd=null;draw();return}
+  if(q.acday){acEdRead();const d=+q.acday;acEd.weekdays=acEd.weekdays.includes(d)?acEd.weekdays.filter(x=>x!==d):[...acEd.weekdays,d].sort();b.setAttribute('aria-pressed',acEd.weekdays.includes(d));return}
+  if('acdel' in q){acEdRead();if(!acEd.del){acEd.del=true;draw();return}if(acEd.busy)return;acEd.busy=true;
+    const r=await withTimeout(sb.rpc('acct_line_remove',{p_id:acEd.id}),20000).then(x=>x,e=>({error:e}));acEd.busy=false;if(r.error){acEd.del=false;acEd.err=acErr(r.error).replace('Not saved','Not removed');draw();return}
+    acMsg='Line removed.';acEd=null;acListLoad();return}
+}
+$('#view-checks').addEventListener('submit',async e=>{
+  e.preventDefault(); const f=acEd; if(!f||f.busy)return; acEdRead(); const draw=()=>{acRender.force=true;acRender();$('#acForm .err:not([hidden])')?.scrollIntoView({block:'center'})};
+  const titles=f.many?f.title.split('\n').map(x=>x.replace(/^[\s•\-*☐□]+/,'').trim()).filter(Boolean):[f.title.trim()], num=v=>String(v).trim()===''||!isNaN(v);
+  f.err=!titles.filter(Boolean).length?'Say what needs to be done.':titles.some(x=>x.length>160)?'Keep each line under 160 characters.':!f.due?'Pick a time it’s due.':!f.weekdays.length?'Pick at least one day.':!f.many&&f.kind!=='check'&&!(num(f.min)&&num(f.max))?'Use numbers for the lowest and highest.':'';
+  if(f.err){draw();return}
+  f.busy=true; draw(); const st=store; let n=0;
+  for(const [i,t] of titles.entries()){
+    const id=f.many?(f.ids[i+t]=f.ids[i+t]||uuid()):f.id;   // same ids if it's tried again, so nothing doubles
+    const r=await withTimeout(sb.rpc('acct_line_save',{p_id:id,p_store:st,p:{list:f.list,title:t,details:f.many?'':f.details,due:f.due,kind:f.many?'check':f.kind,critical:f.critical,min:String(f.min).trim(),max:String(f.max).trim(),owner:f.owner,weekdays:f.weekdays.length===7?[]:f.weekdays}}),20000).then(x=>x,x=>({error:x}));
+    if(r.error){f.busy=false;f.err=(n?`${n} of ${titles.length} saved. `:'')+acErr(r.error);draw();return} n++;
+  }
+  acMsg=n>1?`${n} lines saved for ${st}.`:`Saved for ${st}.`; acEd=null; acListLoad(); window.scrollTo(0,0);
+});
+// ----- morning brief -----
+let abD=null, abR=null, abSeq=0;
+async function abLoad(){
+  if(!acF||!isAdmin())return; const y=addDays(bizNow().date,-1); abD=abD||y; const seq=++abSeq; if(!abR)$('#view-brief').innerHTML='<p class="empty">Loading…</p>';
+  const r=await withTimeout(sb.rpc('acct_brief',{p_date:abD}),20000).then(x=>x,e=>({error:e})); if(seq!==abSeq)return;
+  if(r.error){$('#view-brief').innerHTML=`<p class="empty">Couldn’t load the brief (${esc(friendly(r.error))}).<br><button type="button" class="link" data-abgo="0">Try again</button></p>`;return}
+  abR=r.data;
+  $('#view-brief').innerHTML=`<div class="pfnav"><button type="button" class="ghost" data-abgo="-1" aria-label="Day before">‹</button><b>${esc(new Date(abD+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}))}</b><button type="button" class="ghost" data-abgo="1" aria-label="Day after"${abD>=bizNow().date?' disabled':''}>›</button></div>
+  ${abR.stores.slice().sort((a,b)=>(b.store>a.store?1:-1)).map(abStore).join('')||'<p class="empty">No stores to show.</p>'}<p class="hint">Each business day runs 4 AM to 4 AM. The AM report is late after 5 PM, the PM report after 4 AM.</p>`;
+}
+function abStore(s){
+  const c=s.checks, li=(t,sub,bad)=>`<div class="pfrow"><b${bad?' style="color:var(--out)"':''}>${t}</b>${sub?`<div class="pfmeta">${sub}</div>`:''}</div>`, head=`<h2><span class="storetag ${stCls(s.store)}">${esc(s.store)}</span></h2>`;
+  if(s.closed)return `<section class="card">${head}<p class="hint" style="margin-top:8px">Closed that day.</p></section>`;
+  const reps=Object.entries(s.reports||{}), w=s.work_orders, two=s.two_weeks;
+  return `<section class="card">${head}
+   ${s.live?(c.due?`<p class="abbig"><b>${Math.round(100*c.on_time/c.due)}%</b> on time · ${c.late} late · ${c.missed} missed</p>`:'<p class="hint" style="margin-top:8px">No checklist lines came due.</p>'):`<p class="hint" style="margin-top:8px">Checklists aren’t on here yet.${s.tasks&&s.tasks.due?` Assigned tasks: ${s.tasks.done} of ${s.tasks.due} done.`:''}</p>`}
+   ${c.list.map(x=>li('Missed: '+esc(x.title)+(x.critical?' <span class="ob bad">Critical</span>':''),`${esc(x.who||'Nobody in charge')} · due ${esc(prettyTime(x.due))}`)).join('')}
+   ${c.off.map(x=>li(`Out of range: ${esc(x.title)} ${esc(acVal(x,x.value))}`,`${esc(x.who)}: ${esc(x.note)}`,true)).join('')}
+   ${c.unchecked.length?li('No second check',c.unchecked.map(esc).join(', ')):''}
+   ${reps.map(([k,v])=>li(`${k} shift report: ${v==='waiting'?'not in yet':v}`,'',v==='missing'||v==='late')).join('')}
+   ${w?li(w.open?`${w.open} open work order${w.open>1?'s':''}${w.urgent?`, ${w.urgent} urgent`:''}`:'No open work orders',w.old?`${w.old} open more than a week`:'',w.urgent>0):''}
+   ${s.live&&two.due?li(`Two weeks: ${Math.round(100*two.on_time/two.due)}% on time`,'Goal: 90%'):''}</section>`;
+}
+$('#view-brief').addEventListener('click',e=>{const b=e.target.closest('[data-abgo]');if(!b||b.disabled)return;abD=addDays(abD,+b.dataset.abgo);abLoad()});
+// ----- setup (Owner) -----
+let asD=null, asBusy=false, asErr='', asArm='';
+const AS_ST={on:['ok','On'],off:['bad','Not set up'],timer:['bad','Timer missing'],failed:['bad','Last run failed']};
+async function asLoad(){
+  if(profile?.role!=='owner')return; if(!asD)$('#view-setup').innerHTML='<p class="empty">Loading…</p>';
+  const r=await withTimeout(sb.rpc('acct_setup'),20000).then(x=>x,e=>({error:e}));
+  if(r.error){$('#view-setup').innerHTML=/PGRST202|42883/.test(r.error.code||'')?`<section class="card"><h2>One step left</h2><p>Open <b>accountability.sql</b> in the code folder, copy all of it, paste it in the Supabase SQL Editor and tap Run. Then come back here.</p><p class="hint" style="margin:0">Nothing changes for staff until you turn things on here.</p></section>`:`<p class="empty">Couldn’t load setup (${esc(friendly(r.error))}).<br><button type="button" class="link" data-asre>Try again</button></p>`;return}
+  asD=r.data; asRender();
+}
+function asRender(){
+  const d=asD, c=d.config, bad=d.features.filter(f=>f.state!=='on'), pb=d.patches.filter(p=>!p.ok);
+  const sw=(k,on,t,sub)=>`<div class="assw"><span><b>${t}</b><small>${sub}</small></span><button type="button" role="switch" aria-checked="${on}" aria-label="${esc(t)}" data-as="${esc(k)}" data-on="${on?0:1}"${asBusy?' disabled':''}><i></i></button></div>${asArm===k?`<div class="banner info"><p style="margin:0 0 8px">${asAsk(k)}</p><button type="button" class="primary" data-asyes="${esc(k)}">Yes, turn on</button> <button type="button" class="link" data-asno>Not now</button></div>`:''}`;
+  $('#view-setup').innerHTML=`${asErr?`<div class="banner bad" role="alert">${esc(asErr)}</div>`:''}
+  <section class="card"><h2>Checklists and alerts</h2><p class="hint">One store at a time. Alerts cover checklist lines and assigned tasks that have a time. Turning a store off hides its lists and stops its alerts. Nothing is deleted.</p>
+   ${d.stores.map(s=>sw('live:'+s.store,s.live,esc(s.store),`${s.lines} line${s.lines===1?'':'s'}, ${s.critical} critical · in charge today: ${esc(s.am||'nobody')} (AM), ${esc(s.pm||'nobody')} (PM) · GM told: ${s.gms.length?s.gms.map(esc).join(', '):'no GM, so it goes to you'}`)).join('')}
+   <button type="button" class="link" data-go="checks">Open checklists</button></section>
+  <section class="card"><h2>Who gets told, and when</h2><p class="aslad"><b>Normal line</b>Reminder ${c.remind_min} min before. Manager at ${c.mgr_min} min late, GM at ${c.gm_min/60} hour, you in the brief.</p><p class="aslad"><b>Critical line</b>Manager right away, GM at ${c.crit_gm_min} min, you at ${c.crit_director_min/60} hour.</p>
+   <p class="f" style="font-weight:600;margin:12px 0 4px">“You” means</p>${d.owners.map(o=>`<label class="check"><input type="checkbox" data-asdir="${o.id}"${o.on?' checked':''}${asBusy?' disabled':''}> ${esc(o.name)}</label>`).join('')}
+   ${sw('brief',c.brief,'8 AM morning brief','One notification a day covering both stores')}</section>
+  <section class="card"><h2>Who sees what</h2>
+   ${sw('crew_reports',c.crew_reports,'Team members can report problems','They see only their own reports, and the updates managers post on them')}
+   ${sw('one_store',c.one_store_gms,'GMs see only their own stores','Tick each GM’s stores first. The store competition still compares both.')}
+   ${d.gms.map(g=>`<div class="asgm"><b>${esc(g.name)}</b>${STORES.map(s=>`<label class="check"><input type="checkbox" data-asgm="${g.id}" value="${esc(s)}"${g.stores.includes(s)?' checked':''}${asBusy?' disabled':''}> ${esc(s)}</label>`).join('')}</div>`).join('')||'<p class="hint">No General Managers yet.</p>'}</section>
+  <section class="card"><h2>${bad.length||pb.length?`${bad.length+pb.length} thing${bad.length+pb.length>1?'s':''} to fix`:'Everything is set up'}</h2><p class="hint">${d.features.length-bad.length} of ${d.features.length} features are on. To set one up, run its file in the Supabase SQL Editor, then run accountability.sql again.</p>
+   ${pb.map(p=>`<div class="person"><span>${esc(p.part)}</span><span class="ob bad">Run accountability.sql again</span></div>`).join('')}
+   ${[...bad,...d.features.filter(f=>f.state==='on')].map(f=>`<div class="person"><span><b>${esc(f.name)}</b><div class="pe">${esc(f.file)}</div></span><span class="ob ${AS_ST[f.state][0]}">${AS_ST[f.state][1]}</span></div>`).join('')}</section>`;
+}
+const asAsk=k=>k==='one_store'?`Each GM loses sight of stores that aren’t ticked: people, reports, messages, attendance and work orders. ${asD.gms.map(g=>`${esc(g.name)}: ${g.stores.length?g.stores.map(esc).join(' and '):'none'}`).join('. ')}.`
+  :k==='crew_reports'?'Every team member gets a Report a problem button.':k==='brief'?'The people ticked above get it at 8 AM.':`Everyone at ${esc(k.slice(5))} sees the lists, and alerts start now.`;
+async function asDo(fn,args){if(asBusy)return;asBusy=true;asErr='';asArm='';asRender();const r=await withTimeout(sb.rpc(fn,args),20000).then(x=>x,e=>({error:e}));asBusy=false;
+  if(r.error)asErr=acErr(r.error).replace(' What you entered is still here.',''); await acFlagsLoad(); acTabs(); syncNav(); acB=null; acLoad(); await asLoad(); if(asErr)window.scrollTo(0,0)}
+$('#view-setup').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||asBusy)return; const q=b.dataset;
+  if('asre' in q){asLoad();return} if('asno' in q){asArm='';asRender();return}
+  if(q.asyes){asDo('acct_switch',{p_key:q.asyes,p_on:true});return}
+  if(q.as){if(q.on==='1'){asArm=asArm===q.as?'':q.as;asErr='';asRender()}else asDo('acct_switch',{p_key:q.as,p_on:false})}
+});
+$('#view-setup').addEventListener('change',e=>{
+  const g=e.target.dataset.asgm; if(g)asDo('acct_gm_stores',{p_gm:g,p_stores:$$(`#view-setup [data-asgm="${g}"]:checked`).map(x=>x.value)});
+  if(e.target.dataset.asdir)asDo('acct_set_directors',{p_ids:$$('#view-setup [data-asdir]:checked').map(x=>x.dataset.asdir)});
+});
 
 // ---------- audit log (owner) ----------
 async function loadAudit(){
