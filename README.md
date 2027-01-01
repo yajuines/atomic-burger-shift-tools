@@ -19,7 +19,7 @@ A phone-first site where crew record prep for the Baton Rouge and Prairieville s
 ## Who can see what
 Run `roles.sql`, then `rbac.sql`, then `writeups.sql`, after `schema.sql`. All rules are enforced by the database.
 
-| Default permission | Owner | General Manager | Lead Manager | Shift Manager | Crew |
+| Default permission | Owner | General Manager | Assistant Manager | Shift Manager | Crew |
 |---|---|---|---|---|---|
 | Stores | Both | Both | Assigned | Assigned | Assigned |
 | Record prep | Yes | Yes | Yes | Yes | No |
@@ -42,7 +42,7 @@ Run `roles.sql`, then `rbac.sql`, then `writeups.sql`, after `schema.sql`. All r
 - Every access change and every deleted report is recorded in the audit log, with who did it and when.
 
 ## Write-ups
-| | Owner / GM | Lead Manager | Shift Manager | Crew |
+| | Owner / GM | Assistant Manager | Shift Manager | Crew |
 |---|---|---|---|---|
 | Document performance (note, management only) | Yes | Yes | Yes | No |
 | Recommend a write-up (goes to a GM for review) | Yes | Yes | No | No |
@@ -67,7 +67,7 @@ Each person then taps **Turn on notifications** in the app. On iPhone (iOS 16.4 
 
 Run `reports.sql` in the Supabase SQL Editor (after the files above).
 
-Shift Managers and up submit an end-of-shift report for their stores: summary (required), staffing, guest issues, equipment and inventory, and a handoff (each can be "None"), plus optional photos. Lead Managers, General Managers and the Owner review them, filtered by store, date and shift. Crew never see reports. Reports can't be edited or deleted; the next manager marks a handoff handled, and that goes in the audit log.
+Shift Managers and up submit an end-of-shift report for their stores: summary (required), staffing, guest issues, equipment and inventory, and a handoff (each can be "None"), plus optional photos. Assistant Managers, General Managers and the Owner review them, filtered by store, date and shift. Crew never see reports. Reports can't be edited or deleted; the next manager marks a handoff handled, and that goes in the audit log.
 
 ## Review Previous Shift (handoff)
 
@@ -111,7 +111,7 @@ Crew see their own shifts; Shift Managers and up see their stores' schedule.
 
 ## Assigned tasks
 
-Run `tasks.sql` in the Supabase SQL Editor. Owners, GMs and Lead Managers get an
+Run `tasks.sql` in the Supabase SQL Editor. Owners, GMs and Assistant Managers get an
 "Assign a task" button in Tasks: to one person, a role at a store, or the whole store;
 once or repeating; optionally with a required photo. Everyone sees only their own tasks.
 
@@ -124,7 +124,7 @@ see both. Crew never see it.
 ## Phone numbers
 
 Run `phone.sql` in the Supabase SQL Editor. Sign-up asks for a phone number; existing staff
-are asked once on Home (and can change it in More). Shift Managers and Lead Managers see
+are asked once on Home (and can change it in More). Shift Managers and Assistant Managers see
 their stores' staff list with numbers; Owners and GMs see everyone. Crew can't see others' numbers.
 
 ## Forms, surveys and polls
@@ -171,7 +171,7 @@ Run `personnel.sql` once in the Supabase SQL editor, after `rbac.sql`, `writeups
 
 | | Owner | General Manager | Everyone else |
 |---|---|---|---|
-| Open and edit personnel files | Everyone, every store | Lead Managers, Shift Managers, Crew and Commissary at Baton Rouge and Prairieville | No |
+| Open and edit personnel files | Everyone, every store | Assistant Managers, Shift Managers, Crew and Commissary at Baton Rouge and Prairieville | No |
 | See their own file | Yes | No | No (they only see a request's form) |
 
 - A GM's access covers Baton Rouge and Prairieville, or only the one of those ticked on their account. Never Veterans.
@@ -294,7 +294,7 @@ before 4 AM counts as the day before).
 - **Owner and GMs** enter ticket times, optional orders on time, sales and goals, see both stores side by side (missing numbers show as
   Pending), set an optional focus area per store, and publish. Publishing freezes the results, notifies staff at both stores, and is
   recorded in the audit log. "Unpublish" takes a week down to fix it.
-- **Shift and Lead Managers** see their own store's score breakdown, live during the week.
+- **Shift and Assistant Managers** see their own store's score breakdown, live during the week.
 - **Crew** see published weeks only: rankings, the winner and their store's focus area. Home shows the latest result.
 - Only totals of CPK items are used. Individual walkthroughs, notes and who ran the shift stay private.
 - Every published week is kept under Past weeks.
@@ -312,7 +312,7 @@ Run `review.sql` once in the Supabase SQL Editor, after the other files. Every W
 - Attendance, training, daily checklists, shift reports, work orders, CPK and the schedule come from the app. Sales and labor start from the
   Command Center's weekly profit when they're there. Everything else is typed in or imported from a Toast, HME or Homebase CSV.
 - The database lets in only an Owner or GM with the `opsreview.manage` permission. Block that permission under People to keep one GM out.
-- Lead and Shift Managers see only the corrective actions assigned to them.
+- Assistant and Shift Managers see only the corrective actions assigned to them.
 - Notifications: ready on Wednesday, unfinished on Thursday, Friday and Monday, and overdue corrective actions each morning.
 - The app keeps 7 days of past shifts, so schedule numbers are saved with each review when it's created.
 
@@ -327,3 +327,21 @@ On a closed day no tasks or shift reports are due, reminders about them stay off
 store competition. Nothing is deleted: repeating tasks return the next open day, unfinished one-time tasks move to it, and Review
 Previous Shift looks back to the last open day. Commissary tasks follow the three holidays only. Notifications a person sends
 (news, messages, work orders) still go out, and shifts still come from Homebase as they are there.
+
+## Checklists, alerts, morning brief and Setup (accountability.sql)
+Run `accountability.sql` once, **last**, after every other file. Run it again after re-running any other file; the list it prints at the
+end should say `ready` on every row. Running it turns nothing on. The Owner switches each part on in **More → Setup**:
+- **Checklists and alerts**, one store at a time. Opening, mid-shift and closing lines, each with one owner. A line nobody was given
+  belongs to the manager in charge, who comes from the Homebase schedule (AM: first manager in, before 2 PM. PM: last manager out, 8 PM or
+  later) and can be changed for the day. Due from 4 AM up to 4 PM is the AM manager's; later is the PM manager's.
+- **Critical lines** (temperatures, cash, shake machine, lock-up) need a second person. Nobody can check their own work. A reading
+  outside its range needs a note and tells the manager in charge right away.
+- **Alerts**, every 5 minutes, for checklist lines and assigned tasks that have a time. Normal: owner 15 minutes before, manager in
+  charge at 15 minutes late, GM at 1 hour, director in the morning brief. Critical: manager right away, GM at 30 minutes, director at 1 hour.
+- **Morning brief** at 8 AM Central, covering both stores. AM shift reports are late after 5 PM, PM reports after 4 AM.
+- **Pattern** shows what keeps getting missed over 14 days. It never creates a write-up.
+- **Team members report problems**: crew can send a work order and see only their own.
+- **GMs see only their own stores**: uses the stores ticked on each GM. Off means GMs see every store, as before.
+
+GMs change the lists under Checklists → Edit lists. Cash counts show only to managers and the person who counted. Veterans isn't included.
+Every read and write goes through the `acct_*` functions; the tables themselves are closed.

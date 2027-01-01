@@ -51,6 +51,7 @@ async function enter(){
   if(!me||me.id!==who)return;
   if(error)return gate('Can’t load your account','Check your connection and reload.');
   if(!data||data.status!=='active')return gate('No access','Your account isn’t active on the team site.',{link:true});
+  if(data.role==='gm'){const f=await call(sb.rpc('acct_flags'));if(f.data?.one_store){const keep=STORES.filter(x=>(f.data.stores||[]).includes(x));STORES.splice(0,STORES.length,...keep);store=STORES[0]}}   // GMs limited to their own stores
   const ok=['owner','gm'].includes(data.role)?await call(sb.rpc('ops_ok')):{data:false};
   if(!me||me.id!==who)return;
   if(ok.error)return gate(/42883|PGRST202/.test(ok.error.code||'')?'One setup step left':'Can’t load the review',/42883|PGRST202/.test(ok.error.code||'')?'Run review.sql in the Supabase SQL Editor, then reload this page.':'Check your connection and reload.',{link:true});
