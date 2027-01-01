@@ -1438,7 +1438,7 @@ const LISTS={
 };
 const STORES=['Baton Rouge','Prairieville','Veterans'], PREP_STORES=['Prairieville'];
 // ---------- App updates (no reload button inside a home-screen app) ----------
-const APP_VERSION='2027-01-01.213840';
+const APP_VERSION='2027-01-01.221344';
 let updReady=false;
 function appReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 async function checkUpdate(){
@@ -2277,6 +2277,7 @@ const MORE_GROUPS=[
   ['g-perf','Performance','perf','Your progress, team, Gold Stars and store competition',['perf','team','stars','comp']],
   ['g-ops','Store Operations','ops','Checklists, prep, shift reports, work orders and forms',['checks','brief','prep','reports','cpk','workorders','comm','cchat','ctasks','forms']],
   ['g-team','People & HR','people','People, personnel files, write-ups, attendance and audit log',['people','hr','writeups','attendance','audit']],
+  ['g-setup','Setup','setup','What’s on, and the switches for checklists, alerts and access',['setup']],
   ['g-new','What’s New','updates','Every update to the app',['updates']],
   ['g-set','Settings & Profile','gear','Photo, phone, notifications and sign out',[]]];
 const SEG={prep:['prep','saved'],saved:['prep','saved'],perf:['perf','team','stars'],team:['perf','team','stars'],stars:['perf','team','stars']};
@@ -2482,7 +2483,6 @@ function renderMore(){
       else rows.push(row(`data-grp="${g[0]}"`,g[2],g[1],g[3],bd))});
     if(['owner','gm'].includes(profile.role)&&can('opsreview.manage'))rows.unshift(row('data-act="review"','reports','Weekly Operations Review','Baton Rouge and Prairieville, Wednesday to Tuesday',0));
     else if(['lead_manager','shift_manager'].includes(profile.role))rows.push(row('data-act="review"','tasks','Corrective actions','Follow-ups assigned to you from the weekly review',0));
-    if(tabOK('setup'))rows.push(row('data-go="setup"','setup','Setup','What’s on, and the switches for checklists, alerts and access',0));
     if(profile.role==='owner')rows.unshift(row('data-act="command"','ops','Command Center','All stores, what needs you, and weekly profit',0));
     $('#moreList').innerHTML=rows.join(''); return;
   }
