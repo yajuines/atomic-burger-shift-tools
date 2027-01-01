@@ -299,9 +299,20 @@ before 4 AM counts as the day before).
 - Only totals of CPK items are used. Individual walkthroughs, notes and who ran the shift stay private.
 - Every published week is kept under Past weeks.
 
-## Command Center (Owner only)
+## Owner Home: the command center
+The Owner's Home covers Baton Rouge and Prairieville on one screen: what needs the Owner, what each manager owns, staffing,
+projects and issues, and weekly results against goals. Items from Veterans still appear under **Needs you**. It reads the
+existing tables, so there is no SQL file to run. Everyone else keeps their own Home.
+
+- **Labels:** *Urgent* = marked urgent or already late. *Due today*, *Due this week* = the next 7 days. *Future improvement* = the rest.
+- **Projects** are the open follow-ups in the Weekly review. More than 3 at a store (`CC_MAX`) shows a reminder; it blocks nothing.
+- **Who owns it:** the person or role assigned. Store-wide items (handoffs, attendance alerts, CPK, sign-offs) go to the store's lead: a GM who has only that store, otherwise its Assistant Manager.
+
+The menu is `MORE_GROUPS` in `index.html`: four areas, then schedule, setup and settings. Access still comes from each page's own permission.
+
+## Weekly profit and team skills (command.html, Owner only)
 `command.html` is one screen across all stores: what needs the Owner, each store's day, weekly profit after labor and ordering,
-to-dos, upcoming events and recent activity. Open it from **More → Command Center** or at `/command.html`, with the same login.
+to-dos, upcoming events and recent activity. Open it from **Growth & Development → Weekly profit & team skills** or at `/command.html`, with the same login.
 Run `command.sql` once in the Supabase SQL Editor (after `rbac.sql` and `stores.sql`) to turn on weekly profit and team skills.
 Team skills lists active staff, what each person should learn next, who can teach it, and new hire steps. It is separate from the station sign-offs in Team performance.
 Only an active Owner can read or change the profit numbers and team skills. The rest of the page reads the existing tables under their existing rules.
@@ -337,7 +348,8 @@ end should say `ready` on every row. Running it turns nothing on. The Owner swit
 - **Critical lines** (temperatures, cash, shake machine, lock-up) need a second person. Nobody can check their own work. A reading
   outside its range needs a note and tells the manager in charge right away.
 - **Alerts**, every 5 minutes, for checklist lines and assigned tasks that have a time. Normal: owner 15 minutes before, manager in
-  charge at 15 minutes late, GM at 1 hour, director in the morning brief. Critical: manager right away, GM at 30 minutes, director at 1 hour.
+  charge at 15 minutes late, store lead at 1 hour, director in the morning brief. Critical: manager right away, store lead at 30 minutes, director at 1 hour.
+  The store lead is its Assistant Manager, or a GM who has only that store.
 - **Morning brief** at 8 AM Central, covering both stores. AM shift reports are late after 5 PM, PM reports after 4 AM.
 - **Pattern** shows what keeps getting missed over 14 days. It never creates a write-up.
 - **Team members report problems**: crew can send a work order and see only their own.

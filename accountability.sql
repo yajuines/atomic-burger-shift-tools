@@ -9,8 +9,8 @@
 --   runs Wednesday to Tuesday like everything else, and a task due after midnight isn't counted late a day early.
 --
 -- The approved rules (Jan 1, 2027)
---   Normal line: owner reminded 15 min before; manager in charge at 15 min late; GM at 1 hour; director in the 8 AM brief.
---   Critical line (temperatures, cash, shake machine, lock-up): manager in charge right away; GM at 30 min; director at 1 hour.
+--   Normal line: owner reminded 15 min before; manager in charge at 15 min late; store lead (Assistant Manager) at 1 hour; director in the 8 AM brief.
+--   Critical line (temperatures, cash, shake machine, lock-up): manager in charge right away; store lead at 30 min; director at 1 hour.
 --   A line nobody was given belongs to the manager in charge. Critical lines are checked by a second person, never the one who did it.
 --   AM shift report is late after 5 PM, PM after 4 AM. A missed line never creates a write-up; the app shows the pattern.
 
@@ -213,7 +213,11 @@ returns uuid[] language sql stable security definer set search_path = public as 
 $$;
 create or replace function public.acct_gms(s text)
 returns uuid[] language sql stable security definer set search_path = public as $$
-  select coalesce(nullif(array(select id from public.profiles where status = 'active' and role = 'gm'
+  -- The store's lead: a GM who has only this store, otherwise its Assistant Managers. Someone who is GM of both stores
+  -- is over the leads, so they hear at this step only when a store has no lead.
+  select coalesce(nullif(array(select id from public.profiles where status = 'active' and role = 'gm' and stores = array[s]), '{}'),
+                  nullif(array(select id from public.profiles where status = 'active' and role = 'lead_manager' and s = any (stores)), '{}'),
+                  nullif(array(select id from public.profiles where status = 'active' and role = 'gm'
                                  and (s = any (stores) or cardinality(stores) = 0)), '{}'), public.acct_directors());
 $$;
 create or replace function public.acct_who(p_level text, s text, p_owner uuid, p_mic uuid)
@@ -661,7 +665,7 @@ begin
                  'critical', (select count(*) from public.acct_lines l where l.store = s.store and l.active and l.critical),
                  'am', (select full_name from public.profiles where id = public.acct_mic(s.store, public.store_today(), 'AM')),
                  'pm', (select full_name from public.profiles where id = public.acct_mic(s.store, public.store_today(), 'PM')),
-                 'gms', (select coalesce(jsonb_agg(p.full_name order by p.full_name), '[]') from public.profiles p where p.id = any (public.acct_gms(s.store)) and p.role = 'gm')) order by s.store desc) from public.acct_stores s),
+                 'gms', (select coalesce(jsonb_agg(p.full_name order by p.full_name), '[]') from public.profiles p where p.id = any (public.acct_gms(s.store)) and p.role in ('gm','lead_manager'))) order by s.store desc) from public.acct_stores s),
     'gms', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', full_name, 'stores', stores) order by full_name), '[]') from public.profiles where status = 'active' and role = 'gm'),
     'owners', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', full_name, 'on', id = any (public.acct_directors())) order by full_name), '[]') from public.profiles where status = 'active' and (role in ('owner','gm'))));
 end $$;
