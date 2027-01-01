@@ -59,6 +59,10 @@ create table if not exists public.acct_lines (
   created_at timestamptz not null default now(),
   created_name text not null default ''
 );
+-- Repeats: null = every week on its days. 1, 3, 6 or 12 = every that many months, on one weekday of that month's 1st to 4th week.
+alter table public.acct_lines add column if not exists every_months int check (every_months in (1,3,6,12));
+alter table public.acct_lines add column if not exists month_week int check (month_week between 1 and 4);
+alter table public.acct_lines add column if not exists month_start int check (month_start between 1 and 12);
 create index if not exists acct_lines_store on public.acct_lines (store, list) where active;
 create table if not exists public.acct_done (
   id uuid primary key,
@@ -174,7 +178,10 @@ begin
 end $$;
 create or replace function public.acct_line_on(l public.acct_lines, d date)
 returns boolean language sql stable security definer set search_path = public as $$
-  select (cardinality(l.weekdays) = 0 or extract(dow from d)::int = any (l.weekdays)) and not public.acct_closed(l.store, d);
+  select (cardinality(l.weekdays) = 0 or extract(dow from d)::int = any (l.weekdays))
+     and (l.every_months is null or ((extract(day from d)::int + 6) / 7 = coalesce(l.month_week, 1)
+          and (extract(month from d)::int - coalesce(l.month_start, 1) + 12) % l.every_months = 0))
+     and not public.acct_closed(l.store, d);
 $$;
 
 -- Everything due at a store on a business day: checklist lines, plus assigned tasks that have a time.
@@ -432,13 +439,14 @@ returns jsonb language plpgsql stable security definer set search_path = public 
 begin
   perform public.acct_need(p_store, 'checklists.edit');
   return (select coalesce(jsonb_agg(jsonb_build_object('id', l.id, 'list', l.list, 'title', l.title, 'details', l.details, 'kind', l.kind, 'due', to_char(l.due_time, 'HH24:MI'),
-            'weekdays', l.weekdays, 'critical', l.critical, 'min', l.min_val, 'max', l.max_val, 'owner', l.default_owner, 'owner_name', p.full_name)
+            'weekdays', l.weekdays, 'months', l.every_months, 'week', l.month_week, 'start', l.month_start, 'critical', l.critical, 'min', l.min_val, 'max', l.max_val, 'owner', l.default_owner, 'owner_name', p.full_name)
             order by (l.due_time < time '04:00'), l.due_time, l.created_at), '[]')
           from public.acct_lines l left join public.profiles p on p.id = l.default_owner where l.store = p_store and l.active);
 end $$;
 create or replace function public.acct_line_save(p_id uuid, p_store text, p jsonb)
 returns void language plpgsql security definer set search_path = public as $$
 declare was public.acct_lines; o uuid := nullif(p->>'owner', '')::uuid; lo numeric := nullif(p->>'min', '')::numeric; hi numeric := nullif(p->>'max', '')::numeric; k text := coalesce(p->>'kind', 'check');
+  mo int := nullif(p->>'months', '')::int;
 begin
   perform public.acct_need(p_store, 'checklists.edit');
   select * into was from public.acct_lines where id = p_id;
@@ -447,12 +455,18 @@ begin
   if coalesce(p->>'due', '') = '' then raise exception 'Pick a time it''s due.'; end if;
   if lo > hi then raise exception 'The lowest number is above the highest.'; end if;
   if o is not null and not public.user_can_store(o, p_store) then raise exception 'Pick someone at %.', p_store; end if;
-  insert into public.acct_lines as l (id, store, list, title, details, kind, due_time, weekdays, critical, min_val, max_val, default_owner, created_name)
+  if mo is not null and jsonb_array_length(coalesce(p->'weekdays', '[]')) <> 1 then raise exception 'Pick one day for a line that repeats by month.'; end if;
+  insert into public.acct_lines as l (id, store, list, title, details, kind, due_time, weekdays, critical, min_val, max_val, default_owner, created_name, every_months, month_week, month_start)
   values (p_id, p_store, p->>'list', btrim(p->>'title'), btrim(coalesce(p->>'details', '')), k, (p->>'due')::time,
           array(select distinct x::int from jsonb_array_elements_text(coalesce(p->'weekdays', '[]')) x where x::int between 0 and 6 order by 1),
-          coalesce((p->>'critical')::boolean, false), case when k <> 'check' then lo end, case when k <> 'check' then hi end, o, public.my_name())
+          coalesce((p->>'critical')::boolean, false), case when k <> 'check' then lo end, case when k <> 'check' then hi end, o, public.my_name(),
+          mo, case when mo is not null then coalesce(nullif(p->>'week', '')::int, 1) end, case when mo is not null then coalesce(nullif(p->>'start', '')::int, 1) end)
   on conflict (id) do update set list = excluded.list, title = excluded.title, details = excluded.details, kind = excluded.kind, due_time = excluded.due_time,
-    weekdays = excluded.weekdays, critical = excluded.critical, min_val = excluded.min_val, max_val = excluded.max_val, default_owner = excluded.default_owner;
+    weekdays = excluded.weekdays, critical = excluded.critical, min_val = excluded.min_val, max_val = excluded.max_val, default_owner = excluded.default_owner,
+    -- a phone still on the older app doesn't send these, so leave them as they were
+    every_months = case when p ? 'months' then excluded.every_months else l.every_months end,
+    month_week = case when p ? 'months' then excluded.month_week else l.month_week end,
+    month_start = case when p ? 'months' then excluded.month_start else l.month_start end;
   perform public.audit(case when was.id is null then 'checklist line added' else 'checklist line changed' end, null, left(btrim(p->>'title'), 160),
     jsonb_build_object('store', p_store, 'to', p) || case when was.id is null then '{}' else jsonb_build_object('from', to_jsonb(was)) end);
 end $$;

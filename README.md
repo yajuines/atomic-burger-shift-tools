@@ -355,5 +355,6 @@ end should say `ready` on every row. Running it turns nothing on. The Owner swit
 - **Team members report problems**: crew can send a work order and see only their own.
 - **GMs see only their own stores**: uses the stores ticked on each GM. Off means GMs see every store, as before.
 
-GMs change the lists under Checklists → Edit lists. Cash counts show only to managers and the person who counted. Veterans isn't included.
+GMs change the lists under Checklists → Edit lists. A line repeats weekly on its days, or every 1, 3, 6 or 12 months on one weekday of
+that month's first to fourth week. If the store is closed that day, a monthly line is skipped until its next turn. Cash counts show only to managers and the person who counted. Veterans isn't included.
 Every read and write goes through the `acct_*` functions; the tables themselves are closed.
